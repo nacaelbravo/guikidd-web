@@ -74,7 +74,8 @@ Las 11 páginas del prototipo (más la redirección `detalle-actividad.html`) es
 
 ## Reglas de trabajo
 - Todas las páginas comparten `styles.css`; reutilizar sus clases antes de crear nuevas.
-- Responsive: debe funcionar a 400px de ancho, sin scroll horizontal.
+- Responsive: debe funcionar a 375px de ancho, sin scroll horizontal.
+- Navegación en celular: bajo 860px, `app.js` (`prepararMenu`) convierte la barra en logo, avatar de Perfil y botón de menú, con un panel que copia los links de `.nav__links` y suma un buscador. Las páginas nuevas solo necesitan el `<header class="nav">` estándar, con `.nav__links` y `.nav__acciones`. No dupliques el menú en el HTML.
 - Accesible: botones y links reales, `aria-label` en botones de solo ícono, contraste de texto ≥ 4.5:1.
 - Textos en español de Chile, tono cálido y cercano.
 - Contenido faltante como marcador visible, por ejemplo `[Ilustración del artículo]`.

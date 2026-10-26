@@ -137,6 +137,48 @@ h1, h2, h3 { text-wrap: balance; }
   display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;
 }
 
+/* ---------- Menú de navegación en celular (lo arma app.js) ---------- */
+/* Sobre 860px no se ve nada de esto: la barra queda como siempre. */
+.nav__menu, .nav__panel { display: none; }
+.nav__menu .nav__menu-cerrar { display: none; }
+.nav__menu[aria-expanded="true"] .nav__menu-abrir { display: none; }
+.nav__menu[aria-expanded="true"] .nav__menu-cerrar { display: block; }
+
+@media (max-width: 859px) {
+  .nav { position: relative; flex-wrap: nowrap; }
+  .nav__links, .nav__buscar { display: none; }
+  .nav__menu { display: inline-flex; flex: none; }
+  .perfil { padding: 4px; gap: 0; }
+  .perfil__avatar { width: 36px; height: 36px; font-size: 14px; }
+  .perfil__texto {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  .nav__panel:not([hidden]) {
+    position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 20;
+    display: flex; flex-direction: column; gap: 12px;
+    background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio-card); padding: 12px;
+  }
+  .nav__panel-links { display: flex; flex-direction: column; gap: 4px; }
+  .nav__panel-link {
+    display: flex; align-items: center; min-height: 48px; padding: 10px 18px; border-radius: 20px;
+    font-size: 16px; font-weight: 600; text-decoration: none; color: var(--texto);
+  }
+  .nav__panel-link:hover { background: var(--crema); color: var(--texto); }
+  .nav__panel-link[aria-current] { background: var(--verde-claro); color: var(--verde-oscuro); }
+  .nav__panel-buscador { max-width: none; background: var(--crema); padding: 6px 6px 6px 18px; }
+  .nav__panel-buscador input { font-size: 16px; padding: 10px 4px; }
+  .nav__panel-buscador .boton { padding: 12px 18px; }
+}
+@media (max-width: 859px) and (prefers-reduced-motion: no-preference) {
+  .nav__panel:not([hidden]) { animation: menu-entrar .22s ease-out; }
+  @keyframes menu-entrar {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
 /* ---------- Botones ---------- */
 .boton {
   display: inline-flex; align-items: center; gap: 10px;
@@ -1027,7 +1069,7 @@ ul.chips { list-style: none; margin: 0; padding: 0; }
   .barra--morado { height: 170px; }
   .barra--verde { height: 230px; }
   .barra--ambar { height: 140px; }
-  .sello { bottom: 92px; }
+  .sello { bottom: 92px; transform: translateX(-50%) rotate(-6deg); }
   .acceso { padding: 22px; gap: 16px; border-radius: 32px; }
   .acceso__flecha { display: none; }
   .destacado__cuerpo { padding: 24px; }

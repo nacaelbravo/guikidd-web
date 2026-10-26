@@ -241,6 +241,100 @@
   if (redirigiendo) location.replace(PAGINA_INGRESO);
   else pintarPerfil();
 
+  // ---------- Menú de navegación en celular ----------
+  // Bajo 860px la barra deja solo el logo, el avatar de Perfil y un botón de menú.
+  // El panel se arma aquí copiando los links de .nav__links, así ninguna página
+  // necesita marcado extra. Es un menú desplegable simple (no role="menu").
+  var ICONO_MENU = '<svg class="nav__menu-abrir" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>' +
+    '<svg class="nav__menu-cerrar" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
+  var ICONO_BUSCAR = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>';
+
+  function prepararMenu() {
+    var nav = document.querySelector('.nav');
+    var links = nav && nav.querySelector('.nav__links');
+    var acciones = nav && nav.querySelector('.nav__acciones');
+    if (!links || !acciones) return;
+
+    var buscar = acciones.querySelector('.boton-icono');
+    if (buscar) buscar.classList.add('nav__buscar');
+
+    // El texto «Perfil» queda en un span para ocultarlo solo visualmente en celular
+    var perfilLink = acciones.querySelector('.perfil');
+    if (perfilLink) {
+      Array.prototype.slice.call(perfilLink.childNodes).forEach(function (nodo) {
+        if (nodo.nodeType !== 3 || !nodo.textContent.trim()) return;
+        var texto = document.createElement('span');
+        texto.className = 'perfil__texto';
+        texto.textContent = nodo.textContent.trim();
+        nodo.replaceWith(texto);
+      });
+    }
+
+    var boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'boton-icono nav__menu';
+    boton.setAttribute('aria-label', 'Abrir menú');
+    boton.setAttribute('aria-expanded', 'false');
+    boton.setAttribute('aria-controls', 'menu-principal');
+    boton.innerHTML = ICONO_MENU;
+    acciones.appendChild(boton);
+
+    var panel = document.createElement('div');
+    panel.className = 'nav__panel';
+    panel.id = 'menu-principal';
+    panel.hidden = true;
+    var lista = document.createElement('nav');
+    lista.className = 'nav__panel-links';
+    lista.setAttribute('aria-label', 'Principal');
+    links.querySelectorAll('a').forEach(function (a) {
+      var copia = a.cloneNode(true);
+      copia.className = 'nav__panel-link';
+      lista.appendChild(copia);
+    });
+    panel.appendChild(lista);
+    panel.insertAdjacentHTML('beforeend',
+      '<form class="buscador nav__panel-buscador" role="search">' +
+        '<label for="menu-buscar" class="sr-only">Buscar artículos o actividades</label>' + ICONO_BUSCAR +
+        '<input id="menu-buscar" name="q" type="search" placeholder="Buscar…">' +
+        '<button type="submit" class="boton boton--primario">Buscar <span class="boton__punto" aria-hidden="true"></span></button>' +
+      '</form>');
+    nav.appendChild(panel);
+
+    function abrir() {
+      panel.hidden = false;
+      boton.setAttribute('aria-expanded', 'true');
+    }
+    function cerrar(devolverFoco) {
+      if (panel.hidden) return;
+      panel.hidden = true;
+      boton.setAttribute('aria-expanded', 'false');
+      if (devolverFoco) boton.focus();
+    }
+
+    boton.addEventListener('click', function () {
+      if (panel.hidden) abrir(); else cerrar(true);
+    });
+    lista.addEventListener('click', function (e) {
+      if (e.target.closest('a')) cerrar(true);
+    });
+    // Tocar fuera: el foco vuelve al botón solo si estaba dentro del menú
+    document.addEventListener('pointerdown', function (e) {
+      if (panel.hidden || nav.contains(e.target)) return;
+      cerrar(nav.contains(document.activeElement));
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !panel.hidden) cerrar(true);
+    });
+    // Al pasar a escritorio el panel se oculta por CSS: también se cierra el estado
+    window.matchMedia('(min-width: 860px)').addEventListener('change', function (e) {
+      if (e.matches) cerrar(false);
+    });
+    // El buscador todavía no tiene resultados: evita recargar la página
+    panel.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); });
+  }
+
+  prepararMenu();
+
   // ---------- Botones declarativos ----------
   var BOTONES = { guardar: 'guardados', descargar: 'descargas', completar: 'completadas' };
 
