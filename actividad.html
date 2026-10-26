@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guikidd — Actividad</title>
+<meta name="description" content="Guía paso a paso de una actividad sin pantallas: materiales, beneficios y registro de la experiencia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Nunito:wght@700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <a href="index.html" class="logo" aria-label="Guikidd, ir al inicio">
+    <span class="logo__barras" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="logo__nombre">Guikidd<span class="logo__punto">.</span></span>
+  </a>
+  <nav class="nav__links" aria-label="Principal">
+    <a href="index.html" class="nav__link">Inicio</a>
+    <a href="biblioteca.html" class="nav__link">Biblioteca</a>
+    <a href="actividades.html" class="nav__link" aria-current="true">Actividades</a>
+    <a href="guardado.html" class="nav__link">Guardado</a>
+  </nav>
+  <div class="nav__acciones">
+    <button type="button" class="boton-icono" aria-label="Buscar">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    </button>
+    <a href="perfil.html" class="perfil">
+      <span class="perfil__avatar" aria-hidden="true"></span>
+      Perfil
+    </a>
+  </div>
+</header>
+
+<!-- Plantilla única: el contenido sale de datos.js según ?id= -->
+<main class="contenedor" id="actividad">
+
+  <!-- 1. Título y acciones -->
+  <section class="detalle-cabecera" aria-labelledby="actividad-titulo">
+    <div class="detalle-cabecera__texto">
+      <a href="actividades.html" class="volver">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+        Volver a actividades
+      </a>
+      <h1 id="actividad-titulo" class="pagina-titulo"></h1>
+      <p class="hero__bajada" id="actividad-descripcion"></p>
+      <div class="chips" id="actividad-chips"></div>
+    </div>
+    <div class="acciones" id="actividad-acciones"></div>
+  </section>
+
+  <div class="columnas columnas--pegadas">
+
+    <!-- Columna principal -->
+    <div class="columna columna--ancha">
+
+      <div class="destacado">
+        <div class="destacado__imagen destacado__imagen--video">
+          <span class="forma-1" aria-hidden="true"></span>
+          <span class="forma-2" aria-hidden="true"></span>
+          <span class="forma-3" aria-hidden="true"></span>
+          <span class="destacado__marcador">[Video de demostración]</span>
+        </div>
+      </div>
+
+      <section class="tarjeta" aria-labelledby="pasos-titulo">
+        <h2 id="pasos-titulo" class="tarjeta__titulo" tabindex="-1">Instrucciones paso a paso</h2>
+
+        <div class="avance">
+          <div class="avance__fila">
+            <span class="avance__contador" id="avance-contador"></span>
+            <span class="chip chip--ambar"><span id="avance-xp"></span> XP al terminar</span>
+          </div>
+          <div class="avance__barra" id="avance-barra" role="progressbar" aria-label="Avance de los pasos" aria-valuemin="0">
+            <span class="avance__relleno" id="avance-relleno"></span>
+          </div>
+          <p class="avance__mensaje" id="avance-mensaje" aria-live="polite"></p>
+        </div>
+
+        <ol class="pasos" id="pasos"></ol>
+
+        <button type="button" class="boton boton--primario boton--bloque" id="marcar-realizada" hidden>Marcar actividad como realizada <span class="boton__punto" aria-hidden="true"></span></button>
+      </section>
+
+      <form class="tarjeta" id="form-registro" aria-labelledby="registro-titulo" hidden>
+        <div>
+          <p class="tarjeta__antetitulo">Registro de experiencia</p>
+          <h2 id="registro-titulo" class="tarjeta__titulo" tabindex="-1">¿Cómo les fue?</h2>
+        </div>
+
+        <div class="registro__campos">
+          <div class="campo">
+            <label for="registro-tiempo" class="campo__etiqueta">Tiempo real que les tomó</label>
+            <div class="campo__control">
+              <select id="registro-tiempo" name="tiempo">
+                <option>15 minutos</option>
+                <option>20 minutos</option>
+                <option>30 minutos</option>
+                <option>45 minutos</option>
+                <option>Más de una hora</option>
+              </select>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+            </div>
+          </div>
+
+          <fieldset class="reaccion">
+            <legend class="campo__etiqueta">¿Cómo reaccionó tu hijo o hija?</legend>
+            <div class="opciones">
+              <label class="opcion"><input type="radio" name="reaccion" value="frustrado"><span>Frustrado</span></label>
+              <label class="opcion"><input type="radio" name="reaccion" value="aburrido"><span>Aburrido</span></label>
+              <label class="opcion"><input type="radio" name="reaccion" value="tranquilo"><span>Tranquilo</span></label>
+              <label class="opcion"><input type="radio" name="reaccion" value="contento" checked><span>Contento</span></label>
+              <label class="opcion"><input type="radio" name="reaccion" value="entusiasmado"><span>Entusiasmado</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="campo">
+          <label for="registro-nota" class="campo__etiqueta">Nota para ti (opcional)</label>
+          <textarea id="registro-nota" name="nota" class="campo__texto" placeholder="Por ejemplo: qué fue lo que más disfrutó o qué le costó…"></textarea>
+        </div>
+
+        <div class="registro__pie">
+          <div class="acciones">
+            <button type="submit" class="boton boton--primario">Guardar registro <span class="boton__punto" aria-hidden="true"></span></button>
+            <button type="button" class="boton boton--contorno" id="saltar-registro">Saltar <span class="boton__punto" aria-hidden="true"></span></button>
+          </div>
+          <p class="registro__nota">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 018 0v3"></path></svg>
+            <span>Se guarda en el historial de tu panel parental.</span>
+          </p>
+        </div>
+      </form>
+
+      <section class="recompensa" id="recompensa" aria-labelledby="recompensa-titulo" tabindex="-1" hidden>
+        <span class="recompensa__icono" id="recompensa-icono" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.3 6.8 19l1-5.8-4.2-4.1 5.8-.8z"></path></svg>
+        </span>
+        <p class="recompensa__antetitulo">¡Actividad realizada!</p>
+        <h2 id="recompensa-titulo" class="recompensa__titulo">+<span id="recompensa-xp"></span> XP</h2>
+        <p class="recompensa__texto">Este es su código de la actividad. Queda guardado en el Panel parental.</p>
+        <div class="recompensa__codigo">
+          <span class="recompensa__valor" id="recompensa-codigo"></span>
+          <button type="button" class="boton boton--contorno boton--chico" id="copiar-codigo">Copiar código <span class="boton__punto" aria-hidden="true"></span></button>
+        </div>
+        <p class="recompensa__aviso" id="copiar-aviso" aria-live="polite"></p>
+        <div class="recompensa__acciones">
+          <button type="button" class="boton boton--contorno" id="cerrar-recompensa">Volver a la actividad <span class="boton__punto" aria-hidden="true"></span></button>
+          <a href="panel-parental.html" class="link-subrayado">Ver en el Panel parental</a>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Columna lateral -->
+    <div class="columna columna--angosta">
+
+      <section class="tarjeta tarjeta--compacta" aria-labelledby="beneficios-titulo">
+        <div>
+          <p class="tarjeta__antetitulo">Fundamento formativo</p>
+          <h2 id="beneficios-titulo" class="tarjeta__titulo">Beneficios psicológicos y motores</h2>
+        </div>
+        <ul class="beneficios" id="beneficios"></ul>
+      </section>
+
+      <section class="tarjeta tarjeta--compacta" aria-labelledby="materiales-titulo">
+        <div class="tarjeta__cabecera">
+          <div>
+            <p class="tarjeta__antetitulo">Preparación previa</p>
+            <h2 id="materiales-titulo" class="tarjeta__titulo">Materiales necesarios</h2>
+          </div>
+          <span class="chip chip--verde" id="materiales-listos" aria-live="polite"></span>
+        </div>
+        <ul class="materiales" id="materiales"></ul>
+      </section>
+
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__barras" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="footer__bloque">
+    <div class="footer__contenido">
+      <a href="index.html" class="footer__marca" aria-label="Guikidd, ir al inicio">Guikidd.</a>
+      <div class="footer__info">
+        <nav class="footer__links" aria-label="Enlaces legales">
+          <a href="#">Política de privacidad</a>
+          <a href="#">Términos de servicio</a>
+          <a href="#">Ética profesional</a>
+          <a href="#">Contacto</a>
+        </nav>
+        <p class="footer__copy">© 2026 Guikidd Web. Orientación psicoeducativa basada en evidencia para familias en Chile.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="datos.js"></script>
+<script src="app.js"></script>
+<script>
+  var u = Guikidd.util;
+  var main = document.getElementById('actividad');
+  var id = new URLSearchParams(location.search).get('id');
+  var ACTIVIDAD = id ? Guikidd.buscar(id) : null;
+  if (ACTIVIDAD && ACTIVIDAD.tipo !== 'actividad') ACTIVIDAD = null;
+
+  var ICONOS_BENEFICIO = {
+    mano: '<path d="M8 13V5a1.5 1.5 0 013 0v6"></path><path d="M11 11V4a1.5 1.5 0 013 0v7"></path><path d="M14 11V6a1.5 1.5 0 013 0v7c0 4-3 7-6.5 7S5 17 4.5 15L3.5 12a1.5 1.5 0 012.7-1.2L8 13"></path>',
+    idea: '<path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 00-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0012 3z"></path>',
+    corazon: '<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"></path>',
+    movimiento: '<circle cx="14" cy="4.5" r="1.8"></circle><path d="M8 21l3-6 3 2v4M6 11l3-3 4 1 2 4 3 1"></path>',
+    palabras: '<path d="M4 5h16v10H9l-5 4z"></path><path d="M8 9h8M8 12h5"></path>',
+    hoja: '<path d="M5 19C5 11 11 5 19 5c0 8-6 14-14 14z"></path><path d="M5 19l7-7"></path>'
+  };
+
+  function noEncontrada() {
+    document.title = 'Guikidd — Actividad no encontrada';
+    main.innerHTML =
+      '<section class="articulo-cabecera"><a href="actividades.html" class="volver">' +
+        '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>' +
+        'Volver a actividades</a></section>' +
+      '<div class="sin-resultados">' +
+        '<h1 class="sin-resultados__titulo">Actividad no encontrada</h1>' +
+        '<p class="sin-resultados__texto">Puede que el enlace esté incompleto o que la actividad ya no esté disponible.</p>' +
+        '<div class="sin-resultados__acciones">' +
+          '<a href="actividades.html" class="boton boton--primario">Ir al directorio de actividades <span class="boton__punto" aria-hidden="true"></span></a>' +
+        '</div>' +
+      '</div>';
+  }
+
+  // ---------- Cabecera, beneficios y materiales desde datos.js ----------
+  function pintarContenido(a) {
+    document.title = 'Guikidd — ' + a.titulo;
+    document.querySelector('meta[name="description"]').setAttribute('content', a.descripcion);
+    document.getElementById('actividad-titulo').textContent = a.titulo;
+    document.getElementById('actividad-descripcion').textContent = a.descripcion;
+    document.getElementById('actividad-chips').innerHTML =
+      u.chipAcceso(a) +
+      '<span class="chip chip--blanco">Edad: ' + u.edad(a) + '</span>' +
+      '<span class="chip chip--blanco">Duración: ' + a.duracion + ' min</span>' +
+      '<span class="chip chip--blanco">Lugar: ' + Guikidd.datos.lugares[a.lugar].toLowerCase() + '</span>' +
+      '<span class="chip chip--azul">' + u.iconos.escudo + ' Avalado por psicólogos</span>';
+    document.getElementById('actividad-acciones').innerHTML =
+      '<button type="button" class="boton boton--contorno" data-guardar="' + a.id + '" aria-pressed="' + Guikidd.estaGuardado(a.id) +
+        '" data-si="Guardada en favoritos" data-no="Guardar en favoritos"><span data-texto>' +
+        (Guikidd.estaGuardado(a.id) ? 'Guardada en favoritos' : 'Guardar en favoritos') + '</span> <span class="boton__punto" aria-hidden="true"></span></button>' +
+      '<button type="button" class="boton boton--primario" data-descargar="' + a.id + '" aria-pressed="' + Guikidd.estaDescargada(a.id) +
+        '" data-si="Ficha descargada" data-no="Descargar ficha PDF"><span data-texto>' +
+        (Guikidd.estaDescargada(a.id) ? 'Ficha descargada' : 'Descargar ficha PDF') + '</span> <span class="boton__punto" aria-hidden="true"></span></button>';
+
+    document.getElementById('beneficios').innerHTML = (a.beneficios || []).map(function (b) {
+      return '<li class="beneficio">' +
+        '<span class="beneficio__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+          (ICONOS_BENEFICIO[b.icono] || ICONOS_BENEFICIO.idea) + '</svg></span>' +
+        '<div><span class="beneficio__titulo">' + u.escapar(b.titulo) + '</span>' +
+        '<p class="beneficio__texto">' + u.escapar(b.texto) + '</p></div>' +
+      '</li>';
+    }).join('');
+
+    document.getElementById('materiales').innerHTML = a.materiales.map(function (m, i) {
+      return '<li class="material">' +
+        '<div class="material__fila">' +
+          '<label><input type="checkbox"><span>' + u.escapar(m.nombre) + '</span></label>' +
+          (m.alternativa ? '<button type="button" class="material__boton" aria-expanded="false" aria-controls="alt-' + i + '">¿No tienes?</button>' : '') +
+        '</div>' +
+        (m.alternativa ? '<p class="material__alternativa" id="alt-' + i + '" hidden><strong>Alternativa casera:</strong> ' + u.escapar(m.alternativa) + '</p>' : '') +
+      '</li>';
+    }).join('');
+
+    // El tiempo del registro parte en la duración sugerida
+    var tiempo = a.duracion <= 15 ? '15 minutos' : a.duracion <= 20 ? '20 minutos' : a.duracion <= 30 ? '30 minutos' : a.duracion <= 45 ? '45 minutos' : 'Más de una hora';
+    document.getElementById('registro-tiempo').value = tiempo;
+  }
+
+  // Checklist de materiales: contador y alternativas caseras
+  function prepararMateriales() {
+    var lista = document.getElementById('materiales');
+    var listos = document.getElementById('materiales-listos');
+    var total = lista.querySelectorAll('input').length;
+    function contar() { listos.textContent = lista.querySelectorAll('input:checked').length + ' de ' + total + ' listos'; }
+    lista.addEventListener('change', contar);
+    lista.addEventListener('click', function (e) {
+      var boton = e.target.closest('.material__boton');
+      if (!boton) return;
+      var abierta = boton.getAttribute('aria-expanded') === 'true';
+      boton.setAttribute('aria-expanded', String(!abierta));
+      document.getElementById(boton.getAttribute('aria-controls')).hidden = abierta;
+      boton.textContent = abierta ? '¿No tienes?' : 'Cerrar';
+    });
+    contar();
+  }
+
+  // ---------- Checklist de pasos (avance guardado por app.js) ----------
+  function prepararPasos(a) {
+    var TOTAL = a.pasos.length;
+    var listaPasos = document.getElementById('pasos');
+    var barra = document.getElementById('avance-barra');
+    var marcarRealizada = document.getElementById('marcar-realizada');
+    var formRegistro = document.getElementById('form-registro');
+    var recompensa = document.getElementById('recompensa');
+    var CHECK = '<svg class="paso__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>';
+
+    listaPasos.innerHTML = a.pasos.map(function (paso, i) {
+      return '<li class="paso">' +
+        '<button type="button" class="paso__boton" data-paso="' + i + '" aria-pressed="false">' +
+          '<span class="paso__numero" aria-hidden="true"><span class="paso__cifra">' + (i + 1) + '</span>' + CHECK + '</span>' +
+          '<span class="paso__textos">' +
+            '<span class="paso__titulo"><span class="sr-only">Paso ' + (i + 1) + ': </span>' + u.escapar(paso.titulo) + '</span>' +
+            '<span class="paso__texto">' + u.escapar(paso.texto) + '</span>' +
+          '</span>' +
+        '</button>' +
+      '</li>';
+    }).join('');
+    document.getElementById('avance-xp').textContent = Guikidd.xp(a);
+    barra.setAttribute('aria-valuemax', TOTAL);
+
+    function mensajeDeAnimo(hechos) {
+      if (hechos === TOTAL) return '¡Completaron todos los pasos! Ya pueden marcar la actividad como realizada.';
+      if (hechos === TOTAL - 1) return '¡Falta solo un paso!';
+      if (hechos >= TOTAL / 2) return '¡Van en la mitad! Sigan así.';
+      if (hechos > 0) return '¡Buen comienzo! Ya están en marcha.';
+      return 'Marquen cada paso a medida que lo terminen.';
+    }
+
+    function pintarAvance() {
+      var marcados = Guikidd.pasosMarcados(a.id);
+      var hechos = marcados.length;
+      var texto = hechos + ' de ' + TOTAL + ' pasos';
+      listaPasos.querySelectorAll('.paso__boton').forEach(function (boton) {
+        boton.setAttribute('aria-pressed', String(marcados.indexOf(Number(boton.dataset.paso)) !== -1));
+      });
+      document.getElementById('avance-contador').textContent = texto;
+      barra.setAttribute('aria-valuenow', hechos);
+      barra.setAttribute('aria-valuetext', texto);
+      document.getElementById('avance-relleno').style.width = (hechos / TOTAL * 100) + '%';
+      document.getElementById('avance-mensaje').textContent = mensajeDeAnimo(hechos);
+
+      // El botón final solo aparece con todo marcado y si el registro no está abierto
+      var completo = hechos === TOTAL;
+      if (!completo) formRegistro.hidden = true;
+      marcarRealizada.hidden = !completo || !formRegistro.hidden;
+    }
+
+    listaPasos.addEventListener('click', function (e) {
+      var boton = e.target.closest('.paso__boton');
+      if (boton) Guikidd.alternarPaso(a.id, Number(boton.dataset.paso));
+    });
+    Guikidd.alCambiar(pintarAvance);
+    pintarAvance();
+
+    // ---------- Cierre: registro opcional y recompensa ----------
+    marcarRealizada.addEventListener('click', function () {
+      recompensa.hidden = true;
+      formRegistro.hidden = false;
+      marcarRealizada.hidden = true;
+      document.getElementById('registro-titulo').focus();
+    });
+
+    function finalizar(registro) {
+      var entrada = Guikidd.registrarRealizada(a.id, registro);
+      formRegistro.hidden = true;
+      formRegistro.reset();
+      document.getElementById('recompensa-xp').textContent = entrada.xp;
+      document.getElementById('recompensa-codigo').textContent = entrada.codigo;
+      document.getElementById('copiar-aviso').textContent = '';
+      recompensa.hidden = false;
+      recompensa.focus();
+      Guikidd.celebrar(document.getElementById('recompensa-icono'));
+    }
+
+    formRegistro.addEventListener('submit', function (e) {
+      e.preventDefault();
+      finalizar({ tiempo: formRegistro.tiempo.value, reaccion: formRegistro.reaccion.value, nota: formRegistro.nota.value.trim() });
+    });
+    document.getElementById('saltar-registro').addEventListener('click', function () { finalizar(null); });
+
+    // Copiar el código (con respaldo para navegadores sin acceso al portapapeles)
+    document.getElementById('copiar-codigo').addEventListener('click', function () {
+      var codigo = document.getElementById('recompensa-codigo').textContent;
+      var aviso = document.getElementById('copiar-aviso');
+      function copiadoManual() {
+        var campo = document.createElement('textarea');
+        campo.value = codigo;
+        campo.setAttribute('readonly', '');
+        campo.className = 'sr-only';
+        document.body.appendChild(campo);
+        campo.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) {}
+        campo.remove();
+        aviso.textContent = ok ? 'Código copiado.' : 'No pudimos copiarlo. Selecciónalo y cópialo a mano.';
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(codigo).then(function () { aviso.textContent = 'Código copiado.'; }, copiadoManual);
+      } else {
+        copiadoManual();
+      }
+    });
+
+    document.getElementById('cerrar-recompensa').addEventListener('click', function () {
+      recompensa.hidden = true;
+      document.getElementById('pasos-titulo').focus();
+    });
+  }
+
+  if (ACTIVIDAD) {
+    pintarContenido(ACTIVIDAD);
+    prepararMateriales();
+    prepararPasos(ACTIVIDAD);
+  } else {
+    noEncontrada();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guikidd — Inicio</title>
+<meta name="description" content="Orientación psicoeducativa basada en evidencia para familias en Chile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Nunito:wght@700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <a href="index.html" class="logo" aria-label="Guikidd, ir al inicio">
+    <span class="logo__barras" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="logo__nombre">Guikidd<span class="logo__punto">.</span></span>
+  </a>
+  <nav class="nav__links" aria-label="Principal">
+    <a href="index.html" class="nav__link" aria-current="page">Inicio</a>
+    <a href="biblioteca.html" class="nav__link">Biblioteca</a>
+    <a href="actividades.html" class="nav__link">Actividades</a>
+    <a href="guardado.html" class="nav__link">Guardado</a>
+  </nav>
+  <div class="nav__acciones">
+    <button type="button" class="boton-icono" aria-label="Buscar">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    </button>
+    <a href="perfil.html" class="perfil">
+      <span class="perfil__avatar" aria-hidden="true"></span>
+      Perfil
+    </a>
+  </div>
+</header>
+
+<main class="contenedor">
+
+  <!-- 1. Bienvenida -->
+  <section class="hero" aria-labelledby="hero-titulo">
+    <div class="hero__texto">
+      <span class="hero__etiqueta">Tu espacio de crianza consciente</span>
+      <h1 id="hero-titulo" class="hero__titulo">Hola de nuevo, <span data-perfil="tutor"></span></h1>
+      <p class="hero__bajada">Descubre consejos de crianza consciente y actividades offline diseñadas para la etapa de desarrollo de tu hijo o hija.</p>
+      <form class="buscador" role="search" id="form-buscar">
+        <label for="buscar" class="sr-only">Buscar artículos o actividades</label>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#55544d" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <input id="buscar" name="q" type="search" placeholder="Busca artículos o actividades…">
+        <button type="submit" class="boton boton--primario">Buscar <span class="boton__punto" aria-hidden="true"></span></button>
+      </form>
+    </div>
+    <div class="hero__ilustracion" aria-hidden="true">
+      <span class="barra barra--morado"></span>
+      <span class="barra barra--verde"></span>
+      <span class="barra barra--ambar"></span>
+      <span class="circulo circulo--ambar"></span>
+      <span class="circulo circulo--morado"></span>
+      <span class="sello">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2a66a8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
+        Avalado por psicólogos
+      </span>
+    </div>
+  </section>
+
+  <!-- 2. Accesos rápidos -->
+  <section class="accesos" aria-label="Accesos rápidos">
+    <a href="biblioteca.html" class="acceso">
+      <span class="acceso__icono acceso__icono--verde" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h12v16H6a2 2 0 00-2 2z"></path><path d="M4 21V5"></path><path d="M9 8h6M9 12h5"></path></svg>
+      </span>
+      <span class="acceso__texto">
+        <span class="acceso__titulo">Explorar artículos</span>
+        <span class="acceso__desc">Profundiza en la psicología del desarrollo y estrategias de crianza.</span>
+      </span>
+      <span class="acceso__flecha" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </span>
+    </a>
+    <a href="actividades.html" class="acceso">
+      <span class="acceso__icono acceso__icono--morado" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><path d="M4.9 4.9l4.3 4.3M14.8 14.8l4.3 4.3M19.1 4.9l-4.3 4.3M9.2 14.8l-4.3 4.3"></path></svg>
+      </span>
+      <span class="acceso__texto">
+        <span class="acceso__titulo">Buscar actividades offline</span>
+        <span class="acceso__desc">Juegos y ejercicios sin pantallas para fomentar la conexión y el crecimiento.</span>
+      </span>
+      <span class="acceso__flecha" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </span>
+    </a>
+  </section>
+
+  <!-- 3. Artículo destacado + actividades -->
+  <section class="columnas">
+    <div class="columna columna--ancha">
+      <div class="seccion-cabecera">
+        <h2 class="seccion-titulo">Perspectiva psicoeducativa</h2>
+        <a href="biblioteca.html" class="link-subrayado">Ver todos</a>
+      </div>
+      <article class="destacado" id="destacado"></article>
+    </div>
+
+    <div class="columna columna--angosta">
+      <div class="seccion-cabecera">
+        <h2 class="seccion-titulo" id="actividades-titulo">Actividades offline</h2>
+        <a href="actividades.html" class="link-subrayado">Explorar más</a>
+      </div>
+      <div class="actividades" id="actividades-inicio"></div>
+    </div>
+  </section>
+
+  <!-- 4. Panel parental -->
+  <section class="panel" aria-labelledby="panel-titulo">
+    <div class="panel__cabecera">
+      <div class="panel__intro">
+        <span class="panel__icono" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 018 0v3"></path></svg>
+        </span>
+        <div class="panel__textos">
+          <div class="panel__fila-titulo">
+            <h2 id="panel-titulo" class="panel__titulo">Panel parental</h2>
+            <span class="chip chip--verde">Modo tutor</span>
+          </div>
+          <p class="panel__desc">Consulta el tiempo de uso, el historial de actividad y los reportes de tu hijo. Acceso protegido con PIN.</p>
+        </div>
+      </div>
+      <a href="control-parental.html" class="boton boton--primario">Abrir panel parental <span class="boton__punto" aria-hidden="true"></span></a>
+    </div>
+    <div class="metricas-bloqueadas">
+      <div class="metricas" aria-hidden="true">
+        <div class="metrica">
+          <span class="metrica__etiqueta">Tiempo en pantalla diario</span>
+          <span class="metrica__valor">1 h 15 min</span>
+          <span class="metrica__nota metrica__nota--verde">Dentro del límite acordado</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__etiqueta">Actividades offline semana</span>
+          <span class="metrica__valor">4 completadas</span>
+          <span class="metrica__nota metrica__nota--morado">+1 respecto a la anterior</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__etiqueta">Equilibrio de bienestar</span>
+          <span class="metrica__valor">Óptimo</span>
+          <span class="metrica__nota metrica__nota--azul">Sin alertas de fatiga</span>
+        </div>
+      </div>
+      <div class="candado">
+        <span class="candado__pildora">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 018 0v3"></path></svg>
+          Protegido con PIN
+          <span class="candado__punto" aria-hidden="true"></span>
+          <span class="candado__secundario">Privacidad familiar</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__barras" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="footer__bloque">
+    <div class="footer__contenido">
+      <a href="index.html" class="footer__marca" aria-label="Guikidd, ir al inicio">Guikidd.</a>
+      <div class="footer__info">
+        <nav class="footer__links" aria-label="Enlaces legales">
+          <a href="#">Política de privacidad</a>
+          <a href="#">Términos de servicio</a>
+          <a href="#">Ética profesional</a>
+          <a href="#">Contacto</a>
+        </nav>
+        <p class="footer__copy">© 2026 Guikidd Web. Orientación psicoeducativa basada en evidencia para familias en Chile.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="datos.js"></script>
+<script src="app.js"></script>
+<script>
+  var u = Guikidd.util;
+
+  // Artículo destacado
+  var destacado = Guikidd.articulos().filter(function (a) { return a.destacado; })[0];
+  var autor = Guikidd.autor(destacado);
+  document.getElementById('destacado').innerHTML =
+    '<div class="destacado__imagen">' +
+      '<span class="forma-1" aria-hidden="true"></span><span class="forma-2" aria-hidden="true"></span><span class="forma-3" aria-hidden="true"></span>' +
+      '<span class="destacado__marcador">[Ilustración del artículo]</span>' +
+    '</div>' +
+    '<div class="destacado__cuerpo">' +
+      '<div class="chips"><span class="chip chip--verde">' + destacado.lectura + ' min de lectura</span>' +
+      '<span class="chip chip--morado">' + Guikidd.datos.categorias[destacado.categoria] + '</span></div>' +
+      '<h3 class="destacado__titulo">' + u.escapar(destacado.titulo) + '</h3>' +
+      '<p class="destacado__extracto">' + u.escapar(destacado.descripcion) + '</p>' +
+      '<div class="destacado__pie">' +
+        '<div class="autor"><span class="autor__avatar" aria-hidden="true">' + autor.iniciales + '</span>' +
+        '<span class="autor__datos"><span class="autor__nombre">' + autor.nombre + '</span>' +
+        '<span class="autor__rol">' + autor.rol + '</span></span></div>' +
+        '<a href="' + Guikidd.enlace(destacado) + '" class="boton boton--contorno">Leer artículo <span class="boton__punto" aria-hidden="true"></span></a>' +
+      '</div>' +
+    '</div>';
+
+  // Actividades de Inicio: con la edad del perfil, primero las de su rango
+  var perfil = Guikidd.perfil() || {};
+  var todas = Guikidd.actividades();
+  var deInicio = todas.filter(function (a) { return a.inicio; });
+  var seleccion = deInicio;
+
+  if (perfil.edad) {
+    var paraSuEdad = todas.filter(function (a) { return u.cruzaEdad(a, perfil.edad + '-' + perfil.edad); });
+    paraSuEdad.sort(function (a, b) { return (b.inicio ? 1 : 0) - (a.inicio ? 1 : 0); });
+    var relleno = deInicio.filter(function (a) { return paraSuEdad.indexOf(a) === -1; });
+    seleccion = paraSuEdad.concat(relleno).slice(0, 3);
+    document.getElementById('actividades-titulo').textContent =
+      perfil.nino ? 'Recomendadas para ' + perfil.nino : 'Recomendadas para niños y niñas de ' + perfil.edad + ' años';
+  }
+
+  // El guardado lo maneja app.js con data-guardar
+  document.getElementById('actividades-inicio').innerHTML = seleccion
+    .map(function (a) {
+      return '<article class="actividad">' +
+        '<div class="actividad__top"><span class="chip chip--azul">' + u.iconos.escudo + ' Avalado por psicólogos</span>' +
+        '<button type="button" class="guardar" data-guardar="' + a.id + '" aria-pressed="' + Guikidd.estaGuardado(a.id) +
+        '" aria-label="Guardar ' + u.escapar(a.titulo) + '">' + u.iconos.marcador + '</button></div>' +
+        '<h3 class="actividad__titulo"><a href="' + Guikidd.enlace(a) + '">' + u.escapar(a.titulo) + '</a></h3>' +
+        '<p class="actividad__desc">' + u.escapar(a.descripcion) + '</p>' +
+        '<div class="chips"><span class="chip chip--neutro">' + u.edad(a) + '</span><span class="chip chip--neutro">' + a.duracion + ' min</span></div>' +
+      '</article>';
+    }).join('');
+
+  // El buscador todavía no tiene resultados: evita recargar la página
+  document.getElementById('form-buscar').addEventListener('submit', function (e) {
+    e.preventDefault();
+  });
+</script>
+</body>
+</html>

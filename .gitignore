@@ -1,0 +1,5 @@
+# Sistema
+.DS_Store
+
+# Configuración local de Claude Code (servidor de vista previa temporal)
+.claude/

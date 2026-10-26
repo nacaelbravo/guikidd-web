@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guikidd — Actividades offline</title>
+<meta name="description" content="Directorio de actividades sin pantallas para niños de 6 a 12 años, filtradas por edad, duración y enfoque.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Nunito:wght@700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <a href="index.html" class="logo" aria-label="Guikidd, ir al inicio">
+    <span class="logo__barras" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="logo__nombre">Guikidd<span class="logo__punto">.</span></span>
+  </a>
+  <nav class="nav__links" aria-label="Principal">
+    <a href="index.html" class="nav__link">Inicio</a>
+    <a href="biblioteca.html" class="nav__link">Biblioteca</a>
+    <a href="actividades.html" class="nav__link" aria-current="page">Actividades</a>
+    <a href="guardado.html" class="nav__link">Guardado</a>
+  </nav>
+  <div class="nav__acciones">
+    <button type="button" class="boton-icono" aria-label="Buscar">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    </button>
+    <a href="perfil.html" class="perfil">
+      <span class="perfil__avatar" aria-hidden="true"></span>
+      Perfil
+    </a>
+  </div>
+</header>
+
+<main class="contenedor">
+
+  <!-- 1. Encabezado -->
+  <section class="encabezado" aria-labelledby="actividades-titulo">
+    <span class="hero__etiqueta">Crianza respetuosa y sin pantallas</span>
+    <h1 id="actividades-titulo" class="pagina-titulo">Directorio de actividades offline</h1>
+    <p class="hero__bajada">Ideas creativas y sin pantallas para compartir en familia. Filtra por edad, lugar, duración y enfoque para encontrar la actividad perfecta para tu casa.</p>
+  </section>
+
+  <!-- 2. Filtros -->
+  <form class="filtros-panel" id="form-filtros" aria-label="Filtrar actividades">
+    <div class="campo">
+      <label for="filtro-edad" class="campo__etiqueta">Edad</label>
+      <div class="campo__control">
+        <select id="filtro-edad" name="edad">
+          <option value="">Todas las edades</option>
+          <option value="6-8">6 a 8 años</option>
+          <option value="9-10">9 a 10 años</option>
+          <option value="11-12">11 a 12 años</option>
+        </select>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+      </div>
+    </div>
+    <div class="campo">
+      <label for="filtro-lugar" class="campo__etiqueta">Lugar</label>
+      <div class="campo__control">
+        <select id="filtro-lugar" name="lugar">
+          <option value="">Cualquiera</option>
+          <option value="casa">Dentro de la casa</option>
+          <option value="aire-libre">Al aire libre</option>
+        </select>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+      </div>
+    </div>
+    <div class="campo">
+      <label for="filtro-duracion" class="campo__etiqueta">Duración</label>
+      <div class="campo__control">
+        <select id="filtro-duracion" name="duracion">
+          <option value="">Todos los tiempos</option>
+          <option value="0-20">Hasta 20 min</option>
+          <option value="21-40">21 a 40 min</option>
+          <option value="41-999">Más de 40 min</option>
+        </select>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+      </div>
+    </div>
+    <div class="campo">
+      <label for="filtro-enfoque" class="campo__etiqueta">Enfoque</label>
+      <div class="campo__control">
+        <select id="filtro-enfoque" name="enfoque">
+          <option value="">Todos los enfoques</option>
+          <option value="emociones">Emociones</option>
+          <option value="movimiento">Movimiento</option>
+          <option value="creatividad">Creatividad</option>
+          <option value="naturaleza">Naturaleza</option>
+          <option value="lenguaje">Lenguaje</option>
+        </select>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+      </div>
+    </div>
+    <button type="reset" class="boton boton--contorno">Limpiar filtros <span class="boton__punto" aria-hidden="true"></span></button>
+  </form>
+
+  <div class="estado">
+    <p class="resultados" id="resultados" aria-live="polite"></p>
+    <span class="chip chip--morado">Fichas en PDF para descargar</span>
+  </div>
+
+  <!-- 3. Grilla de actividades -->
+  <section class="articulos" id="actividades" aria-label="Actividades"></section>
+
+  <div class="sin-resultados" id="sin-resultados" hidden>
+    <p class="sin-resultados__titulo">No encontramos actividades con esos filtros</p>
+    <p class="sin-resultados__texto">Prueba con otra edad o duración, o limpia los filtros para ver todo el directorio.</p>
+  </div>
+
+  <!-- 4. Nuevas actividades -->
+  <section class="panel" aria-labelledby="nuevas-titulo">
+    <div class="panel__cabecera">
+      <div class="panel__intro">
+        <span class="panel__icono" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>
+        </span>
+        <div class="panel__textos">
+          <div class="panel__fila-titulo">
+            <h2 id="nuevas-titulo" class="panel__titulo">Nuevas actividades cada mes</h2>
+            <span class="chip chip--verde">Metodología no punitiva</span>
+          </div>
+          <p class="panel__desc">Cada mes sumamos actividades diseñadas por profesionales de la infancia, con fichas descargables 100% gratuitas para acompañar a tu familia.</p>
+        </div>
+      </div>
+      <a href="#" class="boton boton--primario">Ver catálogo adicional <span class="boton__punto" aria-hidden="true"></span></a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__barras" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="footer__bloque">
+    <div class="footer__contenido">
+      <a href="index.html" class="footer__marca" aria-label="Guikidd, ir al inicio">Guikidd.</a>
+      <div class="footer__info">
+        <nav class="footer__links" aria-label="Enlaces legales">
+          <a href="#">Política de privacidad</a>
+          <a href="#">Términos de servicio</a>
+          <a href="#">Ética profesional</a>
+          <a href="#">Contacto</a>
+        </nav>
+        <p class="footer__copy">© 2026 Guikidd Web. Orientación psicoeducativa basada en evidencia para familias en Chile.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="datos.js"></script>
+<script src="app.js"></script>
+<script>
+  var grilla = document.getElementById('actividades');
+  var form = document.getElementById('form-filtros');
+  var resultados = document.getElementById('resultados');
+  var sinResultados = document.getElementById('sin-resultados');
+  var todas = Guikidd.actividades();
+
+  // Cards desde datos.js; guardar y descargar los maneja app.js
+  function pintar() {
+    grilla.innerHTML = todas.map(function (a) { return Guikidd.plantillas.tarjetaActividad(a, 'directorio'); }).join('');
+    filtrar();
+  }
+
+  function filtrar() {
+    var edad = form.edad.value, lugar = form.lugar.value;
+    var duracion = form.duracion.value, enfoque = form.enfoque.value;
+    var visibles = 0;
+
+    grilla.querySelectorAll('.articulo').forEach(function (tarjeta) {
+      var a = Guikidd.buscar(tarjeta.dataset.id);
+      var limites = duracion ? duracion.split('-').map(Number) : null;
+      var mostrar = (!edad || Guikidd.util.cruzaEdad(a, edad)) &&
+        (!lugar || a.lugar === lugar) &&
+        (!limites || (a.duracion >= limites[0] && a.duracion <= limites[1])) &&
+        (!enfoque || a.enfoque === enfoque);
+      tarjeta.hidden = !mostrar;
+      if (mostrar) visibles++;
+    });
+
+    var hayFiltros = edad || lugar || duracion || enfoque;
+    resultados.textContent = 'Mostrando ' + visibles + (visibles === 1 ? ' actividad' : ' actividades') +
+      (hayFiltros ? ' con estos filtros' : ' disponibles');
+    sinResultados.hidden = visibles > 0;
+  }
+
+  form.addEventListener('change', filtrar);
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+  // El reset cambia los valores después del evento: esperamos un momento
+  form.addEventListener('reset', function () { setTimeout(filtrar, 0); });
+
+  // Si se completa una actividad en otra página o pestaña, actualiza la marca «Completada»
+  Guikidd.alCambiar(function (cambio) {
+    if (cambio.externo || cambio.coleccion === 'completadas') pintar();
+  });
+
+  pintar();
+</script>
+</body>
+</html>

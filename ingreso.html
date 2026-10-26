@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guikidd — Ingreso</title>
+<meta name="description" content="Ingresa a Guikidd: orientación psicoeducativa y actividades sin pantallas para familias en Chile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Nunito:wght@700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav nav--solo-logo">
+  <a href="ingreso.html" class="logo" aria-label="Guikidd">
+    <span class="logo__barras" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="logo__nombre">Guikidd<span class="logo__punto">.</span></span>
+  </a>
+</header>
+
+<main class="contenedor">
+
+  <section class="encabezado encabezado--centrado" aria-labelledby="ingreso-titulo">
+    <span class="hero__etiqueta">Tu espacio de crianza consciente</span>
+    <h1 id="ingreso-titulo" class="pagina-titulo">Te damos la bienvenida a Guikidd</h1>
+    <p class="hero__bajada">Cuéntanos un poco de tu familia para recomendarte actividades y lecturas a la medida.</p>
+  </section>
+
+  <form class="tarjeta ingreso" id="form-ingreso" novalidate aria-labelledby="ingreso-form-titulo">
+    <div>
+      <h2 id="ingreso-form-titulo" class="tarjeta__titulo">Crea tu perfil familiar</h2>
+      <p class="tarjeta__desc">No necesitas contraseña: tus datos se guardan solo en este navegador.</p>
+    </div>
+
+    <div class="campo">
+      <label for="ingreso-tutor" class="campo__etiqueta">Tu nombre <span class="campo__requerido">(obligatorio)</span></label>
+      <div class="campo__control">
+        <input id="ingreso-tutor" name="tutor" type="text" autocomplete="given-name" required maxlength="40" aria-describedby="ingreso-error">
+      </div>
+      <p class="campo__error" id="ingreso-error" aria-live="polite"></p>
+    </div>
+
+    <fieldset class="ingreso__grupo">
+      <legend class="campo__etiqueta">Sobre tu hijo o hija <span class="campo__requerido">(opcional)</span></legend>
+      <div class="registro__campos">
+        <div class="campo">
+          <label for="ingreso-nino" class="campo__etiqueta">Nombre</label>
+          <div class="campo__control">
+            <input id="ingreso-nino" name="nino" type="text" autocomplete="off" maxlength="40">
+          </div>
+        </div>
+        <div class="campo">
+          <label for="ingreso-edad" class="campo__etiqueta">Edad</label>
+          <div class="campo__control">
+            <select id="ingreso-edad" name="edad">
+              <option value="">Prefiero no decir</option>
+              <option value="6">6 años</option>
+              <option value="7">7 años</option>
+              <option value="8">8 años</option>
+              <option value="9">9 años</option>
+              <option value="10">10 años</option>
+              <option value="11">11 años</option>
+              <option value="12">12 años</option>
+            </select>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <button type="submit" class="boton boton--primario boton--bloque">Entrar <span class="boton__punto" aria-hidden="true"></span></button>
+  </form>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__barras" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="footer__bloque">
+    <div class="footer__contenido">
+      <a href="index.html" class="footer__marca" aria-label="Guikidd, ir al inicio">Guikidd.</a>
+      <div class="footer__info">
+        <nav class="footer__links" aria-label="Enlaces legales">
+          <a href="#">Política de privacidad</a>
+          <a href="#">Términos de servicio</a>
+          <a href="#">Ética profesional</a>
+          <a href="#">Contacto</a>
+        </nav>
+        <p class="footer__copy">© 2026 Guikidd Web. Orientación psicoeducativa basada en evidencia para familias en Chile.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="datos.js"></script>
+<script src="app.js"></script>
+<script>
+  // Con un perfil ya creado, no hay nada que ingresar
+  if (Guikidd.perfil()) location.replace('index.html');
+
+  var form = document.getElementById('form-ingreso');
+  var tutor = document.getElementById('ingreso-tutor');
+  var error = document.getElementById('ingreso-error');
+
+  tutor.addEventListener('input', function () {
+    if (!tutor.value.trim()) return;
+    tutor.removeAttribute('aria-invalid');
+    error.textContent = '';
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!tutor.value.trim()) {
+      tutor.setAttribute('aria-invalid', 'true');
+      error.textContent = 'Escribe tu nombre para continuar.';
+      tutor.focus();
+      return;
+    }
+    Guikidd.guardarPerfil({ tutor: tutor.value, nino: form.nino.value, edad: form.edad.value });
+    location.replace('index.html');
+  });
+</script>
+</body>
+</html>

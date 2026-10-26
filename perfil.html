@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guikidd — Perfil</title>
+<meta name="description" content="Tus datos, preferencias de comunicación y seguridad de la cuenta familiar en Guikidd.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Nunito:wght@700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <a href="index.html" class="logo" aria-label="Guikidd, ir al inicio">
+    <span class="logo__barras" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="logo__nombre">Guikidd<span class="logo__punto">.</span></span>
+  </a>
+  <nav class="nav__links" aria-label="Principal">
+    <a href="index.html" class="nav__link">Inicio</a>
+    <a href="biblioteca.html" class="nav__link">Biblioteca</a>
+    <a href="actividades.html" class="nav__link">Actividades</a>
+    <a href="guardado.html" class="nav__link">Guardado</a>
+  </nav>
+  <div class="nav__acciones">
+    <button type="button" class="boton-icono" aria-label="Buscar">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    </button>
+    <a href="perfil.html" class="perfil" aria-current="page">
+      <span class="perfil__avatar" aria-hidden="true"></span>
+      Perfil
+    </a>
+  </div>
+</header>
+
+<main class="contenedor contenedor--angosto">
+
+  <!-- 1. Cabecera -->
+  <section class="perfil-cabecera" aria-labelledby="perfil-nombre">
+    <span class="avatar-grande" id="avatar" aria-hidden="true"></span>
+    <h1 id="perfil-nombre" class="pagina-titulo" data-perfil="tutor"></h1>
+    <span class="chip chip--verde">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
+      <span id="perfil-familia">Cuenta familiar</span>
+    </span>
+    <div class="foto">
+      <input type="file" id="foto" class="sr-only" accept="image/png, image/jpeg" aria-describedby="foto-nota">
+      <label for="foto" class="boton boton--contorno boton--chico">Cambiar foto <span class="boton__punto" aria-hidden="true"></span></label>
+      <span id="foto-nota" aria-live="polite">PNG o JPG, hasta 3 MB</span>
+    </div>
+  </section>
+
+  <div class="perfil-secciones">
+
+    <!-- 2. Información personal -->
+    <form class="tarjeta" id="form-datos" aria-labelledby="datos-titulo">
+      <div>
+        <h2 id="datos-titulo" class="tarjeta__titulo">Información familiar</h2>
+        <p class="tarjeta__desc">Estos datos personalizan tus recomendaciones y se guardan solo en este navegador.</p>
+      </div>
+      <div class="campo">
+        <label for="dato-tutor" class="campo__etiqueta">Tu nombre <span class="campo__requerido">(obligatorio)</span></label>
+        <div class="campo__control"><input id="dato-tutor" name="tutor" type="text" autocomplete="given-name" required maxlength="40" aria-describedby="dato-error"></div>
+        <p class="campo__error" id="dato-error" aria-live="polite"></p>
+      </div>
+      <div class="registro__campos">
+        <div class="campo">
+          <label for="dato-nino" class="campo__etiqueta">Nombre de tu hijo o hija <span class="campo__requerido">(opcional)</span></label>
+          <div class="campo__control"><input id="dato-nino" name="nino" type="text" autocomplete="off" maxlength="40"></div>
+        </div>
+        <div class="campo">
+          <label for="dato-edad" class="campo__etiqueta">Edad <span class="campo__requerido">(opcional)</span></label>
+          <div class="campo__control">
+            <select id="dato-edad" name="edad">
+              <option value="">Prefiero no decir</option>
+              <option value="6">6 años</option>
+              <option value="7">7 años</option>
+              <option value="8">8 años</option>
+              <option value="9">9 años</option>
+              <option value="10">10 años</option>
+              <option value="11">11 años</option>
+              <option value="12">12 años</option>
+            </select>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+          </div>
+        </div>
+      </div>
+      <div class="registro__pie">
+        <p class="registro__nota" id="datos-estado" aria-live="polite">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+          <span>Última actualización: <span id="perfil-actualizado"></span></span>
+        </p>
+        <button type="submit" class="boton boton--primario">Guardar cambios <span class="boton__punto" aria-hidden="true"></span></button>
+      </div>
+    </form>
+
+    <!-- 3. Preferencias de comunicación -->
+    <section class="tarjeta" aria-labelledby="preferencias-titulo">
+      <div>
+        <h2 id="preferencias-titulo" class="tarjeta__titulo">Preferencias de comunicación</h2>
+        <p class="tarjeta__desc">Elige qué información quieres recibir en tu correo.</p>
+      </div>
+      <ul class="ajustes">
+        <li class="ajuste">
+          <span class="ajuste__icono" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M4 7l8 6 8-6"></path></svg>
+          </span>
+          <div class="ajuste__textos">
+            <p class="ajuste__titulo" id="pref-consejos">Consejos semanales de psicología</p>
+            <p class="ajuste__texto" id="pref-consejos-desc">Artículos, estrategias de crianza respetuosa y recomendaciones de especialistas.</p>
+          </div>
+          <label class="interruptor">
+            <input type="checkbox" role="switch" checked aria-labelledby="pref-consejos" aria-describedby="pref-consejos-desc">
+            <span aria-hidden="true"></span>
+          </label>
+        </li>
+        <li class="ajuste">
+          <span class="ajuste__icono" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.9 1.9 0 003.4 0"></path></svg>
+          </span>
+          <div class="ajuste__textos">
+            <p class="ajuste__titulo" id="pref-alertas">Alertas de nuevas actividades</p>
+            <p class="ajuste__texto" id="pref-alertas-desc">Un aviso cuando publiquemos nuevas fichas, juegos y recursos.</p>
+          </div>
+          <label class="interruptor">
+            <input type="checkbox" role="switch" checked aria-labelledby="pref-alertas" aria-describedby="pref-alertas-desc">
+            <span aria-hidden="true"></span>
+          </label>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 4. Panel parental -->
+    <section class="panel" aria-labelledby="panel-titulo">
+      <div class="panel__cabecera">
+        <div class="panel__intro">
+          <span class="panel__icono" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 018 0v3"></path></svg>
+          </span>
+          <div class="panel__textos">
+            <div class="panel__fila-titulo">
+              <h2 id="panel-titulo" class="panel__titulo">Panel parental</h2>
+              <span class="chip chip--verde">Activo</span>
+            </div>
+            <p class="panel__desc">Tiempo de uso, actividades completadas y reportes del desarrollo de tu hijo o hija.</p>
+          </div>
+        </div>
+        <a href="control-parental.html" class="boton boton--primario">Abrir panel parental <span class="boton__punto" aria-hidden="true"></span></a>
+      </div>
+      <div class="metricas metricas--visibles">
+        <div class="metrica">
+          <span class="metrica__etiqueta">Límite diario de uso</span>
+          <span class="metrica__valor">45 min</span>
+          <span class="metrica__nota metrica__nota--verde">Acordado en familia</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__etiqueta">Actividades completadas</span>
+          <span class="metrica__valor" id="perfil-completadas">0</span>
+          <span class="metrica__nota metrica__nota--morado">De las actividades del directorio</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__etiqueta">Reporte socioemocional</span>
+          <span class="metrica__valor">Al día</span>
+          <span class="metrica__nota metrica__nota--azul">Actualizado hoy</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Seguridad -->
+    <section class="tarjeta" aria-labelledby="seguridad-titulo">
+      <div>
+        <h2 id="seguridad-titulo" class="tarjeta__titulo">Seguridad</h2>
+        <p class="tarjeta__desc">Protecciones para que nadie más cambie la configuración ni vea los reportes de tus hijos.</p>
+      </div>
+      <ul class="ajustes">
+        <li class="ajuste">
+          <span class="ajuste__icono" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"></rect><path d="M7 12h.01M10.5 12h.01M14 12h.01M17.5 12h.01"></path></svg>
+          </span>
+          <div class="ajuste__textos">
+            <p class="ajuste__titulo">PIN de control parental <span class="chip chip--verde">Configurado</span></p>
+            <p class="ajuste__texto">Se pide para cambiar los ajustes de tus hijos y ver sus reportes.</p>
+          </div>
+          <a href="#" class="boton boton--contorno boton--chico">Cambiar PIN <span class="boton__punto" aria-hidden="true"></span></a>
+        </li>
+        <li class="ajuste">
+          <span class="ajuste__icono" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
+          </span>
+          <div class="ajuste__textos">
+            <p class="ajuste__titulo" id="seg-2fa">Verificación en dos pasos</p>
+            <p class="ajuste__texto" id="seg-2fa-desc">Te pediremos un código adicional al iniciar sesión.</p>
+          </div>
+          <label class="interruptor">
+            <input type="checkbox" role="switch" id="interruptor-2fa" checked aria-labelledby="seg-2fa" aria-describedby="seg-2fa-desc">
+            <span aria-hidden="true"></span>
+          </label>
+          <fieldset class="reaccion ajuste__extra" id="metodos-2fa">
+            <legend class="campo__etiqueta">Recibir el código por</legend>
+            <div class="opciones">
+              <label class="opcion"><input type="radio" name="metodo-2fa" value="correo" checked><span>Correo electrónico</span></label>
+              <label class="opcion"><input type="radio" name="metodo-2fa" value="sms"><span>Mensaje de texto</span></label>
+              <label class="opcion"><input type="radio" name="metodo-2fa" value="app"><span>App de autenticación</span></label>
+            </div>
+          </fieldset>
+        </li>
+        <li class="ajuste">
+          <span class="ajuste__icono" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 103-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l3 2"></path></svg>
+          </span>
+          <div class="ajuste__textos">
+            <p class="ajuste__titulo">Historial de actividad</p>
+            <p class="ajuste__texto">Revisa los ingresos y cambios hechos en tu cuenta y en el panel parental.</p>
+          </div>
+          <a href="#" class="boton boton--contorno boton--chico">Ver historial <span class="boton__punto" aria-hidden="true"></span></a>
+        </li>
+      </ul>
+      <p class="nota-legal">Tus datos familiares se tratan con estricta confidencialidad profesional, conforme a la Ley 19.628 sobre Protección de la Vida Privada. <a href="#">Revisa nuestra política de privacidad</a></p>
+    </section>
+
+    <!-- 6. Gestión de cuenta -->
+    <section class="tarjeta" aria-labelledby="cuenta-titulo">
+      <div class="tarjeta__cabecera">
+        <h2 id="cuenta-titulo" class="tarjeta__titulo">Gestión de cuenta</h2>
+        <span class="tarjeta__desc">ID de cuenta: GK-7729-CL</span>
+      </div>
+      <div class="cuenta__acciones">
+        <div class="cuenta__cerrar">
+          <button type="button" class="boton boton--contorno" id="cerrar-sesion">Cerrar sesión <span class="boton__punto" aria-hidden="true"></span></button>
+          <span>Borra tus datos, guardados y descargas de este navegador.</span>
+        </div>
+        <div class="cuenta__eliminar">
+          <button type="button" class="boton boton--contorno boton--peligro" id="abrir-eliminar">Eliminar cuenta <span class="boton__punto" aria-hidden="true"></span></button>
+          <span>Es permanente y pide confirmar con tu PIN.</span>
+        </div>
+      </div>
+      <div class="aviso" id="aviso" role="status" hidden><span id="aviso-texto"></span></div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer__barras" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="footer__bloque">
+    <div class="footer__contenido">
+      <a href="index.html" class="footer__marca" aria-label="Guikidd, ir al inicio">Guikidd.</a>
+      <div class="footer__info">
+        <nav class="footer__links" aria-label="Enlaces legales">
+          <a href="#">Política de privacidad</a>
+          <a href="#">Términos de servicio</a>
+          <a href="#">Ética profesional</a>
+          <a href="#">Contacto</a>
+        </nav>
+        <p class="footer__copy">© 2026 Guikidd Web. Orientación psicoeducativa basada en evidencia para familias en Chile.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Modal: confirmar eliminación -->
+<dialog class="modal" id="modal-eliminar" aria-labelledby="eliminar-titulo">
+  <form id="form-eliminar">
+    <span class="modal__icono modal__icono--peligro" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>
+    </span>
+    <h2 class="modal__titulo" id="eliminar-titulo">¿Eliminar tu cuenta?</h2>
+    <p class="modal__texto">Se borrarán tus datos, tus descargas y el historial del panel parental. Esta acción no se puede deshacer.</p>
+    <div class="campo modal__campo">
+      <label for="pin-eliminar" class="campo__etiqueta">PIN de control parental</label>
+      <div class="campo__control">
+        <input id="pin-eliminar" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" required aria-describedby="pin-ayuda">
+      </div>
+      <span class="modal__ayuda" id="pin-ayuda">4 números</span>
+    </div>
+    <div class="modal__acciones">
+      <button type="button" class="boton boton--primario boton--bloque" id="cancelar-eliminar">No, mantener mi cuenta <span class="boton__punto" aria-hidden="true"></span></button>
+      <button type="submit" class="boton boton--contorno boton--peligro boton--bloque">Sí, eliminar cuenta <span class="boton__punto" aria-hidden="true"></span></button>
+    </div>
+  </form>
+</dialog>
+
+<script src="datos.js"></script>
+<script src="app.js"></script>
+<script>
+  // Actividades completadas, desde el estado compartido
+  function pintarCompletadas() {
+    document.getElementById('perfil-completadas').textContent =
+      Guikidd.completadas().length + ' de ' + Guikidd.actividades().length;
+  }
+  pintarCompletadas();
+  Guikidd.alCambiar(pintarCompletadas);
+
+  // Vista previa de la nueva foto (todavía no se sube a ningún servidor)
+  var avatar = document.getElementById('avatar');
+  var fotoNota = document.getElementById('foto-nota');
+  document.getElementById('foto').addEventListener('change', function (e) {
+    var archivo = e.target.files[0];
+    if (!archivo) return;
+    if (!/^image\/(png|jpeg)$/.test(archivo.type)) {
+      fotoNota.textContent = 'La foto debe ser PNG o JPG.';
+      return;
+    }
+    if (archivo.size > 3 * 1024 * 1024) {
+      fotoNota.textContent = 'La foto pesa más de 3 MB. Prueba con una más liviana.';
+      return;
+    }
+    avatar.innerHTML = '';
+    var imagen = document.createElement('img');
+    imagen.src = URL.createObjectURL(archivo);
+    imagen.alt = '';
+    avatar.appendChild(imagen);
+    fotoNota.textContent = 'Foto actualizada.';
+  });
+
+  // Datos del perfil (ingreso simulado): cabecera y formulario
+  var formDatos = document.getElementById('form-datos');
+  var errorTutor = document.getElementById('dato-error');
+
+  function pintarDatos(p) {
+    if (!p) return;
+    if (!avatar.querySelector('img')) avatar.textContent = p.tutor.charAt(0).toUpperCase();
+    document.getElementById('perfil-familia').textContent = p.nino
+      ? 'A cargo de ' + p.nino + (p.edad ? ', ' + p.edad + ' años' : '')
+      : (p.edad ? 'A cargo de un niño o niña de ' + p.edad + ' años' : 'Cuenta familiar');
+    var fecha = new Date(p.actualizado);
+    document.getElementById('perfil-actualizado').textContent =
+      fecha.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  var perfilActual = Guikidd.perfil();
+  if (perfilActual) {
+    formDatos.tutor.value = perfilActual.tutor;
+    formDatos.nino.value = perfilActual.nino;
+    formDatos.edad.value = perfilActual.edad || '';
+    pintarDatos(perfilActual);
+  }
+
+  formDatos.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!formDatos.tutor.value.trim()) {
+      formDatos.tutor.setAttribute('aria-invalid', 'true');
+      errorTutor.textContent = 'Escribe tu nombre para guardar los cambios.';
+      formDatos.tutor.focus();
+      return;
+    }
+    formDatos.tutor.removeAttribute('aria-invalid');
+    errorTutor.textContent = '';
+    pintarDatos(Guikidd.guardarPerfil({ tutor: formDatos.tutor.value, nino: formDatos.nino.value, edad: formDatos.edad.value }));
+    document.getElementById('perfil-actualizado').textContent = 'hoy (cambios guardados)';
+  });
+
+  // Cerrar sesión: borra todo lo de Guikidd en este navegador y vuelve al ingreso
+  document.getElementById('cerrar-sesion').addEventListener('click', function () {
+    Guikidd.cerrarSesion();
+  });
+
+  // Los métodos de verificación solo aparecen con la verificación activa
+  var interruptor2fa = document.getElementById('interruptor-2fa');
+  interruptor2fa.addEventListener('change', function () {
+    document.getElementById('metodos-2fa').hidden = !interruptor2fa.checked;
+  });
+
+  // Eliminar cuenta: confirmación con PIN
+  var modal = document.getElementById('modal-eliminar');
+  var abrirEliminar = document.getElementById('abrir-eliminar');
+  abrirEliminar.addEventListener('click', function () {
+    document.getElementById('form-eliminar').reset();
+    modal.showModal();
+  });
+  document.getElementById('cancelar-eliminar').addEventListener('click', function () {
+    modal.close();
+    abrirEliminar.focus();
+  });
+  modal.addEventListener('close', function () { abrirEliminar.focus(); });
+  document.getElementById('form-eliminar').addEventListener('submit', function (e) {
+    e.preventDefault();
+    modal.close();
+    abrirEliminar.focus();
+    document.getElementById('aviso-texto').textContent = '[Pendiente: conectar la eliminación real de la cuenta]';
+    document.getElementById('aviso').hidden = false;
+  });
+</script>
+</body>
+</html>

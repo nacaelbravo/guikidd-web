@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guikidd — Artículo</title>
+<meta name="description" content="Artículos psicoeducativos validados por especialistas para acompañar la crianza.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Nunito:wght@700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <a href="index.html" class="logo" aria-label="Guikidd, ir al inicio">
+    <span class="logo__barras" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="logo__nombre">Guikidd<span class="logo__punto">.</span></span>
+  </a>
+  <nav class="nav__links" aria-label="Principal">
+    <a href="index.html" class="nav__link">Inicio</a>
+    <a href="biblioteca.html" class="nav__link" aria-current="true">Biblioteca</a>
+    <a href="actividades.html" class="nav__link">Actividades</a>
+    <a href="guardado.html" class="nav__link">Guardado</a>
+  </nav>
+  <div class="nav__acciones">
+    <button type="button" class="boton-icono" aria-label="Buscar">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    </button>
+    <a href="perfil.html" class="perfil">
+      <span class="perfil__avatar" aria-hidden="true"></span>
+      Perfil
+    </a>
+  </div>
+</header>
+
+<!-- Plantilla única: el contenido sale de datos.js según ?id= -->
+<main class="contenedor contenedor--angosto" id="articulo"></main>
+
+<footer class="footer">
+  <div class="footer__barras" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="footer__bloque">
+    <div class="footer__contenido">
+      <a href="index.html" class="footer__marca" aria-label="Guikidd, ir al inicio">Guikidd.</a>
+      <div class="footer__info">
+        <nav class="footer__links" aria-label="Enlaces legales">
+          <a href="#">Política de privacidad</a>
+          <a href="#">Términos de servicio</a>
+          <a href="#">Ética profesional</a>
+          <a href="#">Contacto</a>
+        </nav>
+        <p class="footer__copy">© 2026 Guikidd Web. Orientación psicoeducativa basada en evidencia para familias en Chile.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="datos.js"></script>
+<script src="app.js"></script>
+<script>
+  var u = Guikidd.util;
+  var main = document.getElementById('articulo');
+  var id = new URLSearchParams(location.search).get('id');
+  var articulo = id ? Guikidd.buscar(id) : null;
+  if (articulo && articulo.tipo !== 'articulo') articulo = null;
+
+  var VOLVER = '<a href="biblioteca.html" class="volver">' +
+    '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>' +
+    'Volver a la biblioteca</a>';
+
+  // Cada bloque de contenido de datos.js se convierte en su etiqueta HTML
+  function bloque(b) {
+    if (b.tipo === 'parrafo') return '<p>' + u.escapar(b.texto) + '</p>';
+    if (b.tipo === 'subtitulo') return '<h2>' + u.escapar(b.texto) + '</h2>';
+    if (b.tipo === 'lista') return '<ul>' + b.items.map(function (i) { return '<li>' + u.escapar(i) + '</li>'; }).join('') + '</ul>';
+    if (b.tipo === 'cita') {
+      return '<blockquote><p>' + u.escapar(b.texto) + '</p>' +
+        (b.autor ? '<footer>— ' + u.escapar(b.autor) + '</footer>' : '') + '</blockquote>';
+    }
+    return ''; // tipo desconocido: se ignora
+  }
+
+  // Hasta 3 artículos para seguir leyendo: primero los de la misma categoría
+  function relacionados(actual) {
+    var otros = Guikidd.articulos().filter(function (a) { return a.id !== actual.id; });
+    var misma = otros.filter(function (a) { return a.categoria === actual.categoria; });
+    var resto = otros.filter(function (a) { return a.categoria !== actual.categoria; });
+    return misma.concat(resto).slice(0, 3);
+  }
+
+  function noEncontrado() {
+    document.title = 'Guikidd — Artículo no encontrado';
+    main.innerHTML =
+      '<section class="articulo-cabecera">' + VOLVER + '</section>' +
+      '<div class="sin-resultados">' +
+        '<h1 class="sin-resultados__titulo">Artículo no encontrado</h1>' +
+        '<p class="sin-resultados__texto">Puede que el enlace esté incompleto o que el artículo ya no esté disponible.</p>' +
+        '<div class="sin-resultados__acciones">' +
+          '<a href="biblioteca.html" class="boton boton--primario">Ir a la Biblioteca <span class="boton__punto" aria-hidden="true"></span></a>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function mostrar(a) {
+    var autor = Guikidd.autor(a);
+    var guardado = Guikidd.estaGuardado(a.id);
+    document.title = 'Guikidd — ' + a.titulo;
+    document.querySelector('meta[name="description"]').setAttribute('content', a.descripcion);
+
+    main.innerHTML =
+      '<article aria-labelledby="articulo-titulo">' +
+        '<header class="articulo-cabecera">' + VOLVER +
+          '<div class="chips">' +
+            '<span class="chip chip--verde">' + Guikidd.datos.categorias[a.categoria] + '</span>' +
+            '<span class="chip chip--blanco">' + u.iconos.reloj + ' ' + a.lectura + ' min de lectura</span>' +
+          '</div>' +
+          '<h1 id="articulo-titulo" class="pagina-titulo">' + u.escapar(a.titulo) + '</h1>' +
+          '<p class="hero__bajada">' + u.escapar(a.descripcion) + '</p>' +
+          '<div class="articulo-cabecera__pie">' +
+            (autor
+              ? '<div class="autor"><span class="autor__avatar" aria-hidden="true">' + autor.iniciales + '</span>' +
+                '<span class="autor__datos"><span class="autor__nombre">' + u.escapar(autor.nombre) + '</span>' +
+                '<span class="autor__rol">' + u.escapar(autor.rol) + '</span></span></div>'
+              : '<span></span>') +
+            '<button type="button" class="boton boton--contorno" data-guardar="' + a.id + '" aria-pressed="' + guardado +
+              '" data-si="Guardado" data-no="Guardar artículo"><span data-texto>' + (guardado ? 'Guardado' : 'Guardar artículo') +
+              '</span> <span class="boton__punto" aria-hidden="true"></span></button>' +
+          '</div>' +
+        '</header>' +
+
+        '<div class="destacado articulo-ilustracion">' +
+          '<div class="destacado__imagen">' +
+            '<span class="forma-1" aria-hidden="true"></span><span class="forma-2" aria-hidden="true"></span><span class="forma-3" aria-hidden="true"></span>' +
+            '<span class="destacado__marcador">[Ilustración del artículo]</span>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="tarjeta contenido-articulo">' +
+          (a.contenido || []).map(bloque).join('') +
+          '<p class="contenido-articulo__pie"><span class="chip chip--azul">' + u.iconos.escudo + ' Validado por ' + a.validadoPor + '</span></p>' +
+        '</div>' +
+      '</article>' +
+
+      '<section class="relacionados" aria-labelledby="relacionados-titulo">' +
+        '<div class="seccion-cabecera">' +
+          '<h2 id="relacionados-titulo" class="seccion-titulo">Sigue leyendo</h2>' +
+          '<a href="biblioteca.html" class="link-subrayado">Ver la biblioteca</a>' +
+        '</div>' +
+        '<div class="articulos">' +
+          relacionados(a).map(function (r) { return Guikidd.plantillas.tarjetaArticulo(r, 'biblioteca', 3); }).join('') +
+        '</div>' +
+      '</section>';
+  }
+
+  if (articulo) mostrar(articulo); else noEncontrado();
+</script>
+</body>
+</html>

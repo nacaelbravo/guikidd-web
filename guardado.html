@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guikidd — Guardado</title>
+<meta name="description" content="Tus artículos y actividades favoritas de Guikidd en un solo lugar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Nunito:wght@700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <a href="index.html" class="logo" aria-label="Guikidd, ir al inicio">
+    <span class="logo__barras" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="logo__nombre">Guikidd<span class="logo__punto">.</span></span>
+  </a>
+  <nav class="nav__links" aria-label="Principal">
+    <a href="index.html" class="nav__link">Inicio</a>
+    <a href="biblioteca.html" class="nav__link">Biblioteca</a>
+    <a href="actividades.html" class="nav__link">Actividades</a>
+    <a href="guardado.html" class="nav__link" aria-current="page">Guardado</a>
+  </nav>
+  <div class="nav__acciones">
+    <button type="button" class="boton-icono" aria-label="Buscar">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    </button>
+    <a href="perfil.html" class="perfil">
+      <span class="perfil__avatar" aria-hidden="true"></span>
+      Perfil
+    </a>
+  </div>
+</header>
+
+<main class="contenedor">
+
+  <!-- 1. Encabezado -->
+  <section class="encabezado" aria-labelledby="guardado-titulo">
+    <span class="hero__etiqueta">Espacio personal familiar</span>
+    <h1 id="guardado-titulo" class="pagina-titulo">Guardado</h1>
+    <p class="hero__bajada">Tus artículos y actividades favoritas en un solo lugar, para volver a ellos cuando los necesites.</p>
+  </section>
+
+  <!-- 2. Pestañas por tipo -->
+  <div class="filtros" role="group" aria-label="Mostrar por tipo">
+    <button type="button" class="filtro" data-tipo="todo" aria-pressed="true">Todo <span class="filtro__total">0</span></button>
+    <button type="button" class="filtro" data-tipo="articulo" aria-pressed="false">Artículos <span class="filtro__total">0</span></button>
+    <button type="button" class="filtro" data-tipo="actividad" aria-pressed="false">Actividades <span class="filtro__total">0</span></button>
+  </div>
+
+  <div class="estado">
+    <p class="resultados" id="resultados"></p>
+    <div class="orden">
+      <label for="orden">Ordenar por</label>
+      <div class="campo__control">
+        <select id="orden">
+          <option value="recientes">Más recientes</option>
+          <option value="antiguos">Más antiguos</option>
+          <option value="titulo">Título (A–Z)</option>
+        </select>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="aviso" id="aviso" role="status" hidden>
+    <span id="aviso-texto"></span>
+    <button type="button" class="aviso__boton" id="deshacer">Deshacer</button>
+  </div>
+
+  <!-- 3. Recursos guardados -->
+  <section class="articulos" id="guardados" aria-label="Recursos guardados"></section>
+
+  <div class="sin-resultados" id="sin-resultados" hidden>
+    <p class="sin-resultados__titulo" id="sin-resultados-titulo">No hay nada guardado en esta sección</p>
+    <p class="sin-resultados__texto">Explora la biblioteca o el directorio y toca el marcador para guardar lo que te sirva.</p>
+    <div class="sin-resultados__acciones">
+      <a href="biblioteca.html" class="boton boton--contorno">Ir a la biblioteca <span class="boton__punto" aria-hidden="true"></span></a>
+      <a href="actividades.html" class="boton boton--contorno">Ver actividades <span class="boton__punto" aria-hidden="true"></span></a>
+    </div>
+  </div>
+
+  <!-- 4. Mis descargas -->
+  <div class="accesos accesos--separado">
+    <a href="descargas.html" class="acceso">
+      <span class="acceso__icono acceso__icono--morado" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"></path><path d="M7 10l5 5 5-5"></path><path d="M5 20h14"></path></svg>
+      </span>
+      <span class="acceso__texto">
+        <span class="acceso__titulo">Mis descargas</span>
+        <span class="acceso__desc">Las fichas en PDF que descargaste, listas para usar sin conexión.</span>
+      </span>
+      <span class="acceso__flecha" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </span>
+    </a>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__barras" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="footer__bloque">
+    <div class="footer__contenido">
+      <a href="index.html" class="footer__marca" aria-label="Guikidd, ir al inicio">Guikidd.</a>
+      <div class="footer__info">
+        <nav class="footer__links" aria-label="Enlaces legales">
+          <a href="#">Política de privacidad</a>
+          <a href="#">Términos de servicio</a>
+          <a href="#">Ética profesional</a>
+          <a href="#">Contacto</a>
+        </nav>
+        <p class="footer__copy">© 2026 Guikidd Web. Orientación psicoeducativa basada en evidencia para familias en Chile.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="datos.js"></script>
+<script src="app.js"></script>
+<script>
+  var grilla = document.getElementById('guardados');
+  var filtros = document.querySelectorAll('.filtro');
+  var orden = document.getElementById('orden');
+  var resultados = document.getElementById('resultados');
+  var sinResultados = document.getElementById('sin-resultados');
+  var aviso = document.getElementById('aviso');
+  var deshacer = document.getElementById('deshacer');
+  var tipoActual = 'todo';
+  var ultimaQuitada = null; // { id, fecha } para poder deshacer
+
+  // Genera las cards desde lo guardado en app.js
+  function pintar() {
+    var guardados = Guikidd.guardados();
+    if (orden.value === 'antiguos') guardados.reverse();
+    if (orden.value === 'titulo') guardados.sort(function (a, b) { return a.item.titulo.localeCompare(b.item.titulo, 'es'); });
+
+    var visibles = guardados.filter(function (g) { return tipoActual === 'todo' || g.item.tipo === tipoActual; });
+    grilla.innerHTML = visibles.map(function (g) {
+      return g.item.tipo === 'actividad'
+        ? Guikidd.plantillas.tarjetaActividad(g.item, 'guardado')
+        : Guikidd.plantillas.tarjetaArticulo(g.item, 'guardado');
+    }).join('');
+
+    filtros.forEach(function (filtro) {
+      var tipo = filtro.dataset.tipo;
+      filtro.querySelector('.filtro__total').textContent = guardados.filter(function (g) {
+        return tipo === 'todo' || g.item.tipo === tipo;
+      }).length;
+    });
+
+    resultados.textContent = guardados.length + (guardados.length === 1 ? ' recurso guardado' : ' recursos guardados');
+    sinResultados.hidden = visibles.length > 0;
+    document.getElementById('sin-resultados-titulo').textContent = guardados.length === 0
+      ? 'Todavía no tienes nada guardado'
+      : 'No hay nada guardado en esta sección';
+  }
+
+  filtros.forEach(function (filtro) {
+    filtro.addEventListener('click', function () {
+      tipoActual = filtro.dataset.tipo;
+      filtros.forEach(function (f) { f.setAttribute('aria-pressed', String(f === filtro)); });
+      pintar();
+    });
+  });
+  orden.addEventListener('change', pintar);
+
+  // Quitar de guardados, con opción de deshacer
+  grilla.addEventListener('click', function (e) {
+    var boton = e.target.closest('[data-quitar]');
+    if (!boton) return;
+    var id = boton.dataset.quitar;
+    var registro = Guikidd.guardados().filter(function (g) { return g.id === id; })[0];
+    ultimaQuitada = { id: id, fecha: registro.fecha };
+    Guikidd.quitarGuardado(id);
+    document.getElementById('aviso-texto').textContent = 'Quitaste «' + registro.item.titulo + '» de guardados.';
+    aviso.hidden = false;
+    deshacer.focus();
+  });
+
+  deshacer.addEventListener('click', function () {
+    if (!ultimaQuitada) return;
+    Guikidd.guardar(ultimaQuitada.id, ultimaQuitada.fecha);
+    aviso.hidden = true;
+    var boton = grilla.querySelector('[data-quitar="' + ultimaQuitada.id + '"]');
+    if (boton) boton.focus();
+    ultimaQuitada = null;
+  });
+
+  // Cualquier cambio (en esta página o en otra pestaña) vuelve a pintar
+  Guikidd.alCambiar(pintar);
+  pintar();
+</script>
+</body>
+</html>

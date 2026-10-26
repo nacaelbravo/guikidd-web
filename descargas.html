@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guikidd — Mis descargas</title>
+<meta name="description" content="Las actividades que descargaste para usar sin conexión, en cualquier momento.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Nunito:wght@700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <a href="index.html" class="logo" aria-label="Guikidd, ir al inicio">
+    <span class="logo__barras" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="logo__nombre">Guikidd<span class="logo__punto">.</span></span>
+  </a>
+  <nav class="nav__links" aria-label="Principal">
+    <a href="index.html" class="nav__link">Inicio</a>
+    <a href="biblioteca.html" class="nav__link">Biblioteca</a>
+    <a href="actividades.html" class="nav__link" aria-current="true">Actividades</a>
+    <a href="guardado.html" class="nav__link">Guardado</a>
+  </nav>
+  <div class="nav__acciones">
+    <button type="button" class="boton-icono" aria-label="Buscar">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    </button>
+    <a href="perfil.html" class="perfil">
+      <span class="perfil__avatar" aria-hidden="true"></span>
+      Perfil
+    </a>
+  </div>
+</header>
+
+<main class="contenedor">
+
+  <!-- 1. Encabezado -->
+  <section class="detalle-cabecera" aria-labelledby="descargas-titulo">
+    <div class="detalle-cabecera__texto">
+      <a href="actividades.html" class="volver">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+        Volver a actividades
+      </a>
+      <h1 id="descargas-titulo" class="pagina-titulo">Mis descargas</h1>
+      <p class="hero__bajada">Las actividades que guardaste en tu dispositivo para usarlas sin conexión, en cualquier momento.</p>
+    </div>
+    <div class="acciones">
+      <a href="actividades.html" class="boton boton--primario">Explorar más actividades <span class="boton__punto" aria-hidden="true"></span></a>
+    </div>
+  </section>
+
+  <!-- 2. Resumen y novedades -->
+  <div class="tarjeta tarjeta--compacta">
+    <div class="panel__intro">
+      <span class="panel__icono" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"></path><path d="M7 10l5 5 5-5"></path><path d="M5 20h14"></path></svg>
+      </span>
+      <div class="panel__textos">
+        <p class="panel__titulo" id="resumen"></p>
+        <p class="panel__desc">Disponibles para jugar sin conexión a internet.</p>
+      </div>
+    </div>
+  </div>
+
+  <aside class="novedad" id="novedad" aria-label="Novedades">
+    <p class="novedad__texto">4 actividades nuevas disponibles esta semana</p>
+    <div class="novedad__acciones">
+      <a href="actividades.html" class="link-subrayado">Ver novedades</a>
+      <button type="button" class="boton-icono" id="descartar-novedad" aria-label="Descartar aviso de novedades">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- 3. Filtros -->
+  <form class="filtros-panel" id="form-filtros" aria-label="Filtrar mis descargas">
+    <div class="campo">
+      <label for="filtro-buscar" class="campo__etiqueta">Buscar</label>
+      <div class="campo__control">
+        <input id="filtro-buscar" name="buscar" type="search" placeholder="Nombre de la actividad">
+      </div>
+    </div>
+    <div class="campo">
+      <label for="filtro-edad" class="campo__etiqueta">Edad</label>
+      <div class="campo__control">
+        <select id="filtro-edad" name="edad">
+          <option value="">Todas las edades</option>
+          <option value="6-8">6 a 8 años</option>
+          <option value="9-10">9 a 10 años</option>
+          <option value="11-12">11 a 12 años</option>
+        </select>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+      </div>
+    </div>
+    <div class="campo">
+      <label for="filtro-acceso" class="campo__etiqueta">Acceso</label>
+      <div class="campo__control">
+        <select id="filtro-acceso" name="acceso">
+          <option value="">Todos</option>
+          <option value="gratis">Gratis</option>
+          <option value="suscripcion">Suscripción</option>
+          <option value="pago">Pago por descarga</option>
+        </select>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+      </div>
+    </div>
+    <div class="campo">
+      <label for="filtro-estado" class="campo__etiqueta">Estado</label>
+      <div class="campo__control">
+        <select id="filtro-estado" name="estado">
+          <option value="">Todos</option>
+          <option value="disponible">Disponible sin conexión</option>
+          <option value="completada">Completada</option>
+        </select>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+      </div>
+    </div>
+    <div class="campo">
+      <label for="filtro-orden" class="campo__etiqueta">Ordenar por</label>
+      <div class="campo__control">
+        <select id="filtro-orden" name="orden">
+          <option value="recientes">Más recientes</option>
+          <option value="antiguos">Más antiguas</option>
+          <option value="titulo">Nombre (A–Z)</option>
+        </select>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+      </div>
+    </div>
+  </form>
+
+  <!-- 4. Selección múltiple -->
+  <div class="seleccion">
+    <label class="seleccion__todo"><input type="checkbox" id="seleccionar-todo"> Seleccionar todo</label>
+    <button type="button" class="boton boton--contorno boton--chico boton--peligro" id="quitar-seleccionadas" disabled>Quitar seleccionadas <span class="boton__punto" aria-hidden="true"></span></button>
+  </div>
+
+  <div class="aviso" id="aviso" role="status" hidden>
+    <span id="aviso-texto"></span>
+    <button type="button" class="aviso__boton" id="deshacer">Deshacer</button>
+  </div>
+
+  <!-- 5. Lista de descargas -->
+  <ul class="descargas" id="descargas" aria-label="Actividades descargadas"></ul>
+
+  <div class="sin-resultados" id="sin-resultados" hidden>
+    <p class="sin-resultados__titulo" id="sin-resultados-titulo">Aún no tienes descargas</p>
+    <p class="sin-resultados__texto" id="sin-resultados-texto">Descarga actividades para usarlas sin conexión, en un viaje o cuando quieran desconectarse.</p>
+    <div class="sin-resultados__acciones">
+      <a href="actividades.html" class="boton boton--contorno">Explorar actividades <span class="boton__punto" aria-hidden="true"></span></a>
+    </div>
+  </div>
+
+  <!-- 6. Catálogo adicional -->
+  <section class="panel" aria-labelledby="catalogo-titulo">
+    <div class="panel__cabecera">
+      <div class="panel__intro">
+        <span class="panel__icono" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h12v16H6a2 2 0 00-2 2z"></path><path d="M4 21V5"></path><path d="M9 8h6M9 12h5"></path></svg>
+        </span>
+        <div class="panel__textos">
+          <h2 id="catalogo-titulo" class="panel__titulo">¿Ya probaron todas las actividades base?</h2>
+          <p class="panel__desc">Cada mes sumamos actividades gratuitas. El catálogo adicional está disponible con suscripción o pago por descarga.</p>
+        </div>
+      </div>
+      <a href="#" class="boton boton--contorno">Ver catálogo adicional <span class="boton__punto" aria-hidden="true"></span></a>
+    </div>
+    <dl class="leyenda">
+      <div><dt class="chip chip--verde">Gratis</dt><dd>Acceso libre, sin restricciones</dd></div>
+      <div><dt class="chip chip--morado">Suscripción</dt><dd>Incluida en tu membresía activa</dd></div>
+      <div><dt class="chip chip--ambar">Pago por descarga</dt><dd>Compra única, para siempre</dd></div>
+    </dl>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__barras" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="footer__bloque">
+    <div class="footer__contenido">
+      <a href="index.html" class="footer__marca" aria-label="Guikidd, ir al inicio">Guikidd.</a>
+      <div class="footer__info">
+        <nav class="footer__links" aria-label="Enlaces legales">
+          <a href="#">Política de privacidad</a>
+          <a href="#">Términos de servicio</a>
+          <a href="#">Ética profesional</a>
+          <a href="#">Contacto</a>
+        </nav>
+        <p class="footer__copy">© 2026 Guikidd Web. Orientación psicoeducativa basada en evidencia para familias en Chile.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Modal: descarga lista -->
+<dialog class="modal" id="modal-descarga" aria-labelledby="modal-titulo">
+  <button type="button" class="boton-icono modal__cerrar" id="modal-cerrar" aria-label="Cerrar">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+  </button>
+  <span class="modal__icono" aria-hidden="true">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>
+  </span>
+  <h2 class="modal__titulo" id="modal-titulo">¡Descarga lista!</h2>
+  <p class="modal__texto">La actividad «<span id="modal-actividad"></span>» ya está disponible sin conexión en tu dispositivo.</p>
+  <div class="archivo">
+    <span class="archivo__icono" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"></path><path d="M14 3v5h5"></path></svg>
+    </span>
+    <span class="archivo__datos">
+      <span class="archivo__nombre" id="modal-archivo"></span>
+      <span class="archivo__detalle" id="modal-detalle"></span>
+    </span>
+  </div>
+  <div class="modal__acciones">
+    <button type="button" class="boton boton--primario boton--bloque" id="modal-ver">Ver en mis descargas <span class="boton__punto" aria-hidden="true"></span></button>
+    <a href="actividades.html" class="boton boton--contorno boton--bloque">Seguir explorando <span class="boton__punto" aria-hidden="true"></span></a>
+  </div>
+</dialog>
+
+<script src="datos.js"></script>
+<script src="app.js"></script>
+<script>
+  var u = Guikidd.util;
+  var lista = document.getElementById('descargas');
+  var form = document.getElementById('form-filtros');
+  var seleccionarTodo = document.getElementById('seleccionar-todo');
+  var quitarSeleccionadas = document.getElementById('quitar-seleccionadas');
+  var aviso = document.getElementById('aviso');
+  var modal = document.getElementById('modal-descarga');
+  var seleccion = {};          // ids marcados con la casilla
+  var ultimasQuitadas = [];    // [{ id, fecha }] para deshacer
+  var focoAlCerrar = null;
+
+  var KEBAB = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg>';
+
+  function fila(d) {
+    var a = d.item, t = u.escapar(a.titulo), completada = Guikidd.estaCompletada(a.id);
+    return '<li class="descarga" data-id="' + a.id + '">' +
+      '<input type="checkbox" class="descarga__check" aria-label="Seleccionar ' + t + '"' + (seleccion[a.id] ? ' checked' : '') + '>' +
+      '<div class="articulo__imagen articulo__imagen--' + a.color + ' descarga__miniatura" aria-hidden="true"><span class="articulo__circulo" aria-hidden="true"></span><span class="articulo__barra" aria-hidden="true"></span></div>' +
+      '<div class="descarga__info">' +
+        '<h2 class="descarga__titulo"><a href="' + Guikidd.enlace(a) + '">' + t + '</a></h2>' +
+        '<div class="chips">' + u.chipAcceso(a) + '<span class="chip chip--neutro">' + u.edad(a) + '</span><span class="chip chip--neutro">' + a.duracion + ' min</span></div>' +
+        '<p class="descarga__estado"><span class="estado-descarga estado-descarga--' + (completada ? 'completada">Completada' : 'disponible">Disponible sin conexión') + '</span> ' +
+        '<span class="descarga__fecha">Descargada ' + u.fechaCorta(d.fecha) + '</span></p>' +
+      '</div>' +
+      '<div class="descarga__acciones">' +
+        '<a href="' + Guikidd.enlace(a) + '" class="boton boton--contorno boton--chico">Ver guía <span class="boton__punto" aria-hidden="true"></span></a>' +
+        '<div class="menu-acciones">' +
+          '<button type="button" class="boton-icono" aria-label="Más opciones para ' + t + '" aria-expanded="false" aria-controls="menu-' + a.id + '">' + KEBAB + '</button>' +
+          '<ul class="menu" id="menu-' + a.id + '" hidden>' +
+            '<li><a class="menu__item" href="' + Guikidd.enlace(a) + '">Ver guía de la actividad</a></li>' +
+            '<li><button type="button" class="menu__item" data-accion="pdf">Descargar PDF de nuevo</button></li>' +
+            '<li><button type="button" class="menu__item" data-accion="completar">' + (completada ? 'Marcar como pendiente' : 'Marcar como completada') + '</button></li>' +
+            '<li class="menu__separador" role="separator"></li>' +
+            '<li><button type="button" class="menu__item menu__item--peligro" data-accion="quitar">Quitar de mis descargas</button></li>' +
+          '</ul>' +
+        '</div>' +
+      '</div>' +
+    '</li>';
+  }
+
+  // Lista, filtros, orden, contadores y estado vacío, desde app.js
+  function pintar() {
+    var todas = Guikidd.descargas().filter(function (d) { return d.item.tipo === 'actividad'; });
+    var buscar = form.buscar.value.trim().toLowerCase();
+    var edad = form.edad.value, acceso = form.acceso.value, estado = form.estado.value;
+
+    var visibles = todas.filter(function (d) {
+      var a = d.item;
+      var suEstado = Guikidd.estaCompletada(a.id) ? 'completada' : 'disponible';
+      return (!buscar || a.titulo.toLowerCase().indexOf(buscar) !== -1) &&
+        (!edad || u.cruzaEdad(a, edad)) &&
+        (!acceso || a.acceso === acceso) &&
+        (!estado || suEstado === estado);
+    });
+    if (form.orden.value === 'antiguos') visibles.reverse();
+    if (form.orden.value === 'titulo') visibles.sort(function (x, y) { return x.item.titulo.localeCompare(y.item.titulo, 'es'); });
+
+    // La selección solo conserva lo que sigue visible
+    var nuevaSeleccion = {};
+    visibles.forEach(function (d) { if (seleccion[d.id]) nuevaSeleccion[d.id] = true; });
+    seleccion = nuevaSeleccion;
+
+    lista.innerHTML = visibles.map(fila).join('');
+    document.getElementById('resumen').textContent = todas.length + (todas.length === 1 ? ' actividad descargada' : ' actividades descargadas');
+
+    var vacia = todas.length === 0;
+    document.getElementById('sin-resultados').hidden = visibles.length > 0;
+    document.getElementById('sin-resultados-titulo').textContent = vacia ? 'Aún no tienes descargas' : 'No hay descargas con esos filtros';
+    document.getElementById('sin-resultados-texto').textContent = vacia
+      ? 'Descarga la ficha de una actividad para usarla sin conexión, en un viaje o cuando quieran desconectarse.'
+      : 'Prueba con otra búsqueda o cambia los filtros.';
+    document.querySelector('.seleccion').hidden = vacia;
+    actualizarSeleccion();
+  }
+
+  function actualizarSeleccion() {
+    var casillas = lista.querySelectorAll('.descarga__check');
+    var marcadas = Object.keys(seleccion).length;
+    seleccionarTodo.checked = casillas.length > 0 && marcadas === casillas.length;
+    seleccionarTodo.indeterminate = marcadas > 0 && marcadas < casillas.length;
+    seleccionarTodo.disabled = casillas.length === 0;
+    quitarSeleccionadas.disabled = marcadas === 0;
+    quitarSeleccionadas.firstChild.textContent = (marcadas ? 'Quitar seleccionadas (' + marcadas + ')' : 'Quitar seleccionadas') + ' ';
+  }
+
+  function quitar(ids) {
+    var fechas = {};
+    Guikidd.descargas().forEach(function (d) { fechas[d.id] = d.fecha; });
+    ultimasQuitadas = ids.map(function (id) { return { id: id, fecha: fechas[id] }; });
+    ids.forEach(function (id) { delete seleccion[id]; Guikidd.quitarDescarga(id); });
+    document.getElementById('aviso-texto').textContent = ids.length === 1
+      ? 'Quitaste «' + Guikidd.buscar(ids[0]).titulo + '» de tus descargas.'
+      : 'Quitaste ' + ids.length + ' actividades de tus descargas.';
+    aviso.hidden = false;
+    document.getElementById('deshacer').focus();
+  }
+
+  document.getElementById('deshacer').addEventListener('click', function () {
+    ultimasQuitadas.forEach(function (q) { Guikidd.descargar(q.id, q.fecha); });
+    ultimasQuitadas = [];
+    aviso.hidden = true;
+  });
+
+  form.addEventListener('input', pintar);
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+
+  seleccionarTodo.addEventListener('change', function () {
+    seleccion = {};
+    if (seleccionarTodo.checked) {
+      lista.querySelectorAll('.descarga').forEach(function (f) { seleccion[f.dataset.id] = true; });
+    }
+    lista.querySelectorAll('.descarga__check').forEach(function (c) { c.checked = seleccionarTodo.checked; });
+    actualizarSeleccion();
+  });
+  quitarSeleccionadas.addEventListener('click', function () { quitar(Object.keys(seleccion)); });
+
+  // Menús de opciones
+  function cerrarMenus() {
+    lista.querySelectorAll('.menu-acciones > .boton-icono[aria-expanded="true"]').forEach(function (b) {
+      b.setAttribute('aria-expanded', 'false');
+      document.getElementById(b.getAttribute('aria-controls')).hidden = true;
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.menu-acciones')) cerrarMenus();
+  });
+  document.addEventListener('keydown', function (e) {
+    var abierto = lista.querySelector('.menu-acciones > .boton-icono[aria-expanded="true"]');
+    if (e.key === 'Escape' && abierto) { cerrarMenus(); abierto.focus(); }
+  });
+
+  function kebabDe(id) { return lista.querySelector('[aria-controls="menu-' + id + '"]'); }
+
+  lista.addEventListener('change', function (e) {
+    if (!e.target.classList.contains('descarga__check')) return;
+    var id = e.target.closest('.descarga').dataset.id;
+    if (e.target.checked) seleccion[id] = true; else delete seleccion[id];
+    actualizarSeleccion();
+  });
+
+  lista.addEventListener('click', function (e) {
+    var filaEl = e.target.closest('.descarga');
+    if (!filaEl) return;
+    var id = filaEl.dataset.id;
+
+    var kebab = e.target.closest('.menu-acciones > .boton-icono');
+    if (kebab) {
+      var abrir = kebab.getAttribute('aria-expanded') !== 'true';
+      cerrarMenus();
+      kebab.setAttribute('aria-expanded', String(abrir));
+      var menu = document.getElementById(kebab.getAttribute('aria-controls'));
+      menu.hidden = !abrir;
+      if (abrir) menu.querySelector('.menu__item').focus();
+      return;
+    }
+
+    var accion = e.target.closest('[data-accion]');
+    if (!accion) return;
+    cerrarMenus();
+    if (accion.dataset.accion === 'quitar') quitar([id]);
+    if (accion.dataset.accion === 'completar') {
+      Guikidd.alternarCompletada(id);
+      kebabDe(id).focus();
+    }
+    if (accion.dataset.accion === 'pdf') abrirModal(Guikidd.buscar(id), kebabDe(id));
+  });
+
+  // Modal de confirmación de la descarga (simulada)
+  function abrirModal(a, origen) {
+    var archivo = a.titulo.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    document.getElementById('modal-actividad').textContent = a.titulo;
+    document.getElementById('modal-archivo').textContent = archivo + '.pdf';
+    document.getElementById('modal-detalle').textContent = Guikidd.datos.accesos[a.acceso] + ' · ' + u.edad(a) + ' · ' + a.duracion + ' min';
+    focoAlCerrar = origen;
+    modal.showModal();
+  }
+  function devolverFoco() {
+    if (focoAlCerrar && document.body.contains(focoAlCerrar)) focoAlCerrar.focus();
+  }
+  function cerrarModal() { modal.close(); devolverFoco(); }
+  document.getElementById('modal-cerrar').addEventListener('click', cerrarModal);
+  document.getElementById('modal-ver').addEventListener('click', cerrarModal);
+  modal.addEventListener('close', devolverFoco);
+
+  document.getElementById('descartar-novedad').addEventListener('click', function () {
+    document.getElementById('novedad').hidden = true;
+    form.buscar.focus();
+  });
+
+  // Cualquier cambio (en esta página o en otra pestaña) vuelve a pintar
+  Guikidd.alCambiar(pintar);
+  pintar();
+</script>
+</body>
+</html>

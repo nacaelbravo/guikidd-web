@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guikidd — Panel parental</title>
+<meta name="description" content="Resumen de guardados, descargas y lecturas para acompañar a tu hijo o hija.">
+<script>
+  // Sin PIN ingresado en esta pestaña, vuelve al ingreso (protección solo del prototipo)
+  try {
+    if (sessionStorage.getItem('guikidd-panel') !== 'abierto') location.replace('control-parental.html');
+  } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Nunito:wght@700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <a href="index.html" class="logo" aria-label="Guikidd, ir al inicio">
+    <span class="logo__barras" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="logo__nombre">Guikidd<span class="logo__punto">.</span></span>
+  </a>
+  <nav class="nav__links" aria-label="Principal">
+    <a href="index.html" class="nav__link">Inicio</a>
+    <a href="biblioteca.html" class="nav__link">Biblioteca</a>
+    <a href="actividades.html" class="nav__link">Actividades</a>
+    <a href="guardado.html" class="nav__link">Guardado</a>
+  </nav>
+  <div class="nav__acciones">
+    <button type="button" class="boton-icono" aria-label="Buscar">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    </button>
+    <a href="perfil.html" class="perfil">
+      <span class="perfil__avatar" aria-hidden="true"></span>
+      Perfil
+    </a>
+  </div>
+</header>
+
+<main class="contenedor">
+
+  <!-- 1. Encabezado con selectores -->
+  <section class="detalle-cabecera" aria-labelledby="panel-titulo">
+    <div class="detalle-cabecera__texto">
+      <span class="hero__etiqueta">Modo tutor · Acceso con PIN</span>
+      <h1 id="panel-titulo" class="pagina-titulo">Panel parental</h1>
+      <div class="panel-selectores">
+        <span class="chip chip--blanco" id="panel-nino">Tu hijo o hija</span>
+        <a href="perfil.html" class="link-subrayado">Editar en Perfil</a>
+      </div>
+      <p class="hero__bajada">Lecturas, guardados y descargas para acompañar a <span data-nombre-nino>tu hijo o hija</span> desde casa.</p>
+    </div>
+    <div class="acciones">
+      <button type="button" class="boton boton--contorno" id="bloquear-panel">Bloquear panel <span class="boton__punto" aria-hidden="true"></span></button>
+    </div>
+  </section>
+
+  <!-- 2. Métricas -->
+  <section class="metricas metricas--visibles metricas--sueltas" aria-label="Resumen" aria-live="polite">
+    <div class="metrica">
+      <span class="metrica__etiqueta">Actividades guardadas</span>
+      <span class="metrica__valor" data-metrica="actividades">0</span>
+      <span class="metrica__nota metrica__nota--morado">Listas para hacer en familia</span>
+    </div>
+    <div class="metrica">
+      <span class="metrica__etiqueta">Artículos guardados</span>
+      <span class="metrica__valor" data-metrica="articulos">0</span>
+      <span class="metrica__nota metrica__nota--verde">Para leer con calma</span>
+    </div>
+    <div class="metrica">
+      <span class="metrica__etiqueta">Fichas descargadas</span>
+      <span class="metrica__valor" data-metrica="descargas">0</span>
+      <span class="metrica__nota">Disponibles sin conexión</span>
+    </div>
+    <div class="metrica">
+      <span class="metrica__etiqueta">Actividades completadas</span>
+      <span class="metrica__valor" data-metrica="completadas">0</span>
+      <span class="metrica__nota metrica__nota--azul">Registradas desde la guía</span>
+    </div>
+  </section>
+
+  <!-- 3. Colección de guardados -->
+  <section class="tarjeta panel-seccion" aria-labelledby="coleccion-titulo">
+    <div class="tarjeta__cabecera">
+      <div>
+        <h2 id="coleccion-titulo" class="tarjeta__titulo">Guardados recientes</h2>
+        <p class="tarjeta__desc">Actividades y artículos seleccionados para <span data-nombre-nino>tu hijo o hija</span>.</p>
+      </div>
+      <div class="filtros" role="group" aria-label="Mostrar por tipo" data-filtra="coleccion">
+        <button type="button" class="filtro" data-tipo="todo" aria-pressed="true">Todo</button>
+        <button type="button" class="filtro" data-tipo="actividad" aria-pressed="false">Actividades</button>
+        <button type="button" class="filtro" data-tipo="articulo" aria-pressed="false">Artículos</button>
+      </div>
+    </div>
+    <div class="mini-tarjetas" id="coleccion"></div>
+    <p class="sin-resultados__texto" id="coleccion-vacia" hidden>Todavía no hay nada guardado en esta sección. Toca el marcador en la biblioteca o en el directorio de actividades.</p>
+    <a href="guardado.html" class="link-subrayado panel-seccion__enlace">Ver todos los guardados</a>
+  </section>
+
+  <!-- 4. Códigos de actividades realizadas -->
+  <section class="tarjeta panel-seccion" aria-labelledby="codigos-titulo">
+    <div class="tarjeta__cabecera">
+      <div>
+        <h2 id="codigos-titulo" class="tarjeta__titulo">Actividades realizadas</h2>
+        <p class="tarjeta__desc">Cada actividad terminada entrega un código y puntos de experiencia.</p>
+      </div>
+      <span class="chip chip--ambar" id="codigos-xp">0 XP en total</span>
+    </div>
+    <ul class="codigos" id="codigos"></ul>
+    <div id="codigos-vacio" hidden>
+      <p class="sin-resultados__texto">Todavía no hay actividades realizadas. Completen los pasos de una guía y márquenla como realizada para obtener su primer código.</p>
+      <a href="actividades.html" class="link-subrayado">Explorar actividades</a>
+    </div>
+  </section>
+
+  <!-- 5. Historial -->
+  <section class="tarjeta panel-seccion" aria-labelledby="historial-titulo">
+    <div class="tarjeta__cabecera">
+      <div>
+        <h2 id="historial-titulo" class="tarjeta__titulo">Historial de lecturas y descargas</h2>
+        <p class="tarjeta__desc">Registro de los contenidos revisados y los materiales descargados.</p>
+      </div>
+      <div class="acciones">
+        <div class="filtros" role="group" aria-label="Filtrar historial" data-filtra="historial">
+          <button type="button" class="filtro" data-tipo="todo" aria-pressed="true">Todo</button>
+          <button type="button" class="filtro" data-tipo="visto" aria-pressed="false">Revisados</button>
+          <button type="button" class="filtro" data-tipo="descarga" aria-pressed="false">Descargas PDF</button>
+        </div>
+        <button type="button" class="boton boton--contorno boton--chico" id="exportar">Exportar historial <span class="boton__punto" aria-hidden="true"></span></button>
+      </div>
+    </div>
+
+    <table class="tabla" id="historial">
+      <thead>
+        <tr>
+          <th scope="col">Fecha y hora</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">Contenido</th>
+          <th scope="col">Detalle</th>
+          <th scope="col">Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-tipo="visto">
+          <td data-etiqueta="Fecha">Hoy, 16:15</td>
+          <td data-etiqueta="Tipo"><span class="chip chip--verde">Artículo</span></td>
+          <td data-etiqueta="Contenido" class="tabla__titulo">Cómo conversar cuando aparece la frustración</td>
+          <td data-etiqueta="Detalle" class="tabla__detalle">Lectura completa · 5 min</td>
+          <td data-etiqueta="Estado"><span class="chip chip--azul">Revisado</span></td>
+        </tr>
+        <tr data-tipo="descarga">
+          <td data-etiqueta="Fecha">Jueves, 18:40</td>
+          <td data-etiqueta="Tipo"><span class="chip chip--ambar">Ficha PDF</span></td>
+          <td data-etiqueta="Contenido" class="tabla__titulo">Tablero de acuerdos de calma familiar</td>
+          <td data-etiqueta="Detalle" class="tabla__detalle">Descarga directa · 1,8 MB</td>
+          <td data-etiqueta="Estado"><span class="chip chip--verde">Descargado</span></td>
+        </tr>
+        <tr data-tipo="visto">
+          <td data-etiqueta="Fecha">Miércoles, 17:30</td>
+          <td data-etiqueta="Tipo"><span class="chip chip--morado">Actividad</span></td>
+          <td data-etiqueta="Contenido" class="tabla__titulo">Búsqueda del tesoro en casa</td>
+          <td data-etiqueta="Detalle" class="tabla__detalle">Guía revisada, lista para el fin de semana</td>
+          <td data-etiqueta="Estado"><span class="chip chip--azul">Revisado</span></td>
+        </tr>
+        <tr data-tipo="descarga">
+          <td data-etiqueta="Fecha">Martes, 19:05</td>
+          <td data-etiqueta="Tipo"><span class="chip chip--ambar">Ficha PDF</span></td>
+          <td data-etiqueta="Contenido" class="tabla__titulo">Reporte de orientación psicoeducativa, semana 1</td>
+          <td data-etiqueta="Detalle" class="tabla__detalle">Documento de acompañamiento · 1,4 MB</td>
+          <td data-etiqueta="Estado"><span class="chip chip--verde">Descargado</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="tabla__pie">
+      <span id="historial-estado">Mostrando 4 de 14 registros</span>
+      <a href="#" class="link-subrayado">Ver historial completo</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__barras" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="footer__bloque">
+    <div class="footer__contenido">
+      <a href="index.html" class="footer__marca" aria-label="Guikidd, ir al inicio">Guikidd.</a>
+      <div class="footer__info">
+        <nav class="footer__links" aria-label="Enlaces legales">
+          <a href="#">Política de privacidad</a>
+          <a href="#">Términos de servicio</a>
+          <a href="#">Ética profesional</a>
+          <a href="#">Contacto</a>
+        </nav>
+        <p class="footer__copy">© 2026 Guikidd Web. Orientación psicoeducativa basada en evidencia para familias en Chile.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="datos.js"></script>
+<script src="app.js"></script>
+<script>
+  var u = Guikidd.util;
+  var panelNino = document.getElementById('panel-nino');
+  var coleccion = document.getElementById('coleccion');
+  var tipoColeccion = 'todo';
+
+  // Métricas desde el estado compartido
+  function pintarMetricas() {
+    var guardados = Guikidd.guardados();
+    var cifras = {
+      actividades: guardados.filter(function (g) { return g.item.tipo === 'actividad'; }).length,
+      articulos: guardados.filter(function (g) { return g.item.tipo === 'articulo'; }).length,
+      descargas: Guikidd.descargas().length,
+      completadas: Guikidd.completadas().length
+    };
+    document.querySelectorAll('[data-metrica]').forEach(function (valor) {
+      valor.textContent = cifras[valor.dataset.metrica];
+    });
+  }
+
+  // Los 3 guardados más recientes del tipo elegido
+  function pintarColeccion() {
+    var recientes = Guikidd.guardados().filter(function (g) {
+      return tipoColeccion === 'todo' || g.item.tipo === tipoColeccion;
+    }).slice(0, 3);
+
+    coleccion.innerHTML = recientes.map(function (g) {
+      var it = g.item, esActividad = it.tipo === 'actividad';
+      var enlace = Guikidd.enlace(it);
+      return '<article class="mini-tarjeta">' +
+        '<div class="actividad__top">' +
+          (esActividad ? '<span class="chip chip--morado">Actividad</span>' : '<span class="chip chip--verde">Artículo</span>') +
+          '<span class="mini-tarjeta__meta">' + (esActividad ? it.duracion + ' min' : it.lectura + ' min de lectura') + '</span>' +
+        '</div>' +
+        '<h3 class="articulo__titulo"><a href="' + enlace + '">' + u.escapar(it.titulo) + '</a></h3>' +
+        '<p class="articulo__desc">' + u.escapar(it.descripcion) + '</p>' +
+        '<div class="articulo__pie articulo__pie--fila">' +
+          '<span class="mini-tarjeta__meta">' + (esActividad ? 'Edad: ' + u.edad(it) : Guikidd.datos.categorias[it.categoria]) + '</span>' +
+          '<a href="' + enlace + '" class="link-subrayado">' + (esActividad ? 'Ver guía' : 'Leer') + '</a>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+    document.getElementById('coleccion-vacia').hidden = recientes.length > 0;
+  }
+
+  // Niño o niña del perfil (ingreso simulado); sin nombre, el texto queda neutro
+  var perfil = Guikidd.perfil() || {};
+  if (perfil.nino || perfil.edad) {
+    panelNino.textContent = (perfil.nino || 'Tu hijo o hija') + (perfil.edad ? ', ' + perfil.edad + ' años' : '');
+  }
+  if (perfil.nino) {
+    document.querySelectorAll('[data-nombre-nino]').forEach(function (span) { span.textContent = perfil.nino; });
+  }
+
+  // Pestañas de la colección y del historial
+  document.querySelectorAll('[data-filtra]').forEach(function (grupo) {
+    grupo.querySelectorAll('.filtro').forEach(function (filtro) {
+      filtro.addEventListener('click', function () {
+        var tipo = filtro.dataset.tipo;
+        grupo.querySelectorAll('.filtro').forEach(function (f) { f.setAttribute('aria-pressed', String(f === filtro)); });
+
+        if (grupo.dataset.filtra === 'coleccion') {
+          tipoColeccion = tipo;
+          pintarColeccion();
+          return;
+        }
+        var visibles = 0;
+        document.querySelectorAll('#historial tbody tr').forEach(function (fila) {
+          fila.hidden = tipo !== 'todo' && fila.dataset.tipo !== tipo;
+          if (!fila.hidden) visibles++;
+        });
+        document.getElementById('historial-estado').textContent = tipo === 'todo'
+          ? 'Mostrando 4 de 14 registros'
+          : 'Mostrando ' + visibles + (visibles === 1 ? ' registro' : ' registros');
+      });
+    });
+  });
+
+  // Historial de códigos de actividades realizadas
+  function pintarCodigos() {
+    var lista = Guikidd.codigos();
+    var total = lista.reduce(function (suma, c) { return suma + c.xp; }, 0);
+    document.getElementById('codigos-xp').textContent = total + ' XP en total';
+    document.getElementById('codigos').innerHTML = lista.map(function (c) {
+      var fecha = new Date(c.fecha).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' });
+      return '<li class="codigo">' +
+        '<span class="codigo__valor">' + c.codigo + '</span>' +
+        '<span class="codigo__datos"><a href="' + Guikidd.enlace(c.item) + '">' + u.escapar(c.item.titulo) + '</a>' +
+        '<span class="mini-tarjeta__meta">' + fecha + '</span></span>' +
+        '<span class="chip chip--ambar">+' + c.xp + ' XP</span>' +
+      '</li>';
+    }).join('');
+    document.getElementById('codigos-vacio').hidden = lista.length > 0;
+  }
+
+  pintarMetricas();
+  pintarColeccion();
+  pintarCodigos();
+  Guikidd.alCambiar(function () { pintarMetricas(); pintarColeccion(); pintarCodigos(); });
+</script>
+<script>
+  // Exportar las filas visibles del historial como CSV
+  // Exportar las filas visibles del historial como CSV
+  document.getElementById('exportar').addEventListener('click', function () {
+    var filas = [['Fecha y hora', 'Tipo', 'Contenido', 'Detalle', 'Estado']];
+    document.querySelectorAll('#historial tbody tr').forEach(function (tr) {
+      if (tr.hidden) return;
+      filas.push(Array.prototype.map.call(tr.cells, function (celda) { return celda.textContent.trim(); }));
+    });
+    var csv = filas.map(function (fila) {
+      return fila.map(function (valor) { return '"' + valor.replace(/"/g, '""') + '"'; }).join(';');
+    }).join('\n');
+    var enlace = document.createElement('a');
+    enlace.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+    enlace.download = 'historial-panel-parental.csv';
+    enlace.click();
+    setTimeout(function () { URL.revokeObjectURL(enlace.href); }, 1000);
+  });
+
+  // Bloquear: olvida el acceso de esta pestaña y vuelve al ingreso con PIN
+  document.getElementById('bloquear-panel').addEventListener('click', function () {
+    try { sessionStorage.removeItem('guikidd-panel'); } catch (e) {}
+    location.href = 'control-parental.html?bloqueado=1';
+  });
+</script>
+</body>
+</html>
