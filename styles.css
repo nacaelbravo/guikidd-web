@@ -55,6 +55,9 @@
 
 * { box-sizing: border-box; }
 
+/* El atributo hidden siempre oculta, aunque la clase del elemento defina su propio display */
+[hidden] { display: none !important; }
+
 html { -webkit-text-size-adjust: 100%; }
 
 body {
@@ -616,6 +619,10 @@ ul.chips { list-style: none; margin: 0; padding: 0; }
 .paso__boton[aria-pressed="true"] .paso__cifra { display: none; }
 .paso__boton[aria-pressed="true"] .paso__check { display: block; }
 .paso__boton[aria-pressed="true"] .paso__titulo { color: var(--texto-suave); text-decoration: line-through; }
+/* Pasos bloqueados mientras el panel «¿Cómo les fue?» está abierto */
+.pasos--bloqueados .paso__boton { cursor: not-allowed; opacity: .65; }
+.pasos--bloqueados .paso__boton:hover { background: transparent; }
+.pasos__aviso { margin: 0; padding: 10px 14px; border-radius: 16px; background: var(--crema); font-size: 14px; color: var(--texto-suave); }
 
 /* Barra de avance de los pasos */
 .avance { display: flex; flex-direction: column; gap: 10px; }
@@ -937,14 +944,132 @@ ul.chips { list-style: none; margin: 0; padding: 0; }
 .pin__ayuda[hidden] { display: none; }
 .pin__ayuda p { margin: 0; }
 
+/* Selector de hijo o hija en las recomendaciones del Inicio */
+.selector-hijo { padding-inline: 0; }
+
 /* ---------- Ingreso simulado ---------- */
+/* Personajes a la izquierda y tarjeta del formulario a la derecha; en celular se apilan */
 .nav--solo-logo { padding: 14px 22px; }
-.ingreso { max-width: 560px; margin: 0 auto; }
-.ingreso__grupo { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.ingreso__grupo legend { padding: 0; margin-bottom: 12px; }
+.ingreso {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 32px 56px;
+  padding-block: 40px 24px;
+}
+.ingreso__tarjeta { flex: 1 1 460px; min-width: 0; max-width: 620px; gap: 20px; }
+.ingreso__titulo {
+  margin: 0; font-family: var(--fuente-titulo); font-weight: 800;
+  font-size: clamp(34px, 5vw, 52px); line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance;
+}
+.ingreso__form { display: flex; flex-direction: column; gap: 16px; }
+.ingreso__nota { margin: -6px 0 0; padding-inline: 4px; font-size: 13px; color: var(--texto-suave); }
 .campo__requerido { font-weight: 500; color: var(--texto-suave); }
 .campo__error { margin: 0; min-height: 1.4em; padding-inline: 4px; font-size: 14px; font-weight: 600; color: var(--rojo-oscuro); }
-.campo__control input[aria-invalid="true"] { outline: 2px solid var(--rojo-oscuro); outline-offset: 0; }
+.campo__control input[aria-invalid="true"],
+.campo__control select[aria-invalid="true"] { outline: 2px solid var(--rojo-oscuro); outline-offset: 0; }
+.ingreso__form .campo__error:empty,
+.hijos .campo__error:empty { display: none; }
+
+/* Personajes: tres cuerpos con los colores del logo y ojos que siguen la contraseña */
+.personajes { flex: 1 1 380px; min-width: 0; max-width: 560px; }
+.personajes svg { display: block; width: 100%; height: auto; overflow: visible; }
+.personaje--morado { fill: var(--morado); }
+.personaje--verde { fill: var(--verde-footer); }
+.personaje--ambar { fill: var(--ambar); }
+.ojo__blanco { fill: var(--blanco); stroke: var(--tinta); stroke-width: 3; }
+.pupila { fill: var(--tinta); }
+.ojo__cerrado { stroke: var(--tinta); stroke-width: 11; stroke-linecap: round; }
+.parpado__linea { stroke: var(--tinta); stroke-width: 3; }
+.ojo--verde .parpado__tapa { fill: var(--verde-footer); }
+.ojo--ambar .parpado__tapa { fill: var(--ambar); }
+
+.ojo, .pupila, .parpado, .ojo__abierto, .ojo__cerrado {
+  transition: transform .45s cubic-bezier(.3, 1.3, .5, 1), opacity .25s ease;
+}
+.ojo__abierto { transform-origin: 0 0; }
+.ojo__cerrado { opacity: 0; }
+.parpado { opacity: 0; }
+
+/* «mirar»: ven el formulario o la contraseña visible */
+.mirar .m1 { transform: translate(150px, 327px); }
+.mirar .m2 { transform: translate(228px, 327px); }
+.mirar .g1 { transform: translate(358px, 120px); }
+.mirar .g2 { transform: translate(436px, 120px); }
+.mirar .a1 { transform: translate(606px, 430px); }
+.mirar .a2 { transform: translate(682px, 430px); }
+.mirar .m1 .pupila, .mirar .m2 .pupila,
+.mirar .g1 .pupila, .mirar .g2 .pupila { transform: translate(var(--px, 12px), 0); }
+.mirar .a1 .pupila, .mirar .a2 .pupila { transform: translate(var(--px, 12px), 12px); }
+.mirar .a1 .parpado, .mirar .a2 .parpado { opacity: 1; }
+
+/* «ocultar»: no miran mientras escriben la contraseña oculta */
+.ocultar .m1 { transform: translate(104px, 332px); }
+.ocultar .m2 { transform: translate(190px, 332px); }
+.ocultar .m1 .ojo__abierto, .ocultar .m2 .ojo__abierto { transform: scaleY(.05); opacity: 0; }
+.ocultar .m1 .ojo__cerrado, .ocultar .m2 .ojo__cerrado { opacity: 1; }
+.ocultar .g1 { transform: translate(326px, 132px); }
+.ocultar .g2 { transform: translate(404px, 132px); }
+.ocultar .g1 .parpado, .ocultar .g2 .parpado { opacity: 1; }
+.ocultar .g1 .pupila, .ocultar .g2 .pupila { transform: translate(-14px, 12px); }
+.ocultar .a1 { transform: translate(572px, 412px); }
+.ocultar .a2 { transform: translate(648px, 412px); }
+.ocultar .a1 .pupila, .ocultar .a2 .pupila { transform: translate(-14px, 15px); }
+
+/* Parpadeo ocasional (app.js lo omite con movimiento reducido) */
+.parpadeo .ojo__abierto { transform: scaleY(.1); }
+
+/* Contador de hijos e hijas */
+.contador {
+  background: var(--crema); border-radius: 999px; padding: 8px 8px 8px 22px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.contador__texto { font-size: 14px; font-weight: 600; }
+.contador__botones { display: flex; align-items: center; gap: 6px; }
+.contador__boton {
+  width: 44px; height: 44px; border-radius: 999px; border: 1.5px solid var(--texto);
+  background: var(--blanco); color: var(--texto); font: inherit; font-size: 22px; line-height: 1;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.contador__boton:hover { background: var(--texto); color: var(--blanco); }
+.contador__boton[aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
+.contador__boton[aria-disabled="true"]:hover { background: var(--blanco); color: var(--texto); }
+.contador output {
+  min-width: 34px; text-align: center; font-family: var(--fuente-titulo); font-weight: 800; font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Filas de hijos e hijas (ingreso y perfil) */
+.hijos { display: flex; flex-direction: column; gap: 16px; }
+.hijo-fila { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.hijo-fila:has(.hijo-fila__quitar:not([hidden])) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; }
+.hijo-fila + .hijo-fila { border-top: 1px solid var(--divisor); padding-top: 16px; }
+.hijo-fila__quitar { margin-top: 30px; color: var(--rojo-oscuro); }
+.hijos-grupo { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.hijos-grupo legend { padding: 0; margin-bottom: 12px; }
+.hijos__pie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.hijos__pie > span { font-size: 14px; color: var(--texto-suave); }
+
+/* Contraseña con botón mostrar u ocultar */
+.campo__control--clave input { padding-right: 60px; cursor: text; }
+.ver-clave {
+  position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+  width: 44px; height: 44px; border-radius: 999px; border: 0; background: transparent;
+  color: var(--verde-oscuro); cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.ver-clave:hover { background: var(--verde-claro); }
+.campo__control .ver-clave svg { position: static; transform: none; }
+.ver-clave .icono-oculto { display: none; }
+.ver-clave[aria-pressed="false"] .icono-visible { display: none; }
+.ver-clave[aria-pressed="false"] .icono-oculto { display: block; }
+
+@media (max-width: 700px) {
+  .ingreso { gap: 8px; padding-block: 16px 8px; }
+  .personajes { max-width: 340px; }
+  .hijo-fila,
+  .hijo-fila:has(.hijo-fila__quitar:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+  .hijo-fila__quitar { margin-top: 0; justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ojo, .pupila, .parpado, .ojo__abierto, .ojo__cerrado { transition: none; }
+}
 
 /* ---------- Artículo (plantilla articulo.html) ---------- */
 .articulo-cabecera { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: 40px 8px 32px; }

@@ -19,58 +19,86 @@
   </a>
 </header>
 
-<main class="contenedor">
+<main class="contenedor ingreso">
 
-  <section class="encabezado encabezado--centrado" aria-labelledby="ingreso-titulo">
-    <span class="hero__etiqueta">Tu espacio de crianza consciente</span>
-    <h1 id="ingreso-titulo" class="pagina-titulo">Te damos la bienvenida a Guikidd</h1>
-    <p class="hero__bajada">Cuéntanos un poco de tu familia para recomendarte actividades y lecturas a la medida.</p>
-  </section>
+  <!-- Personajes: app.js mueve sus ojos según la contraseña -->
+  <div class="personajes" aria-hidden="true">
+    <svg viewBox="0 0 760 680" id="personajes" class="mirar">
+      <rect class="personaje--morado" x="20" y="220" width="220" height="450" rx="110"></rect>
+      <rect class="personaje--verde" x="282" y="10" width="206" height="660" rx="103"></rect>
+      <rect class="personaje--ambar" x="528" y="310" width="198" height="360" rx="99"></rect>
 
-  <form class="tarjeta ingreso" id="form-ingreso" novalidate aria-labelledby="ingreso-form-titulo">
+      <!-- Cada ojo: blanco, pupila, párpado del color del cuerpo y línea de ojo cerrado -->
+      <g class="ojo m1">
+        <g class="ojo__abierto"><circle class="ojo__blanco" r="40"></circle><circle class="pupila" r="17"></circle></g>
+        <path class="ojo__cerrado" d="M-36 0 H36"></path>
+      </g>
+      <g class="ojo m2">
+        <g class="ojo__abierto"><circle class="ojo__blanco" r="40"></circle><circle class="pupila" r="17"></circle></g>
+        <path class="ojo__cerrado" d="M-36 0 H36"></path>
+      </g>
+      <g class="ojo ojo--verde g1">
+        <g class="ojo__abierto"><circle class="ojo__blanco" r="40"></circle><circle class="pupila" r="17"></circle></g>
+        <g class="parpado"><path class="parpado__tapa" d="M-44 0 A44 44 0 0 1 44 0 Z"></path><path class="parpado__linea" d="M-41 0 H41"></path></g>
+      </g>
+      <g class="ojo ojo--verde g2">
+        <g class="ojo__abierto"><circle class="ojo__blanco" r="40"></circle><circle class="pupila" r="17"></circle></g>
+        <g class="parpado"><path class="parpado__tapa" d="M-44 0 A44 44 0 0 1 44 0 Z"></path><path class="parpado__linea" d="M-41 0 H41"></path></g>
+      </g>
+      <g class="ojo ojo--ambar a1">
+        <g class="ojo__abierto"><circle class="ojo__blanco" r="38"></circle><circle class="pupila" r="16"></circle></g>
+        <g class="parpado"><path class="parpado__tapa" d="M-42 0 A42 42 0 0 1 42 0 Z"></path><path class="parpado__linea" d="M-39 0 H39"></path></g>
+      </g>
+      <g class="ojo ojo--ambar a2">
+        <g class="ojo__abierto"><circle class="ojo__blanco" r="38"></circle><circle class="pupila" r="16"></circle></g>
+        <g class="parpado"><path class="parpado__tapa" d="M-42 0 A42 42 0 0 1 42 0 Z"></path><path class="parpado__linea" d="M-39 0 H39"></path></g>
+      </g>
+    </svg>
+  </div>
+
+  <section class="tarjeta ingreso__tarjeta" aria-labelledby="ingreso-titulo">
     <div>
-      <h2 id="ingreso-form-titulo" class="tarjeta__titulo">Crea tu perfil familiar</h2>
-      <p class="tarjeta__desc">No necesitas contraseña: tus datos se guardan solo en este navegador.</p>
+      <h1 id="ingreso-titulo" class="ingreso__titulo">Crea tu perfil familiar</h1>
+      <p class="tarjeta__desc">Así personalizamos las actividades para tu familia.</p>
     </div>
 
-    <div class="campo">
-      <label for="ingreso-tutor" class="campo__etiqueta">Tu nombre <span class="campo__requerido">(obligatorio)</span></label>
-      <div class="campo__control">
-        <input id="ingreso-tutor" name="tutor" type="text" autocomplete="given-name" required maxlength="40" aria-describedby="ingreso-error">
-      </div>
-      <p class="campo__error" id="ingreso-error" aria-live="polite"></p>
-    </div>
-
-    <fieldset class="ingreso__grupo">
-      <legend class="campo__etiqueta">Sobre tu hijo o hija <span class="campo__requerido">(opcional)</span></legend>
-      <div class="registro__campos">
-        <div class="campo">
-          <label for="ingreso-nino" class="campo__etiqueta">Nombre</label>
-          <div class="campo__control">
-            <input id="ingreso-nino" name="nino" type="text" autocomplete="off" maxlength="40">
-          </div>
+    <form class="ingreso__form" id="form-ingreso" novalidate>
+      <div class="campo">
+        <label for="ingreso-tutor" class="campo__etiqueta">Tu nombre <span class="campo__requerido">(obligatorio)</span></label>
+        <div class="campo__control">
+          <input id="ingreso-tutor" name="tutor" type="text" autocomplete="given-name" maxlength="40" aria-describedby="ingreso-tutor-error">
         </div>
-        <div class="campo">
-          <label for="ingreso-edad" class="campo__etiqueta">Edad</label>
-          <div class="campo__control">
-            <select id="ingreso-edad" name="edad">
-              <option value="">Prefiero no decir</option>
-              <option value="6">6 años</option>
-              <option value="7">7 años</option>
-              <option value="8">8 años</option>
-              <option value="9">9 años</option>
-              <option value="10">10 años</option>
-              <option value="11">11 años</option>
-              <option value="12">12 años</option>
-            </select>
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
-          </div>
+        <p class="campo__error" id="ingreso-tutor-error" aria-live="polite"></p>
+      </div>
+
+      <div class="contador">
+        <span class="contador__texto" id="cantidad-texto">Cantidad de hijos o hijas</span>
+        <div class="contador__botones" role="group" aria-labelledby="cantidad-texto">
+          <button type="button" class="contador__boton" id="menos-hijos" aria-label="Quitar un hijo o hija">−</button>
+          <output id="cantidad-hijos" aria-live="polite">1</output>
+          <button type="button" class="contador__boton" id="mas-hijos" aria-label="Agregar un hijo o hija">+</button>
         </div>
       </div>
-    </fieldset>
 
-    <button type="submit" class="boton boton--primario boton--bloque">Entrar <span class="boton__punto" aria-hidden="true"></span></button>
-  </form>
+      <!-- app.js arma una fila de nombre y edad por cada hijo o hija -->
+      <div class="hijos" id="hijos"></div>
+
+      <div class="campo">
+        <label for="ingreso-clave" class="campo__etiqueta">Contraseña <span class="campo__requerido">(obligatorio)</span></label>
+        <div class="campo__control campo__control--clave">
+          <input id="ingreso-clave" name="clave" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres" aria-describedby="ingreso-clave-error">
+          <button type="button" class="ver-clave" id="ver-clave" aria-pressed="false" aria-label="Mostrar contraseña">
+            <svg class="icono-visible" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            <svg class="icono-oculto" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7c2 0 3.7.7 5.1 1.6M22 12s-3.6 7-10 7c-2 0-3.7-.7-5.1-1.6"></path><circle cx="12" cy="12" r="3"></circle><path d="M3 3l18 18"></path></svg>
+          </button>
+        </div>
+        <p class="campo__error" id="ingreso-clave-error" aria-live="polite"></p>
+      </div>
+      <p class="ingreso__nota">Es un prototipo: usa una contraseña de prueba, no la de tus otras cuentas. No la guardamos.</p>
+
+      <button type="submit" class="boton boton--primario boton--bloque">Entrar <span class="boton__punto" aria-hidden="true"></span></button>
+    </form>
+  </section>
 
 </main>
 
@@ -92,33 +120,8 @@
   </div>
 </footer>
 
+<!-- La lógica del ingreso (ojos, contador, contraseña y guardado del perfil) vive en app.js -->
 <script src="datos.js"></script>
 <script src="app.js"></script>
-<script>
-  // Con un perfil ya creado, no hay nada que ingresar
-  if (Guikidd.perfil()) location.replace('index.html');
-
-  var form = document.getElementById('form-ingreso');
-  var tutor = document.getElementById('ingreso-tutor');
-  var error = document.getElementById('ingreso-error');
-
-  tutor.addEventListener('input', function () {
-    if (!tutor.value.trim()) return;
-    tutor.removeAttribute('aria-invalid');
-    error.textContent = '';
-  });
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (!tutor.value.trim()) {
-      tutor.setAttribute('aria-invalid', 'true');
-      error.textContent = 'Escribe tu nombre para continuar.';
-      tutor.focus();
-      return;
-    }
-    Guikidd.guardarPerfil({ tutor: tutor.value, nino: form.nino.value, edad: form.edad.value });
-    location.replace('index.html');
-  });
-</script>
 </body>
 </html>

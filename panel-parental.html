@@ -248,13 +248,11 @@
     document.getElementById('coleccion-vacia').hidden = recientes.length > 0;
   }
 
-  // Niño o niña del perfil (ingreso simulado); sin nombre, el texto queda neutro
-  var perfil = Guikidd.perfil() || {};
-  if (perfil.nino || perfil.edad) {
-    panelNino.textContent = (perfil.nino || 'Tu hijo o hija') + (perfil.edad ? ', ' + perfil.edad + ' años' : '');
-  }
-  if (perfil.nino) {
-    document.querySelectorAll('[data-nombre-nino]').forEach(function (span) { span.textContent = perfil.nino; });
+  // Hijos o hijas del perfil (ingreso simulado); sin hijos, el texto queda neutro
+  var hijos = (Guikidd.perfil() || {}).hijos || [];
+  if (hijos.length) {
+    panelNino.textContent = hijos.length === 1 ? hijos[0].nombre + ', ' + hijos[0].edad + ' años' : u.nombresHijos(hijos);
+    document.querySelectorAll('[data-nombre-nino]').forEach(function (span) { span.textContent = u.nombresHijos(hijos); });
   }
 
   // Pestañas de la colección y del historial

@@ -61,31 +61,18 @@
       </div>
       <div class="campo">
         <label for="dato-tutor" class="campo__etiqueta">Tu nombre <span class="campo__requerido">(obligatorio)</span></label>
-        <div class="campo__control"><input id="dato-tutor" name="tutor" type="text" autocomplete="given-name" required maxlength="40" aria-describedby="dato-error"></div>
-        <p class="campo__error" id="dato-error" aria-live="polite"></p>
+        <div class="campo__control"><input id="dato-tutor" name="tutor" type="text" autocomplete="given-name" required maxlength="40" aria-describedby="dato-tutor-error"></div>
+        <p class="campo__error" id="dato-tutor-error" aria-live="polite"></p>
       </div>
-      <div class="registro__campos">
-        <div class="campo">
-          <label for="dato-nino" class="campo__etiqueta">Nombre de tu hijo o hija <span class="campo__requerido">(opcional)</span></label>
-          <div class="campo__control"><input id="dato-nino" name="nino" type="text" autocomplete="off" maxlength="40"></div>
+      <fieldset class="hijos-grupo">
+        <legend class="campo__etiqueta">Tus hijos o hijas</legend>
+        <!-- app.js arma una fila de nombre y edad por cada hijo o hija -->
+        <div class="hijos" id="dato-hijos"></div>
+        <div class="hijos__pie">
+          <button type="button" class="boton boton--contorno boton--chico" id="agregar-hijo">Agregar hijo o hija <span class="boton__punto" aria-hidden="true"></span></button>
+          <span id="hijos-limite" aria-live="polite"></span>
         </div>
-        <div class="campo">
-          <label for="dato-edad" class="campo__etiqueta">Edad <span class="campo__requerido">(opcional)</span></label>
-          <div class="campo__control">
-            <select id="dato-edad" name="edad">
-              <option value="">Prefiero no decir</option>
-              <option value="6">6 años</option>
-              <option value="7">7 años</option>
-              <option value="8">8 años</option>
-              <option value="9">9 años</option>
-              <option value="10">10 años</option>
-              <option value="11">11 años</option>
-              <option value="12">12 años</option>
-            </select>
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
-          </div>
-        </div>
-      </div>
+      </fieldset>
       <div class="registro__pie">
         <p class="registro__nota" id="datos-estado" aria-live="polite">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
@@ -316,14 +303,29 @@
 
   // Datos del perfil (ingreso simulado): cabecera y formulario
   var formDatos = document.getElementById('form-datos');
-  var errorTutor = document.getElementById('dato-error');
+  var agregarHijo = document.getElementById('agregar-hijo');
+  var hijosLimite = document.getElementById('hijos-limite');
+
+  var editor = Guikidd.editorHijos(document.getElementById('dato-hijos'), {
+    quitar: true,
+    alCambiar: function (cantidad) {
+      var lleno = cantidad >= Guikidd.maxHijos;
+      agregarHijo.hidden = lleno;
+      hijosLimite.textContent = lleno ? 'Puedes registrar hasta ' + Guikidd.maxHijos + ' hijos o hijas.' : '';
+    }
+  });
+
+  agregarHijo.addEventListener('click', function () {
+    var fila = editor.agregar();
+    if (fila) fila.querySelector('input').focus();
+  });
 
   function pintarDatos(p) {
     if (!p) return;
     if (!avatar.querySelector('img')) avatar.textContent = p.tutor.charAt(0).toUpperCase();
-    document.getElementById('perfil-familia').textContent = p.nino
-      ? 'A cargo de ' + p.nino + (p.edad ? ', ' + p.edad + ' años' : '')
-      : (p.edad ? 'A cargo de un niño o niña de ' + p.edad + ' años' : 'Cuenta familiar');
+    var hijos = p.hijos;
+    document.getElementById('perfil-familia').textContent = !hijos.length ? 'Cuenta familiar'
+      : 'A cargo de ' + (hijos.length === 1 ? hijos[0].nombre + ', ' + hijos[0].edad + ' años' : Guikidd.util.nombresHijos(hijos));
     var fecha = new Date(p.actualizado);
     document.getElementById('perfil-actualizado').textContent =
       fecha.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -332,22 +334,21 @@
   var perfilActual = Guikidd.perfil();
   if (perfilActual) {
     formDatos.tutor.value = perfilActual.tutor;
-    formDatos.nino.value = perfilActual.nino;
-    formDatos.edad.value = perfilActual.edad || '';
+    editor.cargar(perfilActual.hijos);
     pintarDatos(perfilActual);
   }
 
   formDatos.addEventListener('submit', function (e) {
     e.preventDefault();
+    var primero = null;
     if (!formDatos.tutor.value.trim()) {
-      formDatos.tutor.setAttribute('aria-invalid', 'true');
-      errorTutor.textContent = 'Escribe tu nombre para guardar los cambios.';
-      formDatos.tutor.focus();
-      return;
+      Guikidd.util.marcarError(formDatos.tutor, 'Escribe tu nombre para guardar los cambios.');
+      primero = formDatos.tutor;
     }
-    formDatos.tutor.removeAttribute('aria-invalid');
-    errorTutor.textContent = '';
-    pintarDatos(Guikidd.guardarPerfil({ tutor: formDatos.tutor.value, nino: formDatos.nino.value, edad: formDatos.edad.value }));
+    var resultado = editor.validar();
+    primero = primero || resultado.invalido;
+    if (primero) { primero.focus(); return; }
+    pintarDatos(Guikidd.guardarPerfil({ tutor: formDatos.tutor.value, hijos: resultado.hijos }));
     document.getElementById('perfil-actualizado').textContent = 'hoy (cambios guardados)';
   });
 

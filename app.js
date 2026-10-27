@@ -5,7 +5,7 @@
    de cada contenido de datos.js. Requiere cargar datos.js antes.
    El perfil del ingreso simulado vive en «guikidd-perfil»; sin
    perfil, cada página redirige a ingreso.html.
-   Elementos con data-perfil="tutor | nino | inicial" se rellenan solos.
+   Elementos con data-perfil="tutor | hijos | inicial" se rellenan solos.
 
    Botones declarativos (no necesitan JS en la página):
      data-guardar="id"    alterna guardado
@@ -37,7 +37,8 @@
 
   // ---------- Lectura y escritura ----------
   // pasos: { idActividad: [índices marcados] }; codigos: [{ codigo, actividad, xp, fecha, registro }]
-  function vacio() { return { guardados: {}, descargas: {}, completadas: {}, pasos: {}, codigos: [] }; }
+  // registroAbierto: { idActividad: true } mientras el panel «¿Cómo les fue?» está abierto
+  function vacio() { return { guardados: {}, descargas: {}, completadas: {}, pasos: {}, codigos: [], registroAbierto: {} }; }
 
   function leer() {
     var estado = memoria || vacio();
@@ -48,6 +49,7 @@
     COLECCIONES.forEach(function (c) { if (!estado[c]) estado[c] = {}; });
     if (!estado.pasos) estado.pasos = {};
     if (!estado.codigos) estado.codigos = [];
+    if (!estado.registroAbierto) estado.registroAbierto = {};
     return estado;
   }
 
@@ -100,6 +102,8 @@
     var posicion = marcados.indexOf(indice);
     if (posicion === -1) marcados.push(indice); else marcados.splice(posicion, 1);
     if (marcados.length) estado.pasos[id] = marcados; else delete estado.pasos[id];
+    // Desmarcar un paso deja la actividad incompleta: el panel de registro se cierra
+    if (posicion !== -1) delete estado.registroAbierto[id];
     escribir(estado, { coleccion: 'pasos', id: id });
     return posicion === -1;
   }
@@ -107,7 +111,17 @@
   function reiniciarPasos(id) {
     var estado = leer();
     delete estado.pasos[id];
+    delete estado.registroAbierto[id];
     escribir(estado, { coleccion: 'pasos', id: id });
+  }
+
+  // Panel «¿Cómo les fue?» abierto por actividad: sobrevive a una recarga
+  function registroAbierto(id) { return !!leer().registroAbierto[id]; }
+
+  function ponerRegistroAbierto(id, abierto) {
+    var estado = leer();
+    if (abierto) estado.registroAbierto[id] = true; else delete estado.registroAbierto[id];
+    escribir(estado, { coleccion: 'registroAbierto', id: id, activo: abierto });
   }
 
   // ---------- Códigos de recompensa ----------
@@ -159,6 +173,7 @@
     estado.codigos.push(entrada);
     estado.completadas[id] = entrada.fecha;
     delete estado.pasos[id];
+    delete estado.registroAbierto[id];
     escribir(estado, { coleccion: 'codigos', id: id });
     return entrada;
   }
@@ -172,11 +187,15 @@
   }
 
   // ---------- Perfil e ingreso simulado ----------
-  // El perfil vive en «guikidd-perfil»: { tutor, nino, edad, actualizado }.
-  // Sin perfil, toda página (menos ingreso.html) redirige al ingreso.
+  // El perfil vive en «guikidd-perfil»: { tutor, hijos: [{ nombre, edad }], actualizado }.
+  // La contraseña del ingreso nunca se guarda. Sin perfil, toda página
+  // (menos ingreso.html) redirige al ingreso.
   var CLAVE_PERFIL = 'guikidd-perfil';
+  var CLAVE_HIJO = 'guikidd-hijo';
   var PAGINA_INGRESO = 'ingreso.html';
+  var MAX_HIJOS = 5;
   var perfilMemoria = null;
+  var hijoMemoria = 0;
 
   function almacenamientoDisponible() {
     try {
@@ -186,28 +205,77 @@
     } catch (err) { return false; }
   }
 
-  function perfil() {
-    try {
-      var texto = localStorage.getItem(CLAVE_PERFIL);
-      if (texto) return JSON.parse(texto);
-    } catch (err) {}
-    return perfilMemoria;
+  function edadValida(edad) {
+    edad = Number(edad);
+    return edad >= 6 && edad <= 12 ? edad : null;
   }
 
-  // nino y edad son opcionales; la edad solo se acepta entre 6 y 12
+  // Deja solo hijos con nombre y edad válidos (máximo MAX_HIJOS)
+  function limpiarHijos(hijos) {
+    return (hijos || [])
+      .map(function (h) { return { nombre: String(h.nombre || '').trim(), edad: edadValida(h.edad) }; })
+      .filter(function (h) { return h.nombre && h.edad; })
+      .slice(0, MAX_HIJOS);
+  }
+
+  function perfil() {
+    var p = perfilMemoria;
+    try {
+      var texto = localStorage.getItem(CLAVE_PERFIL);
+      if (texto) p = JSON.parse(texto);
+    } catch (err) {}
+    if (!p) return null;
+    // Perfiles antiguos traían un solo niño o niña en { nino, edad }
+    if (!Array.isArray(p.hijos)) {
+      p.hijos = limpiarHijos(p.nino ? [{ nombre: p.nino, edad: p.edad }] : []);
+      delete p.nino;
+      delete p.edad;
+    }
+    return p;
+  }
+
+  // Pide el nombre del tutor y al menos un hijo o hija con nombre y edad de 6 a 12
   function guardarPerfil(datos) {
-    var edad = Number(datos.edad);
     var nuevo = {
       tutor: String(datos.tutor || '').trim(),
-      nino: String(datos.nino || '').trim(),
-      edad: edad >= 6 && edad <= 12 ? edad : null,
+      hijos: limpiarHijos(datos.hijos),
       actualizado: new Date().toISOString()
     };
     if (!nuevo.tutor) throw new Error('El nombre del tutor es obligatorio');
+    if (!nuevo.hijos.length) throw new Error('Falta al menos un hijo o hija con nombre y edad');
+    // El hijo o hija elegido en el Inicio se mantiene aunque cambie de posición
+    var elegido = hijoElegido();
+    var nombres = nuevo.hijos.map(function (h) { return h.nombre; });
     perfilMemoria = nuevo;
     try { localStorage.setItem(CLAVE_PERFIL, JSON.stringify(nuevo)); } catch (err) {}
+    elegirHijo(elegido ? Math.max(0, nombres.indexOf(elegido.nombre)) : 0);
     pintarPerfil();
     return nuevo;
+  }
+
+  // Hijo o hija elegido en el selector del Inicio: { indice, nombre, edad } o null
+  function hijoElegido() {
+    var p = perfil();
+    if (!p || !p.hijos.length) return null;
+    var indice = hijoMemoria;
+    try {
+      var guardado = localStorage.getItem(CLAVE_HIJO);
+      if (guardado !== null) indice = Number(guardado);
+    } catch (err) {}
+    if (!(indice >= 0 && indice < p.hijos.length)) indice = 0;
+    return { indice: indice, nombre: p.hijos[indice].nombre, edad: p.hijos[indice].edad };
+  }
+
+  function elegirHijo(indice) {
+    hijoMemoria = indice;
+    try { localStorage.setItem(CLAVE_HIJO, String(indice)); } catch (err) {}
+  }
+
+  // «Tomás», «Tomás y Sofía», «Tomás, Sofía y Ana»
+  function nombresHijos(hijos) {
+    var nombres = (hijos || []).map(function (h) { return h.nombre; });
+    if (nombres.length < 2) return nombres.join('');
+    return nombres.slice(0, -1).join(', ') + ' y ' + nombres[nombres.length - 1];
   }
 
   // Borra todo lo de Guikidd en este navegador y vuelve al ingreso
@@ -220,16 +288,17 @@
     } catch (err) {}
     memoria = null;
     perfilMemoria = null;
+    hijoMemoria = 0;
     location.replace(PAGINA_INGRESO);
   }
 
   function inicial(nombre) { return (nombre || '?').trim().charAt(0).toUpperCase(); }
 
-  // Rellena [data-perfil="tutor | nino | inicial"] y el avatar del botón Perfil
+  // Rellena [data-perfil="tutor | hijos | inicial"] y el avatar del botón Perfil
   function pintarPerfil() {
     var p = perfil();
     if (!p) return;
-    var valores = { tutor: p.tutor, nino: p.nino, inicial: inicial(p.tutor) };
+    var valores = { tutor: p.tutor, hijos: nombresHijos(p.hijos), inicial: inicial(p.tutor) };
     document.querySelectorAll('.perfil__avatar').forEach(function (el) { el.textContent = valores.inicial; });
     document.querySelectorAll('[data-perfil]').forEach(function (el) {
       if (valores[el.dataset.perfil] !== undefined) el.textContent = valores[el.dataset.perfil];
@@ -239,6 +308,7 @@
   var enIngreso = /(^|\/)ingreso\.html$/.test(location.pathname);
   var redirigiendo = !enIngreso && !perfil() && almacenamientoDisponible();
   if (redirigiendo) location.replace(PAGINA_INGRESO);
+  else if (enIngreso && perfil()) location.replace('index.html'); // con perfil no hay nada que ingresar
   else pintarPerfil();
 
   // ---------- Menú de navegación en celular ----------
@@ -426,6 +496,192 @@
   alCambiar(function () { pintarBotones(); });
   document.addEventListener('DOMContentLoaded', function () { pintarBotones(); });
 
+  // ---------- Errores de formulario ----------
+  // El mensaje va en el .campo__error que el control nombra en aria-describedby.
+  // Al escribir o elegir de nuevo, el error se borra solo.
+  function marcarError(control, mensaje) {
+    var error = document.getElementById(control.getAttribute('aria-describedby'));
+    if (mensaje) control.setAttribute('aria-invalid', 'true');
+    else control.removeAttribute('aria-invalid');
+    if (error) error.textContent = mensaje || '';
+  }
+  ['input', 'change'].forEach(function (tipo) {
+    document.addEventListener(tipo, function (e) {
+      if (e.target.getAttribute && e.target.getAttribute('aria-invalid') === 'true') marcarError(e.target, '');
+    });
+  });
+
+  // ---------- Editor de hijos e hijas (ingreso y perfil) ----------
+  // Una fila por hijo o hija con nombre y edad, ambos obligatorios, de 1 a MAX_HIJOS.
+  // Con { quitar: true } cada fila trae su botón «Quitar»; alCambiar(cantidad)
+  // avisa cada vez que se agrega o se quita una fila.
+  var ICONO_FLECHA = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>';
+  var filasCreadas = 0;
+
+  function editorHijos(contenedor, opciones) {
+    opciones = opciones || {};
+    var avisar = opciones.alCambiar || function () {};
+    var edades = '';
+    for (var e = 6; e <= 12; e++) edades += '<option value="' + e + '">' + e + ' años</option>';
+
+    function filas() { return Array.prototype.slice.call(contenedor.querySelectorAll('.hijo-fila')); }
+
+    // Con varias filas, cada etiqueta lleva su número («Nombre de tu hijo o hija 2»)
+    function numerar() {
+      var lista = filas(), varios = lista.length > 1;
+      lista.forEach(function (fila, i) {
+        var numero = varios ? ' ' + (i + 1) : '';
+        fila.querySelector('[data-etiqueta="nombre"]').textContent = 'Nombre de tu hijo o hija' + numero;
+        fila.querySelector('[data-etiqueta="edad"]').textContent = ' de tu hijo o hija' + numero;
+        var quitar = fila.querySelector('.hijo-fila__quitar');
+        if (quitar) {
+          quitar.hidden = !varios;
+          quitar.querySelector('[data-etiqueta="quitar"]').textContent = ' a tu hijo o hija' + numero;
+        }
+      });
+      avisar(lista.length);
+    }
+
+    function agregar(hijo) {
+      if (filas().length >= MAX_HIJOS) return null;
+      var n = ++filasCreadas;
+      contenedor.insertAdjacentHTML('beforeend',
+        '<div class="hijo-fila">' +
+          '<div class="campo">' +
+            '<label for="hijo-nombre-' + n + '" class="campo__etiqueta"><span data-etiqueta="nombre"></span> <span class="campo__requerido">(obligatorio)</span></label>' +
+            '<div class="campo__control"><input id="hijo-nombre-' + n + '" type="text" autocomplete="off" maxlength="40" aria-describedby="hijo-nombre-' + n + '-error"></div>' +
+            '<p class="campo__error" id="hijo-nombre-' + n + '-error" aria-live="polite"></p>' +
+          '</div>' +
+          '<div class="campo">' +
+            '<label for="hijo-edad-' + n + '" class="campo__etiqueta">Edad<span class="sr-only" data-etiqueta="edad"></span></label>' +
+            '<div class="campo__control"><select id="hijo-edad-' + n + '" aria-describedby="hijo-edad-' + n + '-error"><option value="">Elegir</option>' + edades + '</select>' + ICONO_FLECHA + '</div>' +
+            '<p class="campo__error" id="hijo-edad-' + n + '-error" aria-live="polite"></p>' +
+          '</div>' +
+          (opciones.quitar ? '<button type="button" class="boton-texto hijo-fila__quitar">Quitar<span class="sr-only" data-etiqueta="quitar"></span></button>' : '') +
+        '</div>');
+      var fila = contenedor.lastElementChild;
+      if (hijo) {
+        fila.querySelector('input').value = hijo.nombre || '';
+        fila.querySelector('select').value = hijo.edad || '';
+      }
+      numerar();
+      return fila;
+    }
+
+    // Quita una fila (nunca la última) y lleva el foco a la fila que queda en su lugar
+    function quitar(fila) {
+      var lista = filas();
+      if (lista.length <= 1) return;
+      var siguiente = lista[lista.indexOf(fila) + 1] || lista[lista.indexOf(fila) - 1];
+      fila.remove();
+      numerar();
+      siguiente.querySelector('input').focus();
+    }
+
+    function ajustar(cantidad) {
+      cantidad = Math.max(1, Math.min(MAX_HIJOS, cantidad));
+      while (filas().length < cantidad) agregar();
+      while (filas().length > cantidad) { contenedor.lastElementChild.remove(); numerar(); }
+    }
+
+    function cargar(hijos) {
+      contenedor.innerHTML = '';
+      (hijos || []).forEach(agregar);
+      if (!filas().length) agregar();
+    }
+
+    // Marca los errores y devuelve { hijos, invalido } (invalido: primer control con error o null)
+    function validar() {
+      var hijos = [], invalido = null;
+      filas().forEach(function (fila) {
+        var nombre = fila.querySelector('input'), edad = fila.querySelector('select');
+        if (!nombre.value.trim()) { marcarError(nombre, 'Escribe su nombre.'); invalido = invalido || nombre; }
+        if (!edad.value) { marcarError(edad, 'Elige su edad.'); invalido = invalido || edad; }
+        hijos.push({ nombre: nombre.value.trim(), edad: Number(edad.value) });
+      });
+      return { hijos: hijos, invalido: invalido };
+    }
+
+    contenedor.addEventListener('click', function (e) {
+      var boton = e.target.closest('.hijo-fila__quitar');
+      if (boton) quitar(boton.closest('.hijo-fila'));
+    });
+
+    return { agregar: agregar, quitar: quitar, ajustar: ajustar, cargar: cargar, validar: validar,
+      cantidad: function () { return filas().length; } };
+  }
+
+  // ---------- Ingreso: personajes, contador de hijos y contraseña ----------
+  // Los personajes miran el formulario; si la contraseña está oculta y la escriben,
+  // miran hacia otro lado. Con la contraseña visible, las pupilas siguen el texto.
+  // La contraseña solo se valida (mínimo 6 caracteres): nunca se guarda.
+  function prepararIngreso() {
+    var form = document.getElementById('form-ingreso');
+    if (!form || !enIngreso || perfil()) return;
+    var svg = document.getElementById('personajes');
+    var tutor = document.getElementById('ingreso-tutor');
+    var clave = document.getElementById('ingreso-clave');
+    var verClave = document.getElementById('ver-clave');
+    var salida = document.getElementById('cantidad-hijos');
+    var menos = document.getElementById('menos-hijos');
+    var mas = document.getElementById('mas-hijos');
+
+    function actualizarMirada() {
+      var visible = clave.type === 'text';
+      var escribiendo = document.activeElement === clave || clave.value.length > 0;
+      var ocultar = !visible && escribiendo;
+      svg.classList.toggle('ocultar', ocultar);
+      svg.classList.toggle('mirar', !ocultar);
+      var px = visible ? 8 + Math.min(clave.value.length, 16) * 0.6 : 12;
+      svg.style.setProperty('--px', px.toFixed(1) + 'px');
+    }
+    ['input', 'focus', 'blur'].forEach(function (tipo) { clave.addEventListener(tipo, actualizarMirada); });
+
+    verClave.addEventListener('click', function () {
+      var mostrar = clave.type === 'password';
+      clave.type = mostrar ? 'text' : 'password';
+      verClave.setAttribute('aria-pressed', String(mostrar));
+      verClave.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+      clave.focus();
+      actualizarMirada();
+    });
+
+    // Parpadeo ocasional, solo con movimiento permitido
+    setInterval(function () {
+      if (sinMovimiento.matches || svg.classList.contains('ocultar')) return;
+      svg.classList.add('parpadeo');
+      setTimeout(function () { svg.classList.remove('parpadeo'); }, 140);
+    }, 3800);
+
+    var editor = editorHijos(document.getElementById('hijos'), {
+      alCambiar: function (cantidad) {
+        salida.textContent = cantidad;
+        menos.setAttribute('aria-disabled', String(cantidad <= 1));
+        mas.setAttribute('aria-disabled', String(cantidad >= MAX_HIJOS));
+      }
+    });
+    editor.ajustar(1);
+    mas.addEventListener('click', function () { editor.ajustar(editor.cantidad() + 1); });
+    menos.addEventListener('click', function () { editor.ajustar(editor.cantidad() - 1); });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var primero = null;
+      if (!tutor.value.trim()) { marcarError(tutor, 'Escribe tu nombre para continuar.'); primero = tutor; }
+      var resultado = editor.validar();
+      primero = primero || resultado.invalido;
+      if (clave.value.length < 6) {
+        marcarError(clave, 'La contraseña debe tener al menos 6 caracteres.');
+        primero = primero || clave;
+      }
+      if (primero) { primero.focus(); return; }
+
+      guardarPerfil({ tutor: tutor.value, hijos: resultado.hijos });
+      location.replace('index.html');
+    });
+  }
+  prepararIngreso();
+
   // ---------- Utilidades de presentación ----------
   var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
 
@@ -545,6 +801,10 @@
 
     perfil: perfil,
     guardarPerfil: guardarPerfil,
+    maxHijos: MAX_HIJOS,
+    hijoElegido: hijoElegido,
+    elegirHijo: elegirHijo,
+    editorHijos: editorHijos,
     cerrarSesion: cerrarSesion,
     redirigiendo: redirigiendo,
     autor: autor,
@@ -571,6 +831,9 @@
     pasosMarcados: pasosMarcados,
     alternarPaso: alternarPaso,
     reiniciarPasos: reiniciarPasos,
+    registroAbierto: registroAbierto,
+    abrirRegistro: function (id) { ponerRegistroAbierto(id, true); },
+    cerrarRegistro: function (id) { ponerRegistroAbierto(id, false); },
 
     xp: xp,
     generarCodigo: generarCodigo,
@@ -581,7 +844,7 @@
 
     alCambiar: alCambiar,
     pintarBotones: pintarBotones,
-    util: { escapar: escapar, edad: edad, cruzaEdad: cruzaEdad, fechaCorta: fechaCorta, chipAcceso: chipAcceso, iconos: ICONOS },
+    util: { escapar: escapar, marcarError: marcarError, nombresHijos: nombresHijos, edad: edad, cruzaEdad: cruzaEdad, fechaCorta: fechaCorta, chipAcceso: chipAcceso, iconos: ICONOS },
     plantillas: { tarjetaArticulo: tarjetaArticulo, tarjetaActividad: tarjetaActividad }
   };
 })();

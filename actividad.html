@@ -79,15 +79,19 @@
           <p class="avance__mensaje" id="avance-mensaje" aria-live="polite"></p>
         </div>
 
+        <p class="pasos__aviso" id="pasos-aviso" hidden>Los pasos quedan bloqueados mientras registran cómo les fue.</p>
         <ol class="pasos" id="pasos"></ol>
 
         <button type="button" class="boton boton--primario boton--bloque" id="marcar-realizada" hidden>Marcar actividad como realizada <span class="boton__punto" aria-hidden="true"></span></button>
       </section>
 
       <form class="tarjeta" id="form-registro" aria-labelledby="registro-titulo" hidden>
-        <div>
-          <p class="tarjeta__antetitulo">Registro de experiencia</p>
-          <h2 id="registro-titulo" class="tarjeta__titulo" tabindex="-1">¿Cómo les fue?</h2>
+        <div class="tarjeta__cabecera">
+          <div>
+            <p class="tarjeta__antetitulo">Registro de experiencia</p>
+            <h2 id="registro-titulo" class="tarjeta__titulo" tabindex="-1">¿Cómo les fue?</h2>
+          </div>
+          <button type="button" class="boton-texto" id="volver-pasos">Volver a los pasos</button>
         </div>
 
         <div class="registro__campos">
@@ -339,30 +343,41 @@
       document.getElementById('avance-relleno').style.width = (hechos / TOTAL * 100) + '%';
       document.getElementById('avance-mensaje').textContent = mensajeDeAnimo(hechos);
 
-      // El botón final solo aparece con todo marcado y si el registro no está abierto
+      // El panel «¿Cómo les fue?» se abre solo con todo marcado y queda guardado (app.js);
+      // mientras está abierto, los pasos se bloquean y el botón final se oculta
       var completo = hechos === TOTAL;
-      if (!completo) formRegistro.hidden = true;
-      marcarRealizada.hidden = !completo || !formRegistro.hidden;
+      var abierto = completo && Guikidd.registroAbierto(a.id);
+      formRegistro.hidden = !abierto;
+      marcarRealizada.hidden = !completo || abierto;
+      document.getElementById('pasos-aviso').hidden = !abierto;
+      listaPasos.classList.toggle('pasos--bloqueados', abierto);
+      listaPasos.querySelectorAll('.paso__boton').forEach(function (boton) { boton.disabled = abierto; });
     }
 
     listaPasos.addEventListener('click', function (e) {
       var boton = e.target.closest('.paso__boton');
-      if (boton) Guikidd.alternarPaso(a.id, Number(boton.dataset.paso));
+      if (boton && !boton.disabled) Guikidd.alternarPaso(a.id, Number(boton.dataset.paso));
     });
     Guikidd.alCambiar(pintarAvance);
     pintarAvance();
 
     // ---------- Cierre: registro opcional y recompensa ----------
+    var sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
+
     marcarRealizada.addEventListener('click', function () {
       recompensa.hidden = true;
-      formRegistro.hidden = false;
-      marcarRealizada.hidden = true;
-      document.getElementById('registro-titulo').focus();
+      Guikidd.abrirRegistro(a.id);
+      formRegistro.scrollIntoView({ behavior: sinMovimiento.matches ? 'auto' : 'smooth', block: 'start' });
+      document.getElementById('registro-titulo').focus({ preventScroll: true });
+    });
+
+    document.getElementById('volver-pasos').addEventListener('click', function () {
+      Guikidd.cerrarRegistro(a.id);
+      document.getElementById('pasos-titulo').focus();
     });
 
     function finalizar(registro) {
       var entrada = Guikidd.registrarRealizada(a.id, registro);
-      formRegistro.hidden = true;
       formRegistro.reset();
       document.getElementById('recompensa-xp').textContent = entrada.xp;
       document.getElementById('recompensa-codigo').textContent = entrada.codigo;

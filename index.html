@@ -105,6 +105,7 @@
         <h2 class="seccion-titulo" id="actividades-titulo">Actividades offline</h2>
         <a href="actividades.html" class="link-subrayado">Explorar más</a>
       </div>
+      <div class="filtros selector-hijo" id="selector-hijo" role="group" aria-label="Ver recomendaciones para" hidden></div>
       <div class="actividades" id="actividades-inicio"></div>
     </div>
   </section>
@@ -201,33 +202,55 @@
       '</div>' +
     '</div>';
 
-  // Actividades de Inicio: con la edad del perfil, primero las de su rango
-  var perfil = Guikidd.perfil() || {};
+  // Actividades de Inicio: las del rango de edad del hijo o hija elegido, primero
+  // las de rango más ajustado (más específicas para su edad) y luego las destacadas
+  var hijos = (Guikidd.perfil() || {}).hijos || [];
   var todas = Guikidd.actividades();
   var deInicio = todas.filter(function (a) { return a.inicio; });
-  var seleccion = deInicio;
+  var selector = document.getElementById('selector-hijo');
 
-  if (perfil.edad) {
-    var paraSuEdad = todas.filter(function (a) { return u.cruzaEdad(a, perfil.edad + '-' + perfil.edad); });
-    paraSuEdad.sort(function (a, b) { return (b.inicio ? 1 : 0) - (a.inicio ? 1 : 0); });
+  function recomendadas(hijo) {
+    if (!hijo) return deInicio;
+    var paraSuEdad = todas.filter(function (a) { return u.cruzaEdad(a, hijo.edad + '-' + hijo.edad); });
+    paraSuEdad.sort(function (a, b) {
+      return (a.edad[1] - a.edad[0]) - (b.edad[1] - b.edad[0]) || (b.inicio ? 1 : 0) - (a.inicio ? 1 : 0);
+    });
     var relleno = deInicio.filter(function (a) { return paraSuEdad.indexOf(a) === -1; });
-    seleccion = paraSuEdad.concat(relleno).slice(0, 3);
-    document.getElementById('actividades-titulo').textContent =
-      perfil.nino ? 'Recomendadas para ' + perfil.nino : 'Recomendadas para niños y niñas de ' + perfil.edad + ' años';
+    return paraSuEdad.concat(relleno).slice(0, 3);
   }
 
-  // El guardado lo maneja app.js con data-guardar
-  document.getElementById('actividades-inicio').innerHTML = seleccion
-    .map(function (a) {
-      return '<article class="actividad">' +
-        '<div class="actividad__top"><span class="chip chip--azul">' + u.iconos.escudo + ' Avalado por psicólogos</span>' +
-        '<button type="button" class="guardar" data-guardar="' + a.id + '" aria-pressed="' + Guikidd.estaGuardado(a.id) +
-        '" aria-label="Guardar ' + u.escapar(a.titulo) + '">' + u.iconos.marcador + '</button></div>' +
-        '<h3 class="actividad__titulo"><a href="' + Guikidd.enlace(a) + '">' + u.escapar(a.titulo) + '</a></h3>' +
-        '<p class="actividad__desc">' + u.escapar(a.descripcion) + '</p>' +
-        '<div class="chips"><span class="chip chip--neutro">' + u.edad(a) + '</span><span class="chip chip--neutro">' + a.duracion + ' min</span></div>' +
-      '</article>';
+  // Con dos o más hijos o hijas aparece el selector; la elección se recuerda
+  function pintarRecomendadas() {
+    var hijo = Guikidd.hijoElegido();
+    document.getElementById('actividades-titulo').textContent = hijo ? 'Recomendadas para ' + hijo.nombre : 'Actividades offline';
+    selector.hidden = hijos.length < 2;
+    selector.innerHTML = hijos.map(function (h, i) {
+      return '<button type="button" class="filtro" data-hijo="' + i + '" aria-pressed="' + (hijo && hijo.indice === i) + '">' +
+        u.escapar(h.nombre) + ' <span class="filtro__total">' + h.edad + ' años</span></button>';
     }).join('');
+
+    // El guardado lo maneja app.js con data-guardar
+    document.getElementById('actividades-inicio').innerHTML = recomendadas(hijo)
+      .map(function (a) {
+        return '<article class="actividad">' +
+          '<div class="actividad__top"><span class="chip chip--azul">' + u.iconos.escudo + ' Avalado por psicólogos</span>' +
+          '<button type="button" class="guardar" data-guardar="' + a.id + '" aria-pressed="' + Guikidd.estaGuardado(a.id) +
+          '" aria-label="Guardar ' + u.escapar(a.titulo) + '">' + u.iconos.marcador + '</button></div>' +
+          '<h3 class="actividad__titulo"><a href="' + Guikidd.enlace(a) + '">' + u.escapar(a.titulo) + '</a></h3>' +
+          '<p class="actividad__desc">' + u.escapar(a.descripcion) + '</p>' +
+          '<div class="chips"><span class="chip chip--neutro">' + u.edad(a) + '</span><span class="chip chip--neutro">' + a.duracion + ' min</span></div>' +
+        '</article>';
+      }).join('');
+  }
+  pintarRecomendadas();
+
+  selector.addEventListener('click', function (e) {
+    var boton = e.target.closest('[data-hijo]');
+    if (!boton) return;
+    Guikidd.elegirHijo(Number(boton.dataset.hijo));
+    pintarRecomendadas();
+    selector.querySelector('[data-hijo="' + boton.dataset.hijo + '"]').focus();
+  });
 
   // El buscador todavía no tiene resultados: evita recargar la página
   document.getElementById('form-buscar').addEventListener('submit', function (e) {
