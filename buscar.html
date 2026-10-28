@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guikidd — Buscar</title>
+<meta name="description" content="Busca artículos y actividades sin pantallas en Guikidd.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Nunito:wght@700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <a href="index.html" class="logo" aria-label="Guikidd, ir al inicio">
+    <span class="logo__barras" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="logo__nombre">Guikidd<span class="logo__punto">.</span></span>
+  </a>
+  <nav class="nav__links" aria-label="Principal">
+    <a href="index.html" class="nav__link">Inicio</a>
+    <a href="biblioteca.html" class="nav__link">Biblioteca</a>
+    <a href="actividades.html" class="nav__link">Actividades</a>
+    <a href="guardado.html" class="nav__link">Guardado</a>
+  </nav>
+  <div class="nav__acciones">
+    <button type="button" class="boton-icono" aria-label="Buscar">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    </button>
+    <a href="perfil.html" class="perfil">
+      <span class="perfil__avatar" aria-hidden="true"></span>
+      Perfil
+    </a>
+  </div>
+</header>
+
+<main class="contenedor">
+
+  <!-- 1. Encabezado con el buscador -->
+  <section class="encabezado busqueda-encabezado" aria-labelledby="busqueda-titulo">
+    <span class="hero__etiqueta">Biblioteca y actividades</span>
+    <h1 id="busqueda-titulo" class="pagina-titulo">Buscar</h1>
+    <form class="buscador" role="search" action="buscar.html">
+      <label for="busqueda-q" class="sr-only">Buscar artículos o actividades</label>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="busqueda-q" name="q" type="search" placeholder="Emociones, sueño, juego…">
+      <button type="submit" class="boton boton--primario">Buscar <span class="boton__punto" aria-hidden="true"></span></button>
+    </form>
+  </section>
+
+  <p class="resultados" id="resultados" aria-live="polite"></p>
+
+  <!-- 2. Resultados por tipo (app.js los muestra como carrusel en celular) -->
+  <section class="busqueda-grupo" id="grupo-articulos" aria-labelledby="titulo-articulos" hidden>
+    <h2 class="seccion-titulo" id="titulo-articulos">Artículos</h2>
+    <div class="articulos" id="resultados-articulos"></div>
+  </section>
+
+  <section class="busqueda-grupo" id="grupo-actividades" aria-labelledby="titulo-actividades" hidden>
+    <h2 class="seccion-titulo" id="titulo-actividades">Actividades</h2>
+    <div class="articulos" id="resultados-actividades"></div>
+  </section>
+
+  <!-- 3. Sin resultados -->
+  <div class="sin-resultados busqueda-vacia" id="sin-resultados" hidden>
+    <p class="sin-resultados__titulo" id="sin-resultados-titulo">No encontramos resultados</p>
+    <p class="sin-resultados__texto">Prueba con otra palabra, por ejemplo:</p>
+    <div class="chips" id="sugerencias-busqueda"></div>
+    <div class="sin-resultados__acciones">
+      <button type="button" class="boton boton--primario" id="abrir-recomendador">¿Qué hacemos hoy? <span class="boton__punto" aria-hidden="true"></span></button>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__barras" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="footer__bloque">
+    <div class="footer__contenido">
+      <a href="index.html" class="footer__marca" aria-label="Guikidd, ir al inicio">Guikidd.</a>
+      <div class="footer__info">
+        <nav class="footer__links" aria-label="Enlaces legales">
+          <a href="#">Política de privacidad</a>
+          <a href="#">Términos de servicio</a>
+          <a href="#">Ética profesional</a>
+          <a href="#">Contacto</a>
+        </nav>
+        <p class="footer__copy">© 2026 Guikidd Web. Orientación psicoeducativa basada en evidencia para familias en Chile.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+<script src="datos.js"></script>
+<script src="app.js"></script>
+<script>
+  // Resultados de buscar.html?q=…, desde Guikidd.buscarTexto (sin servidor)
+  var u = Guikidd.util;
+  var consulta = (new URLSearchParams(location.search).get('q') || '').trim();
+  var SUGERIDAS = ['emociones', 'sueño', 'pantallas', 'juego'];
+
+  document.getElementById('busqueda-q').value = consulta;
+  if (consulta) document.title = 'Guikidd — ' + consulta;
+
+  var resultados = consulta ? Guikidd.buscarTexto(consulta) : [];
+  var articulos = resultados.filter(function (r) { return r.tipo === 'articulo'; });
+  var actividades = resultados.filter(function (r) { return r.tipo === 'actividad'; });
+
+  document.getElementById('resultados').textContent = consulta
+    ? resultados.length + (resultados.length === 1 ? ' resultado' : ' resultados') + ' para ‘' + consulta + '’'
+    : 'Escribe qué quieres buscar: artículos y actividades de Guikidd.';
+
+  // Las mismas tarjetas de la Biblioteca y del Directorio (h3 bajo el título de cada grupo)
+  function pintarGrupo(tipo, lista, plantilla, etiqueta) {
+    var grupo = document.getElementById('grupo-' + tipo);
+    var contenedor = document.getElementById('resultados-' + tipo);
+    grupo.hidden = !lista.length;
+    document.getElementById('titulo-' + tipo).textContent = etiqueta + ' (' + lista.length + ')';
+    contenedor.innerHTML = lista.map(function (r) { return plantilla(r.item); }).join('');
+    if (lista.length) Guikidd.iniciarCarrusel(contenedor, etiqueta + ' encontrados');
+  }
+  pintarGrupo('articulos', articulos, function (a) { return Guikidd.plantillas.tarjetaArticulo(a, 'biblioteca', 3); }, 'Artículos');
+  pintarGrupo('actividades', actividades, function (a) { return Guikidd.plantillas.tarjetaActividad(a, 'directorio', 3); }, 'Actividades');
+
+  // Sin resultados: otras búsquedas y el recomendador
+  var vacio = document.getElementById('sin-resultados');
+  vacio.hidden = resultados.length > 0;
+  document.getElementById('sin-resultados-titulo').textContent = consulta ? 'No encontramos resultados para ‘' + consulta + '’' : '¿Qué quieres buscar?';
+  document.getElementById('sugerencias-busqueda').innerHTML = SUGERIDAS.map(function (s) {
+    return '<a class="filtro" href="' + Guikidd.enlaceBusqueda(s) + '">' + u.escapar(s.charAt(0).toUpperCase() + s.slice(1)) + '</a>';
+  }).join('');
+  var abrirRecomendador = document.getElementById('abrir-recomendador');
+  abrirRecomendador.addEventListener('click', function () { Guikidd.abrirRecomendador(abrirRecomendador); });
+</script>
+</body>
+</html>

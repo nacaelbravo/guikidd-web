@@ -399,8 +399,6 @@
     window.matchMedia('(min-width: 860px)').addEventListener('change', function (e) {
       if (e.matches) cerrar(false);
     });
-    // El buscador todavía no tiene resultados: evita recargar la página
-    panel.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); });
   }
 
   prepararMenu();
@@ -649,12 +647,12 @@
   document.addEventListener('DOMContentLoaded', function () { pintarBotones(); });
 
   // ---------- Carrusel de tarjetas (celular) ----------
+  // Único componente de carrusel del sitio: toda lista de tarjetas usa iniciarCarrusel.
   // Bajo 860px, `lista` pasa a ser un carrusel horizontal con scroll-snap, un indicador
-  // (puntitos y «2 de 6») y un botón «Ver como lista». Sobre 860px la grilla no cambia.
+  // (un puntito por tarjeta y «2 de 6») y un botón «Ver como lista». Sobre 860px la grilla no cambia.
   // Cuenta solo las tarjetas visibles (sin hidden) y se actualiza sola cuando la página
   // vuelve a pintar la lista o la filtra. La vista elegida se recuerda en «guikidd-vista».
   var CLAVE_VISTA = 'guikidd-vista';
-  var MAX_PUNTOS = 8;
   var carruseles = [];
   var vistaMemoria = 'carrusel';
 
@@ -662,7 +660,7 @@
     try { return (localStorage.getItem(CLAVE_VISTA) || vistaMemoria) === 'lista'; } catch (err) { return vistaMemoria === 'lista'; }
   }
 
-  function carrusel(lista, etiqueta) {
+  function iniciarCarrusel(lista, etiqueta) {
     var celular = window.matchMedia('(max-width: 859px)');
     var tarjetas = [], activa = 0;
     var proporciones = new Map();
@@ -730,8 +728,7 @@
       tarjetas.forEach(function (t) { observador.observe(t); });
       activa = 0;
       lista.scrollLeft = 0;
-      puntos.hidden = tarjetas.length > MAX_PUNTOS;
-      puntos.innerHTML = tarjetas.length > MAX_PUNTOS ? '' : tarjetas.map(function (t, i) {
+      puntos.innerHTML = tarjetas.map(function (t, i) {
         return '<button type="button" class="carrusel__punto" data-indice="' + i + '" aria-label="Ir a la tarjeta ' + (i + 1) + ' de ' + tarjetas.length + '"></button>';
       }).join('');
       pintarIndicador();
@@ -775,59 +772,39 @@
     return instancia;
   }
 
-  // ---------- Hoja inferior de filtros (celular) ----------
-  // Bajo 860px, `panel` (los filtros de la página) se oculta y en su lugar aparece
-  // un botón «Filtros» que abre una hoja inferior con ese mismo panel adentro.
-  // Como es el mismo elemento, los filtros tienen un solo estado en celular y computador.
-  // opciones: { titulo, activos() → cantidad de filtros activos, contar() → resultados,
-  //             textoVer(n) → texto del botón primario, limpiar() }
-  // Devuelve { actualizar, abrir, cerrar }: llama a actualizar() cada vez que filtres.
-  var ICONO_FILTRO = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>';
+  // ---------- Ventana: hoja inferior o diálogo centrado ----------
+  // crearHoja arma un <dialog> con cabecera (asa, título y X), cuerpo y pie.
+  // Se cierra con la X, el fondo, Escape o deslizando hacia abajo; bloquea el scroll,
+  // atrapa el foco y al cerrar lo devuelve a quien la abrió. En celular es una hoja
+  // inferior; con { adaptable: true } en computador es un diálogo centrado.
+  // Devuelve { elemento, cuerpo, pie, abrir, cerrar }. abrir(origen) recibe el botón al que vuelve
+  // el foco (Safari no enfoca los botones al hacer clic); cerrar(false) cierra sin animar ni mover el foco.
   var ICONO_CERRAR = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
   var CIERRE_HOJA = 250; // ms, igual que la animación de cierre en styles.css
   var hojasCreadas = 0;
 
-  function hojaFiltros(panel, opciones) {
+  function crearHoja(opciones) {
     var n = ++hojasCreadas;
     var celular = window.matchMedia('(max-width: 859px)');
-    var marca = document.createComment('filtros'); // donde vuelve el panel en computador
-    panel.parentNode.insertBefore(marca, panel);
-
-    var boton = document.createElement('button');
-    boton.type = 'button';
-    boton.className = 'boton boton--contorno boton-filtros';
-    boton.setAttribute('aria-haspopup', 'dialog');
-    boton.innerHTML = ICONO_FILTRO + '<span data-texto>Filtros</span>';
-    panel.parentNode.insertBefore(boton, marca);
-
     var hoja = document.createElement('dialog');
-    hoja.className = 'hoja';
+    hoja.className = 'hoja' + (opciones.adaptable ? ' hoja--adaptable' : '') + (opciones.clase ? ' ' + opciones.clase : '');
     hoja.setAttribute('role', 'dialog');
     hoja.setAttribute('aria-modal', 'true');
     hoja.setAttribute('aria-labelledby', 'hoja-titulo-' + n);
     hoja.innerHTML =
       '<div class="hoja__cabecera">' +
         '<span class="hoja__asa" aria-hidden="true"></span>' +
-        '<h2 class="hoja__titulo" id="hoja-titulo-' + n + '">' + escapar(opciones.titulo || 'Filtros') + '</h2>' +
-        '<button type="button" class="boton-icono hoja__cerrar" aria-label="Cerrar filtros">' + ICONO_CERRAR + '</button>' +
+        '<h2 class="hoja__titulo" id="hoja-titulo-' + n + '">' + escapar(opciones.titulo) + '</h2>' +
+        '<button type="button" class="boton-icono hoja__cerrar" aria-label="' + escapar(opciones.etiquetaCerrar || 'Cerrar') + '">' + ICONO_CERRAR + '</button>' +
       '</div>' +
       '<div class="hoja__cuerpo"></div>' +
-      '<div class="hoja__pie">' +
-        '<button type="button" class="boton boton--contorno hoja__limpiar">Limpiar <span class="boton__punto" aria-hidden="true"></span></button>' +
-        '<button type="button" class="boton boton--primario hoja__ver"><span data-texto></span> <span class="boton__punto" aria-hidden="true"></span></button>' +
-      '</div>';
+      '<div class="hoja__pie" hidden></div>';
     document.body.appendChild(hoja);
     var cabecera = hoja.querySelector('.hoja__cabecera');
+    var abridor = null;
 
-    function actualizar() {
-      var activos = opciones.activos();
-      boton.querySelector('[data-texto]').textContent = activos ? 'Filtros · ' + activos : 'Filtros';
-      boton.setAttribute('aria-label', activos ? 'Filtros, ' + activos + (activos === 1 ? ' activo' : ' activos') : 'Filtros');
-      hoja.querySelector('.hoja__ver [data-texto]').textContent = opciones.textoVer(opciones.contar());
-    }
-
-    function abrir() {
-      actualizar();
+    function abrir(origen) {
+      abridor = origen && origen.nodeType === 1 ? origen : document.activeElement;
       hoja.classList.remove('hoja--cerrando');
       hoja.style.transform = '';
       hoja.showModal();
@@ -835,7 +812,6 @@
       hoja.querySelector('.hoja__cerrar').focus();
     }
 
-    // devolverFoco es false cuando se cierra porque la ventana pasó a computador
     function cerrar(devolverFoco) {
       if (!hoja.open || hoja.classList.contains('hoja--cerrando')) return;
       function terminar() {
@@ -843,33 +819,20 @@
         hoja.style.transform = '';
         hoja.close();
         document.documentElement.classList.remove('hoja-abierta');
-        if (devolverFoco !== false) boton.focus();
+        if (devolverFoco !== false && abridor && abridor.offsetParent !== null) abridor.focus();
       }
       if (devolverFoco === false || sinMovimiento.matches) { terminar(); return; }
       hoja.classList.add('hoja--cerrando');
       setTimeout(terminar, CIERRE_HOJA);
     }
 
-    // En celular el panel vive dentro de la hoja; en computador vuelve a su lugar
-    function ubicar() {
-      if (celular.matches) {
-        hoja.querySelector('.hoja__cuerpo').appendChild(panel);
-      } else {
-        cerrar(false);
-        marca.parentNode.insertBefore(panel, marca);
-      }
-    }
-
-    boton.addEventListener('click', abrir);
     hoja.querySelector('.hoja__cerrar').addEventListener('click', cerrar);
-    hoja.querySelector('.hoja__ver').addEventListener('click', cerrar);
-    hoja.querySelector('.hoja__limpiar').addEventListener('click', function () { opciones.limpiar(); actualizar(); });
     // Escape dispara «cancel»: se cierra con la misma animación
     hoja.addEventListener('cancel', function (e) { e.preventDefault(); cerrar(); });
     // Un clic directo sobre el diálogo (no sobre su contenido) es un clic en el fondo
     hoja.addEventListener('click', function (e) { if (e.target === hoja) cerrar(); });
 
-    // El foco da la vuelta dentro de la hoja
+    // El foco da la vuelta dentro de la ventana
     hoja.addEventListener('keydown', function (e) {
       if (e.key !== 'Tab') return;
       var enfocables = Array.prototype.filter.call(
@@ -880,10 +843,10 @@
       else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primero.focus(); }
     });
 
-    // Deslizar hacia abajo desde la cabecera: más de 80px cierra, menos vuelve a su lugar
+    // Deslizar hacia abajo desde la cabecera (solo como hoja inferior): más de 80px cierra
     var inicioY = null, arrastre = 0;
     cabecera.addEventListener('pointerdown', function (e) {
-      if (e.target.closest('button')) return;
+      if (e.target.closest('button') || (opciones.adaptable && !celular.matches)) return;
       inicioY = e.clientY;
       arrastre = 0;
       cabecera.setPointerCapture(e.pointerId);
@@ -904,11 +867,513 @@
     cabecera.addEventListener('pointerup', soltar);
     cabecera.addEventListener('pointercancel', soltar);
 
+    return { elemento: hoja, cuerpo: hoja.querySelector('.hoja__cuerpo'), pie: hoja.querySelector('.hoja__pie'), abrir: abrir, cerrar: cerrar };
+  }
+
+  // ---------- Hoja inferior de filtros (celular) ----------
+  // Bajo 860px, `panel` (los filtros de la página) se oculta y en su lugar aparece
+  // un botón «Filtros» que abre una hoja inferior (crearHoja) con ese mismo panel adentro.
+  // Como es el mismo elemento, los filtros tienen un solo estado en celular y computador.
+  // opciones: { titulo, activos() → cantidad de filtros activos, contar() → resultados,
+  //             textoVer(n) → texto del botón primario, limpiar() }
+  // Devuelve { actualizar, abrir, cerrar }: llama a actualizar() cada vez que filtres.
+  var ICONO_FILTRO = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>';
+
+  function hojaFiltros(panel, opciones) {
+    var celular = window.matchMedia('(max-width: 859px)');
+    var marca = document.createComment('filtros'); // donde vuelve el panel en computador
+    panel.parentNode.insertBefore(marca, panel);
+
+    var boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'boton boton--contorno boton-filtros';
+    boton.setAttribute('aria-haspopup', 'dialog');
+    boton.innerHTML = ICONO_FILTRO + '<span data-texto>Filtros</span>';
+    panel.parentNode.insertBefore(boton, marca);
+
+    var hoja = crearHoja({ titulo: opciones.titulo || 'Filtros', etiquetaCerrar: 'Cerrar filtros' });
+    hoja.pie.hidden = false;
+    hoja.pie.innerHTML =
+      '<button type="button" class="boton boton--contorno hoja__limpiar">Limpiar <span class="boton__punto" aria-hidden="true"></span></button>' +
+      '<button type="button" class="boton boton--primario hoja__ver"><span data-texto></span> <span class="boton__punto" aria-hidden="true"></span></button>';
+
+    function actualizar() {
+      var activos = opciones.activos();
+      boton.querySelector('[data-texto]').textContent = activos ? 'Filtros · ' + activos : 'Filtros';
+      boton.setAttribute('aria-label', activos ? 'Filtros, ' + activos + (activos === 1 ? ' activo' : ' activos') : 'Filtros');
+      hoja.pie.querySelector('.hoja__ver [data-texto]').textContent = opciones.textoVer(opciones.contar());
+    }
+
+    function abrir() { actualizar(); hoja.abrir(boton); }
+
+    // En celular el panel vive dentro de la hoja; en computador vuelve a su lugar
+    function ubicar() {
+      if (celular.matches) {
+        hoja.cuerpo.appendChild(panel);
+      } else {
+        hoja.cerrar(false);
+        marca.parentNode.insertBefore(panel, marca);
+      }
+    }
+
+    boton.addEventListener('click', abrir);
+    hoja.pie.querySelector('.hoja__ver').addEventListener('click', hoja.cerrar);
+    hoja.pie.querySelector('.hoja__limpiar').addEventListener('click', function () { opciones.limpiar(); actualizar(); });
+
     celular.addEventListener('change', ubicar);
     ubicar();
     actualizar();
-    return { actualizar: actualizar, abrir: abrir, cerrar: cerrar };
+    return { actualizar: actualizar, abrir: abrir, cerrar: hoja.cerrar };
   }
+
+  // ---------- Recomendador «¿Qué hacemos hoy?» ----------
+  // recomendarActividades(criterios) es la única lógica de recomendación: la ventana solo
+  // le pasa los criterios y pinta lo que devuelve. Para usar una IA, basta con reemplazar
+  // esta función manteniendo la misma entrada y salida.
+  //   criterios: { edad: 6–12 o null, lugar: 'casa' | 'aire-libre' | '', minutos: 15 | 30 | 45 | 60 }
+  //   devuelve hasta 3: [{ actividad, exacta, motivo }]
+  // Primero las exactas (edad, lugar y sin pasarse del tiempo), las que mejor aprovechan
+  // el tiempo arriba; después las cercanas (hasta 2 años de diferencia, otro lugar o
+  // hasta 15 min de más). Si ninguna calza, devuelve [].
+  var MAX_RECOMENDADAS = 3;
+
+  function recomendarActividades(criterios) {
+    var edadPedida = Number(criterios.edad) || null;
+    var lugar = criterios.lugar || '';
+    var minutos = Number(criterios.minutos) || 60;
+
+    return DATOS.actividades
+      .map(function (a) {
+        var distanciaEdad = !edadPedida ? 0 : Math.max(0, a.edad[0] - edadPedida, edadPedida - a.edad[1]);
+        var lugarOk = !lugar || a.lugar === lugar;
+        var exceso = Math.max(0, a.duracion - minutos);
+        var exacta = distanciaEdad === 0 && lugarOk && exceso === 0;
+        var puntaje = exacta
+          ? (minutos - a.duracion) / minutos + (a.edad[1] - a.edad[0]) / 100
+          : 10 + distanciaEdad * 3 + (lugarOk ? 0 : 2) + exceso / 5;
+        return { actividad: a, exacta: exacta, cercana: distanciaEdad <= 2 && exceso <= 15, puntaje: puntaje };
+      })
+      .filter(function (r) { return r.exacta || r.cercana; })
+      .sort(function (x, y) { return x.puntaje - y.puntaje; })
+      .slice(0, MAX_RECOMENDADAS)
+      .map(function (r) {
+        return { actividad: r.actividad, exacta: r.exacta, motivo: motivoRecomendacion(r.actividad, edadPedida, minutos) };
+      });
+  }
+
+  // «Para 9 años · Se hace en el living · 30 de tus 45 min»
+  function motivoRecomendacion(a, edadPedida, minutos) {
+    var partes = [];
+    if (edadPedida) {
+      partes.push(edadPedida >= a.edad[0] && edadPedida <= a.edad[1]
+        ? 'Para ' + edadPedida + ' años'
+        : 'Pensada para ' + edad(a));
+    }
+    partes.push(a.lugar === 'casa' ? 'Se hace en el living' : 'Se hace al aire libre');
+    partes.push(a.duracion <= minutos
+      ? a.duracion + ' de tus ' + minutos + ' min'
+      : 'Toma ' + a.duracion + ' min, ' + (a.duracion - minutos) + ' más de los que tienen');
+    return partes.join(' · ');
+  }
+
+  var CLAVE_RECOMENDADOR = 'guikidd-recomendador';
+  var LUGARES_RECOMENDADOR = [
+    { valor: 'casa', texto: 'Living o interior' },
+    { valor: 'aire-libre', texto: 'Patio o exterior' },
+    { valor: '', texto: 'Cualquiera' }
+  ];
+  var MINUTOS_RECOMENDADOR = [15, 30, 45, 60];
+  var ICONO_DESTELLO = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M11 3l1.9 5.6L18.5 10.5l-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9z"></path><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"></path></svg>';
+  var recomendadorMemoria = null;
+  var abrirRecomendador = null; // la expone Guikidd.abrirRecomendador(origen)
+
+  function criteriosGuardados() {
+    try {
+      var texto = localStorage.getItem(CLAVE_RECOMENDADOR);
+      if (texto) return JSON.parse(texto);
+    } catch (err) {}
+    return recomendadorMemoria;
+  }
+
+  function guardarCriterios(criterios) {
+    recomendadorMemoria = criterios;
+    try { localStorage.setItem(CLAVE_RECOMENDADOR, JSON.stringify(criterios)); } catch (err) {}
+  }
+
+  // Botón en la barra (en celular, solo ícono junto al menú y primera opción del menú)
+  // y ventana con las tres preguntas; los resultados se muestran en la misma ventana.
+  function prepararRecomendador() {
+    var nav = document.querySelector('.nav');
+    var acciones = nav && nav.querySelector('.nav__acciones');
+    if (!acciones) return;
+
+    var boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'boton nav__recomendar';
+    boton.setAttribute('aria-haspopup', 'dialog');
+    boton.setAttribute('aria-label', '¿Qué hacemos hoy?');
+    boton.innerHTML = ICONO_DESTELLO + '<span class="nav__recomendar-texto">¿Qué hacemos hoy?</span>';
+    acciones.insertBefore(boton, acciones.querySelector('.perfil'));
+
+    var menuPanel = document.getElementById('menu-principal');
+    if (menuPanel) {
+      var opcionMenu = document.createElement('button');
+      opcionMenu.type = 'button';
+      opcionMenu.className = 'nav__panel-link nav__panel-recomendar';
+      opcionMenu.setAttribute('aria-haspopup', 'dialog');
+      opcionMenu.innerHTML = ICONO_DESTELLO + '¿Qué hacemos hoy?';
+      menuPanel.insertBefore(opcionMenu, menuPanel.firstChild);
+      // Cierra el menú (el foco queda en su botón) y abre la ventana
+      opcionMenu.addEventListener('click', function () {
+        var botonMenu = nav.querySelector('.nav__menu');
+        botonMenu.click();
+        abrir(botonMenu);
+      });
+    }
+
+    var ventana = crearHoja({ titulo: '¿Qué hacemos hoy?', etiquetaCerrar: 'Cerrar recomendador', adaptable: true, clase: 'recomendador' });
+    var cuerpo = ventana.cuerpo, pie = ventana.pie;
+    pie.hidden = false;
+
+    function radios(nombre, opciones, elegido) {
+      return '<div class="opciones">' + opciones.map(function (o) {
+        return '<label class="opcion"><input type="radio" name="' + nombre + '" value="' + escapar(o.valor) + '"' +
+          (o.datos || '') + (String(o.valor) === String(elegido) ? ' checked' : '') + '><span>' + escapar(o.texto) + '</span></label>';
+      }).join('') + '</div>';
+    }
+
+    function pintarPreguntas() {
+      var guardados = criteriosGuardados() || {};
+      var hijos = (perfil() || {}).hijos || [];
+      var elegido = hijoElegido();
+      var para;
+      if (hijos.length) {
+        // El valor es la posición del hijo o hija; si cambió la lista, se busca por nombre
+        var indice = hijos.map(function (h) { return h.nombre; }).indexOf(guardados.nombre);
+        if (indice === -1) indice = elegido ? elegido.indice : 0;
+        para = radios('para', hijos.map(function (h, i) {
+          return { valor: i, texto: h.nombre + ' · ' + h.edad + ' años' };
+        }), indice);
+      } else {
+        var edades = [];
+        for (var e = 6; e <= 12; e++) edades.push({ valor: e, texto: e + ' años' });
+        para = radios('para', edades, guardados.edad || 8);
+      }
+
+      cuerpo.innerHTML =
+        '<form class="recomendador__form" id="recomendador-form" novalidate>' +
+          '<p class="recomendador__intro">Responde tres preguntas y te sugerimos actividades sin pantallas para hoy.</p>' +
+          '<fieldset class="reaccion"><legend class="campo__etiqueta">¿Para quién?</legend>' + para + '</fieldset>' +
+          '<fieldset class="reaccion"><legend class="campo__etiqueta">¿Dónde?</legend>' +
+            radios('lugar', LUGARES_RECOMENDADOR, guardados.lugar !== undefined ? guardados.lugar : '') + '</fieldset>' +
+          '<fieldset class="reaccion"><legend class="campo__etiqueta">¿Cuánto tiempo tienen?</legend>' +
+            radios('minutos', MINUTOS_RECOMENDADOR.map(function (m) { return { valor: m, texto: m + ' min' }; }), guardados.minutos || 30) + '</fieldset>' +
+        '</form>';
+      pie.innerHTML = '<button type="submit" form="recomendador-form" class="boton boton--primario hoja__ver">Recomendar <span class="boton__punto" aria-hidden="true"></span></button>';
+      cuerpo.querySelector('form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        recomendar(ev.target, hijos);
+      });
+      cuerpo.scrollTop = 0;
+    }
+
+    function recomendar(form, hijos) {
+      var valorPara = form.querySelector('[name="para"]:checked').value;
+      var hijo = hijos.length ? hijos[Number(valorPara)] : null;
+      var criterios = {
+        nombre: hijo ? hijo.nombre : '',
+        edad: hijo ? hijo.edad : Number(valorPara),
+        lugar: form.querySelector('[name="lugar"]:checked').value,
+        minutos: Number(form.querySelector('[name="minutos"]:checked').value)
+      };
+      guardarCriterios(criterios);
+      pintarResultados(criterios, recomendarActividades(criterios));
+    }
+
+    function pintarResultados(criterios, resultados) {
+      var lugar = LUGARES_RECOMENDADOR.filter(function (l) { return l.valor === criterios.lugar; })[0];
+      var resumen = [criterios.nombre ? 'Para ' + criterios.nombre + ' (' + criterios.edad + ' años)' : 'Para ' + criterios.edad + ' años',
+        lugar.valor ? lugar.texto : 'Cualquier lugar', criterios.minutos + ' min'].join(' · ');
+      var hayExactas = resultados.some(function (r) { return r.exacta; });
+
+      cuerpo.innerHTML =
+        '<h3 class="recomendador__titulo" tabindex="-1">' + (resultados.length ? (hayExactas ? 'Les recomendamos' : 'No hay una exacta, pero estas se acercan') : 'No encontramos actividades') + '</h3>' +
+        '<p class="recomendador__intro">' + escapar(resumen) + '</p>' +
+        (resultados.length
+          ? '<ol class="recomendaciones">' + resultados.map(function (r) {
+              return '<li class="recomendacion">' +
+                (r.exacta ? '' : '<span class="chip chip--ambar">Opción cercana</span>') +
+                '<a class="recomendacion__titulo" href="' + enlace(r.actividad) + '">' + escapar(r.actividad.titulo) + '</a>' +
+                '<p class="recomendacion__motivo">' + escapar(r.motivo) + '</p>' +
+              '</li>';
+            }).join('') + '</ol>'
+          : '<div class="sin-resultados recomendador__vacio">' +
+              '<p class="sin-resultados__texto">Ninguna actividad calza con estas respuestas. Prueba con más tiempo o con otro lugar, o revisa todo el directorio.</p>' +
+              '<a href="actividades.html" class="boton boton--contorno">Ir al directorio <span class="boton__punto" aria-hidden="true"></span></a>' +
+            '</div>');
+      pie.innerHTML = '<button type="button" class="boton boton--contorno hoja__ver" data-cambiar>Cambiar respuestas <span class="boton__punto" aria-hidden="true"></span></button>';
+      cuerpo.scrollTop = 0;
+      cuerpo.querySelector('.recomendador__titulo').focus();
+    }
+
+    pie.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-cambiar]')) return;
+      pintarPreguntas();
+      var marcado = cuerpo.querySelector('input:checked');
+      if (marcado) marcado.focus();
+    });
+
+    function abrir(origen) {
+      pintarPreguntas();
+      ventana.abrir(origen);
+    }
+    boton.addEventListener('click', function () { abrir(boton); });
+    abrirRecomendador = abrir;
+  }
+  prepararRecomendador();
+
+  // ---------- Búsqueda en datos.js (sin servidor) ----------
+  // buscarTexto(texto) busca en artículos y actividades por título, resumen (descripcion),
+  // categoría (o enfoque), edad (un número de 6 a 12 cae en el rango de la actividad) y
+  // materiales, sin distinguir tildes ni mayúsculas. Cada palabra debe aparecer en algún
+  // campo; primero quedan las coincidencias en el título.
+  //   devuelve [{ item, tipo: 'articulo' | 'actividad', enTitulo, campo }] ordenado
+  // (Se llama buscarTexto porque buscar(id) ya trae un contenido por su id.)
+  var PALABRAS_VACIAS = ['a', 'al', 'con', 'de', 'del', 'el', 'en', 'la', 'las', 'los', 'para', 'por', 'un', 'una', 'y', 'ano', 'anos'];
+  var PAGINA_BUSQUEDA = 'buscar.html';
+
+  // Sin tildes y en minúscula, carácter por carácter: conserva las posiciones del texto original
+  function normalizar(texto) {
+    return Array.from(String(texto || '')).map(function (c) {
+      var n = c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+      return n.length === 1 ? n : c.toLowerCase().charAt(0);
+    }).join('');
+  }
+
+  function palabrasDe(texto) {
+    var todas = normalizar(texto).split(/[^a-z0-9ñ]+/).filter(Boolean);
+    var utiles = todas.filter(function (p) { return PALABRAS_VACIAS.indexOf(p) === -1; });
+    return utiles.length ? utiles : todas;
+  }
+
+  function camposDe(item) {
+    var esActividad = item.tipo === 'actividad';
+    var campos = [
+      { nombre: 'titulo', peso: 3, texto: normalizar(item.titulo) },
+      { nombre: 'resumen', peso: 2, texto: normalizar(item.descripcion) },
+      { nombre: 'categoria', peso: 1, texto: normalizar(esActividad ? DATOS.enfoques[item.enfoque] : DATOS.categorias[item.categoria]) }
+    ];
+    if (esActividad) {
+      campos.push({ nombre: 'materiales', peso: 1, texto: normalizar(item.materiales.map(function (m) { return m.nombre; }).join(' · ')) });
+    }
+    return campos;
+  }
+
+  function buscarTexto(texto) {
+    var palabras = palabrasDe(texto);
+    if (!palabras.length) return [];
+    var frase = normalizar(texto).trim();
+
+    return DATOS.articulos.concat(DATOS.actividades)
+      .map(function (item) {
+        var campos = camposDe(item);
+        var puntaje = 0, campoPrincipal = null;
+        var todas = palabras.every(function (p) {
+          var mejor = null;
+          campos.forEach(function (c) {
+            if (c.texto.indexOf(p) !== -1 && (!mejor || c.peso > mejor.peso)) mejor = c;
+          });
+          // Un número de 6 a 12 también coincide con el rango de edad de la actividad
+          var numero = Number(p);
+          if (!mejor && item.tipo === 'actividad' && numero >= 6 && numero <= 12 && numero >= item.edad[0] && numero <= item.edad[1]) {
+            mejor = { nombre: 'edad', peso: 1 };
+          }
+          if (!mejor) return false;
+          puntaje += mejor.peso;
+          if (!campoPrincipal || mejor.peso > campoPrincipal.peso) campoPrincipal = mejor;
+          return true;
+        });
+        if (!todas) return null;
+        var enTitulo = campos[0].texto.indexOf(frase) !== -1;
+        if (enTitulo) puntaje += 10;
+        return { item: item, tipo: item.tipo, enTitulo: enTitulo, campo: campoPrincipal.nombre, puntaje: puntaje };
+      })
+      .filter(Boolean)
+      .sort(function (a, b) { return b.puntaje - a.puntaje || a.item.titulo.localeCompare(b.item.titulo, 'es'); })
+      .map(function (r) { return { item: r.item, tipo: r.tipo, enTitulo: r.enTitulo, campo: r.campo }; });
+  }
+
+  // Escapa `texto` y pone en <strong> cada palabra de la consulta que aparezca
+  function resaltar(texto, consulta) {
+    texto = String(texto || '');
+    var normal = normalizar(texto), marcas = [];
+    palabrasDe(consulta).forEach(function (p) {
+      var desde = normal.indexOf(p);
+      while (desde !== -1) {
+        marcas.push([desde, desde + p.length]);
+        desde = normal.indexOf(p, desde + p.length);
+      }
+    });
+    if (!marcas.length) return escapar(texto);
+    marcas.sort(function (a, b) { return a[0] - b[0]; });
+    var unidas = [marcas[0]];
+    marcas.slice(1).forEach(function (m) {
+      var ultima = unidas[unidas.length - 1];
+      if (m[0] <= ultima[1]) ultima[1] = Math.max(ultima[1], m[1]); else unidas.push(m);
+    });
+    var html = '', cursor = 0, letras = Array.from(texto);
+    unidas.forEach(function (m) {
+      html += escapar(letras.slice(cursor, m[0]).join('')) + '<strong>' + escapar(letras.slice(m[0], m[1]).join('')) + '</strong>';
+      cursor = m[1];
+    });
+    return html + escapar(letras.slice(cursor).join(''));
+  }
+
+  function enlaceBusqueda(texto) { return PAGINA_BUSQUEDA + '?q=' + encodeURIComponent(String(texto || '').trim()); }
+
+  // ---------- Buscador con sugerencias (patrón combobox) ----------
+  // Se activa solo en todo form[role="search"] con un input[type="search"]: la barra
+  // (lupa), el menú del celular, el Inicio y buscar.html. Desde la segunda letra muestra
+  // hasta 5 sugerencias agrupadas y «Ver todos los resultados». Flechas para moverse,
+  // Enter para abrir la sugerencia activa (o la página de resultados) y Escape para
+  // cerrar la lista (otra vez Escape borra el texto). Con { estatica: true } la lista va
+  // bajo el formulario en vez de flotar (dentro de ventanas y del menú).
+  var MAX_SUGERENCIAS = 5;
+  var buscadoresCreados = 0;
+
+  function prepararBuscador(form, opciones) {
+    var input = form.querySelector('input[type="search"]');
+    if (!input || form.dataset.buscador) return;
+    form.dataset.buscador = 'listo';
+    opciones = opciones || {};
+    var n = ++buscadoresCreados;
+    var lista = document.createElement('div');
+    lista.className = 'sugerencias' + (opciones.estatica ? ' sugerencias--estatica' : '');
+    lista.id = 'sugerencias-' + n;
+    lista.setAttribute('role', 'listbox');
+    lista.setAttribute('aria-label', 'Sugerencias de búsqueda');
+    lista.hidden = true;
+    if (opciones.estatica) form.parentNode.insertBefore(lista, form.nextSibling);
+    else form.appendChild(lista);
+
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-expanded', 'false');
+    input.setAttribute('aria-controls', lista.id);
+    input.setAttribute('autocomplete', 'off');
+    var opcionesLista = [], activa = -1;
+
+    function cerrar() {
+      lista.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+      activa = -1;
+    }
+
+    function meta(r, texto) {
+      var i = r.item, base = r.tipo === 'actividad' ? edad(i) + ' · ' + i.duracion + ' min' : DATOS.categorias[i.categoria];
+      if (r.campo === 'materiales') {
+        var palabras = palabrasDe(texto);
+        var material = i.materiales.filter(function (m) {
+          var t = normalizar(m.nombre);
+          return palabras.some(function (p) { return t.indexOf(p) !== -1; });
+        })[0];
+        if (material) return base + ' · Usa ' + resaltar(material.nombre.toLowerCase(), texto);
+      }
+      return resaltar(base, texto);
+    }
+
+    function pintar() {
+      var texto = input.value;
+      if (normalizar(texto).trim().length < 2) { cerrar(); return; }
+      var resultados = buscarTexto(texto).slice(0, MAX_SUGERENCIAS);
+      var i = 0, html = '';
+      [['articulo', 'Artículos'], ['actividad', 'Actividades']].forEach(function (grupo) {
+        var delGrupo = resultados.filter(function (r) { return r.tipo === grupo[0]; });
+        if (!delGrupo.length) return;
+        var idGrupo = lista.id + '-' + grupo[0];
+        html += '<div role="group" aria-labelledby="' + idGrupo + '"><p class="sugerencias__grupo" id="' + idGrupo + '" role="presentation">' + grupo[1] + '</p>' +
+          delGrupo.map(function (r) {
+            return '<div class="sugerencia" role="option" id="' + lista.id + '-' + (i++) + '" aria-selected="false" data-href="' + enlace(r.item) + '">' +
+              '<span class="sugerencia__titulo">' + resaltar(r.item.titulo, texto) + '</span>' +
+              '<span class="sugerencia__meta">' + meta(r, texto) + '</span></div>';
+          }).join('') + '</div>';
+      });
+      if (!resultados.length) html += '<p class="sugerencias__vacio" role="presentation">No hay coincidencias con «' + escapar(texto.trim()) + '».</p>';
+      html += '<div class="sugerencia sugerencia--todos" role="option" id="' + lista.id + '-' + i + '" aria-selected="false" data-href="' + escapar(enlaceBusqueda(texto)) + '">Ver todos los resultados</div>';
+      lista.innerHTML = html;
+      opcionesLista = Array.prototype.slice.call(lista.querySelectorAll('[role="option"]'));
+      activa = -1;
+      input.removeAttribute('aria-activedescendant');
+      lista.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    }
+
+    function marcar(indice) {
+      activa = indice;
+      opcionesLista.forEach(function (o, j) { o.setAttribute('aria-selected', String(j === indice)); });
+      if (indice >= 0) {
+        input.setAttribute('aria-activedescendant', opcionesLista[indice].id);
+        opcionesLista[indice].scrollIntoView({ block: 'nearest' });
+      } else {
+        input.removeAttribute('aria-activedescendant');
+      }
+    }
+
+    input.addEventListener('input', pintar);
+    input.addEventListener('focus', function () { if (lista.hidden) pintar(); });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (lista.hidden) pintar();
+        if (!opcionesLista.length || lista.hidden) return;
+        var total = opcionesLista.length;
+        marcar(e.key === 'ArrowDown' ? (activa + 1) % total : (activa <= 0 ? total - 1 : activa - 1));
+      } else if (e.key === 'Escape') {
+        // Primero cierra la lista; si ya estaba cerrada, borra el texto. No cierra la ventana que la contiene.
+        if (!lista.hidden) { e.preventDefault(); e.stopPropagation(); cerrar(); }
+        else if (input.value) { e.preventDefault(); e.stopPropagation(); input.value = ''; }
+      }
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!lista.hidden && activa >= 0) { location.href = opcionesLista[activa].dataset.href; return; }
+      if (input.value.trim()) location.href = enlaceBusqueda(input.value);
+    });
+
+    // El foco se queda en el campo al hacer clic en la lista
+    lista.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    lista.addEventListener('click', function (e) {
+      var opcion = e.target.closest('[role="option"]');
+      if (opcion) location.href = opcion.dataset.href;
+    });
+    input.addEventListener('blur', cerrar);
+  }
+
+  // Lupa de la barra (computador): abre una ventana con el buscador
+  function prepararBusqueda() {
+    var lupa = document.querySelector('.nav__buscar');
+    if (lupa) {
+      var ventana = crearHoja({ titulo: 'Buscar', etiquetaCerrar: 'Cerrar búsqueda', adaptable: true, clase: 'busqueda-ventana' });
+      ventana.cuerpo.innerHTML =
+        '<form class="buscador" role="search">' +
+          '<label for="ventana-buscar" class="sr-only">Buscar artículos o actividades</label>' + ICONO_BUSCAR +
+          '<input id="ventana-buscar" name="q" type="search" placeholder="Emociones, sueño, juego…">' +
+          '<button type="submit" class="boton boton--primario">Buscar <span class="boton__punto" aria-hidden="true"></span></button>' +
+        '</form>';
+      prepararBuscador(ventana.cuerpo.querySelector('form'), { estatica: true });
+      lupa.setAttribute('aria-haspopup', 'dialog');
+      lupa.addEventListener('click', function () {
+        ventana.abrir(lupa);
+        ventana.cuerpo.querySelector('input').focus();
+      });
+    }
+    document.querySelectorAll('form[role="search"]').forEach(function (form) {
+      prepararBuscador(form, { estatica: !!form.closest('.nav__panel') });
+    });
+  }
+  prepararBusqueda();
 
   // ---------- Errores de formulario ----------
   // El mensaje va en el .campo__error que el control nombra en aria-describedby.
@@ -1177,20 +1642,20 @@
       '<div class="articulo__cuerpo">' + cuerpo + '</div></article>';
   }
 
-  // modo: 'directorio' (guardar y descargar) o 'guardado' (quitar sobre la imagen)
-  function tarjetaActividad(act, modo) {
+  // modo: 'directorio' (guardar y descargar) o 'guardado' (quitar sobre la imagen); nivel: del título (h2 por defecto)
+  function tarjetaActividad(act, modo, nivel) {
     var completada = esta('completadas', act.id);
     var cuerpo;
     if (modo === 'guardado') {
       cuerpo = '<div class="chips"><span class="chip chip--morado">Actividad</span><span class="chip chip--neutro">' + edad(act) + '</span>' +
         (completada ? chipCompletada() : '<span class="chip chip--neutro">' + DATOS.lugares[act.lugar] + '</span>') + '</div>' +
-        titulo(act, enlace(act)) +
+        titulo(act, enlace(act), nivel) +
         '<p class="articulo__desc">' + escapar(act.descripcion) + '</p>' +
         '<div class="articulo__pie articulo__pie--fila"><span class="meta"><span>' + ICONOS.reloj + act.duracion + ' min</span></span>' +
         '<a href="' + enlace(act) + '" class="link-subrayado">Ver guía</a></div>';
     } else {
       cuerpo = '<p class="meta"><span>' + ICONOS.personas + edad(act) + '</span><span>' + ICONOS.reloj + act.duracion + ' min</span></p>' +
-        titulo(act, enlace(act)) +
+        titulo(act, enlace(act), nivel) +
         (completada ? '<div class="chips">' + chipCompletada() + '</div>' : '') +
         '<ul class="chips" aria-label="Materiales">' + act.materiales.slice(0, 3).map(function (m) {
           return '<li class="chip chip--neutro">' + escapar(m.nombre) + '</li>';
@@ -1218,7 +1683,12 @@
     elegirHijo: elegirHijo,
     editorHijos: editorHijos,
     hojaFiltros: hojaFiltros,
-    carrusel: carrusel,
+    crearHoja: crearHoja,
+    recomendarActividades: recomendarActividades,
+    abrirRecomendador: function (origen) { if (abrirRecomendador) abrirRecomendador(origen); },
+    buscarTexto: buscarTexto,
+    enlaceBusqueda: enlaceBusqueda,
+    iniciarCarrusel: iniciarCarrusel,
     cerrarSesion: cerrarSesion,
     redirigiendo: redirigiendo,
     autor: autor,

@@ -244,7 +244,7 @@
   }
   pintarRecomendadas();
   // En celular, las recomendadas se ven como carrusel
-  Guikidd.carrusel(document.getElementById('actividades-inicio'), 'Actividades recomendadas');
+  Guikidd.iniciarCarrusel(document.getElementById('actividades-inicio'), 'Actividades recomendadas');
 
   selector.addEventListener('click', function (e) {
     var boton = e.target.closest('[data-hijo]');
@@ -254,10 +254,7 @@
     selector.querySelector('[data-hijo="' + boton.dataset.hijo + '"]').focus();
   });
 
-  // El buscador todavía no tiene resultados: evita recargar la página
-  document.getElementById('form-buscar').addEventListener('submit', function (e) {
-    e.preventDefault();
-  });
+  // El buscador (sugerencias y buscar.html) lo prepara app.js en todo form[role="search"]
 </script>
 </body>
 </html>

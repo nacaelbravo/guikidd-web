@@ -980,7 +980,8 @@ ul.chips { list-style: none; margin: 0; padding: 0; }
 }
 
 /* ---------- Carrusel de tarjetas (celular) ---------- */
-/* app.js (carrusel) agrega la barra «Ver como lista» y el indicador; sobre 860px no se muestran */
+/* Único bloque de estilos de carrusel: app.js (iniciarCarrusel) agrega la barra «Ver como lista»
+   y el indicador; sobre 860px no se muestran */
 .carrusel__barra, .carrusel__indicador { display: none; }
 @media (max-width: 859px) {
   .carrusel__barra:not([hidden]) { display: flex; justify-content: flex-end; margin-bottom: 4px; }
@@ -995,7 +996,8 @@ ul.chips { list-style: none; margin: 0; padding: 0; }
     display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; margin-top: 12px;
   }
 }
-.carrusel__puntos { display: flex; align-items: center; }
+/* Si hay muchas tarjetas, los puntitos pasan a otra fila en vez de salirse de la pantalla */
+.carrusel__puntos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; max-width: 100%; }
 .carrusel__punto {
   width: 24px; height: 32px; padding: 0; border: 0; background: transparent; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
@@ -1012,7 +1014,8 @@ ul.chips { list-style: none; margin: 0; padding: 0; }
 }
 
 /* ---------- Hoja inferior de filtros (celular) ---------- */
-/* app.js (hojaFiltros) crea el botón «Filtros» y la hoja; bajo 860px el panel de filtros vive dentro de ella */
+/* .hoja es la ventana de crearHoja (app.js): hoja inferior en celular. hojaFiltros la usa para los filtros
+   y el recomendador como diálogo centrado en computador (.hoja--adaptable) */
 .boton-filtros { display: none; }
 .hoja {
   position: fixed; inset: auto 0 0 0; margin: 0; padding: 0; border: 0;
@@ -1062,6 +1065,98 @@ html.hoja-abierta, html.hoja-abierta body { overflow: hidden; }
 @keyframes hoja-bajar { to { transform: translateY(100%); } }
 @keyframes velo-aparecer { from { opacity: 0; } }
 @keyframes velo-desaparecer { to { opacity: 0; } }
+
+/* Ventana adaptable (crearHoja con adaptable): en computador es un diálogo centrado */
+@media (min-width: 860px) {
+  .hoja--adaptable {
+    inset: 0; margin: auto; width: calc(100% - 48px); max-width: 580px; height: fit-content;
+    max-height: min(86vh, 760px); border-radius: var(--radio-card-grande);
+  }
+  .hoja--adaptable .hoja__asa { display: none; }
+  .hoja--adaptable .hoja__cabecera { padding: 28px 28px 8px 32px; touch-action: auto; cursor: auto; }
+  .hoja--adaptable .hoja__cuerpo { padding: 4px 32px 24px; }
+  .hoja--adaptable .hoja__pie { padding: 16px 32px 24px; }
+}
+@media (min-width: 860px) and (prefers-reduced-motion: no-preference) {
+  .hoja--adaptable[open] { animation: ventana-aparecer .25s ease; }
+  .hoja--adaptable.hoja--cerrando { animation: ventana-desaparecer .25s ease-in forwards; }
+}
+@keyframes ventana-aparecer { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes ventana-desaparecer { to { opacity: 0; transform: translateY(12px) scale(.98); } }
+
+/* ---------- Recomendador «¿Qué hacemos hoy?» ---------- */
+/* app.js (prepararRecomendador) agrega el botón a la barra y al menú, y arma la ventana */
+.nav__recomendar { min-height: 44px; padding: 10px 18px; gap: 8px; background: var(--ambar); color: var(--tinta); }
+.nav__recomendar:hover { background: var(--ambar-suave); color: var(--tinta); }
+.nav__recomendar svg { flex: none; }
+.nav__panel-recomendar {
+  width: 100%; gap: 10px; border: 0; cursor: pointer; font-family: inherit; text-align: left;
+  background: var(--ambar-claro); color: var(--tinta);
+}
+.nav__panel-recomendar:hover { background: var(--ambar-suave); color: var(--tinta); }
+/* Bajo 1060px el texto no cabe en la barra: queda solo el ícono (el nombre sigue en aria-label) */
+@media (max-width: 1059px) {
+  .nav__recomendar { flex: none; width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .nav__recomendar-texto {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+}
+/* En celular va junto al menú hamburguesa */
+@media (max-width: 859px) {
+  .nav__recomendar { order: 1; }
+  .nav__menu { order: 2; }
+}
+.recomendador__form { display: flex; flex-direction: column; gap: 20px; }
+.recomendador__intro { margin: 0; font-size: 15px; color: var(--texto-suave); }
+.recomendador__titulo { margin: 0 0 4px; font-family: var(--fuente-titulo); font-weight: 800; font-size: 21px; }
+.recomendador__titulo:focus { outline: none; }
+.recomendaciones { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.recomendacion {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  background: var(--crema); border-radius: 24px; padding: 18px 20px;
+}
+.recomendacion__titulo {
+  font-family: var(--fuente-titulo); font-weight: 800; font-size: 19px; line-height: 1.2;
+  color: var(--texto); text-decoration: underline; text-decoration-color: var(--verde); text-underline-offset: 4px;
+}
+.recomendacion__titulo:hover { color: var(--verde-oscuro); }
+.recomendacion__motivo { margin: 0; font-size: 14px; color: var(--texto-suave); }
+.recomendador__vacio { margin-top: 18px; }
+
+/* ---------- Búsqueda: sugerencias (combobox) y buscar.html ---------- */
+/* app.js (prepararBuscador) agrega la lista bajo todo form[role="search"] */
+.buscador { position: relative; }
+.sugerencias {
+  position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 40;
+  max-height: min(60vh, 460px); overflow-y: auto; text-align: left;
+  background: var(--blanco); border: 1px solid var(--borde); border-radius: 24px; padding: 8px;
+}
+.sugerencias--estatica { position: static; margin-top: 10px; max-height: none; }
+.sugerencias__grupo {
+  margin: 8px 12px 4px; font-size: 12px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--texto-suave);
+}
+.sugerencia { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 16px; cursor: pointer; }
+.sugerencia:hover, .sugerencia[aria-selected="true"] { background: var(--verde-claro); }
+.sugerencia__titulo { font-size: 15px; font-weight: 500; color: var(--texto); }
+.sugerencia__meta { font-size: 13px; color: var(--texto-suave); }
+.sugerencia strong { font-weight: 800; color: var(--texto); }
+.sugerencia--todos { margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--verde-oscuro); text-decoration: underline; text-underline-offset: 3px; }
+.sugerencias__vacio { margin: 8px 12px; font-size: 14px; color: var(--texto-suave); }
+/* Ventana de la lupa: arriba en computador para que la lista crezca hacia abajo */
+@media (min-width: 860px) {
+  .busqueda-ventana { margin-top: 96px; }
+}
+.busqueda-ventana .buscador { max-width: none; background: var(--crema); padding-left: 18px; }
+
+/* buscar.html */
+.busqueda-encabezado .buscador { width: 100%; max-width: 640px; }
+.busqueda-grupo { padding-top: 40px; }
+.busqueda-grupo .seccion-titulo { margin-bottom: 16px; padding-inline: 8px; }
+.busqueda-vacia { margin-top: 24px; }
+.busqueda-vacia .chips { justify-content: center; margin-top: 16px; }
+.busqueda-vacia .filtro { background: var(--crema); text-decoration: none; }
 
 /* Selector de hijo o hija en las recomendaciones del Inicio */
 .selector-hijo { padding-inline: 0; }
