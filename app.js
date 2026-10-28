@@ -9,7 +9,7 @@
 
    Botones declarativos (no necesitan JS en la página):
      data-guardar="id"    alterna guardado
-     data-descargar="id"  alterna descarga
+     data-descargar="id"  descarga con animación (no alterna)
      data-completar="id"  alterna completada
    Con data-si / data-no y un hijo [data-texto], el texto del
    botón cambia según el estado.
@@ -417,20 +417,172 @@
   function pintarBotones(raiz) {
     Object.keys(BOTONES).forEach(function (accion) {
       (raiz || document).querySelectorAll('[data-' + accion + ']').forEach(function (boton) {
-        marcar(boton, esta(BOTONES[accion], boton.dataset[accion]));
+        if (accion === 'descargar') pintarDescarga(boton);
+        else marcar(boton, esta(BOTONES[accion], boton.dataset[accion]));
       });
     });
   }
 
+  // Descargar no alterna: anima y deja el botón como «Ficha descargada»
   document.addEventListener('click', function (e) {
     var boton = e.target.closest('[data-guardar], [data-descargar], [data-completar]');
     if (!boton) return;
+    if (boton.dataset.descargar) { animarDescarga(boton); return; }
     Object.keys(BOTONES).forEach(function (accion) {
       if (!boton.dataset[accion]) return;
       var activo = alternar(BOTONES[accion], boton.dataset[accion]);
       if (accion === 'guardar') animarGuardado(boton, activo);
     });
   });
+
+  // ---------- Microinteracción de descargar ----------
+  // Botones con data-descargar="id" y data-no="texto inicial" (usa plantillas.botonDescarga).
+  // 1) fija el ancho, deja solo el contorno y desvanece el contenido; 2) un trazo recorre el
+  // contorno en bucle mientras dura la descarga simulada; 3) el trazo se completa y se dibuja
+  // un tic; 4) vuelve el relleno con «Ficha descargada» y un tic, ajustando el ancho.
+  // Recién entonces se guarda en Mis descargas y se abre el modal «¡Descarga lista!».
+  // Con prefers-reduced-motion pasa directo al estado final.
+  var DESCARGA_SIMULADA = 1500; // ms: una vuelta del trazo
+  var CIERRE_TRAZO = 550;       // ms: trazo completo y tic (0,3 s) más una pausa
+  var AJUSTE_ANCHO = 350;       // ms: transición del ancho en styles.css
+  var TEXTO_DESCARGADA = 'Ficha descargada';
+  var ICONO_TIC_BOTON = '<svg class="boton-descarga__icono" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>';
+  var anuncio = null;
+
+  function anunciar(texto) {
+    if (!anuncio) {
+      anuncio = document.createElement('p');
+      anuncio.className = 'sr-only';
+      anuncio.setAttribute('aria-live', 'polite');
+      document.body.appendChild(anuncio);
+    }
+    anuncio.textContent = texto;
+  }
+
+  function contenidoDescarga(textoInicial, lista) {
+    return lista
+      ? '<span data-texto>' + TEXTO_DESCARGADA + '</span> ' + ICONO_TIC_BOTON
+      : '<span data-texto>' + escapar(textoInicial) + '</span> <span class="boton__punto" aria-hidden="true"></span>';
+  }
+
+  function botonDescarga(act, clases, textoInicial) {
+    var lista = esta('descargas', act.id);
+    return '<button type="button" class="boton ' + clases + ' boton-descarga" data-descargar="' + act.id + '" data-no="' + escapar(textoInicial) + '"' +
+      (lista ? ' data-estado="lista" aria-disabled="true"' : '') + '>' + contenidoDescarga(textoInicial, lista) + '</button>';
+  }
+
+  // Sincroniza el botón con el estado (por ejemplo, si se quitó la ficha en otra pestaña)
+  function pintarDescarga(boton) {
+    if (boton.dataset.estado === 'descargando') return;
+    var lista = esta('descargas', boton.dataset.descargar);
+    if (lista === (boton.dataset.estado === 'lista')) return;
+    boton.innerHTML = contenidoDescarga(boton.dataset.no, lista);
+    if (lista) { boton.dataset.estado = 'lista'; boton.setAttribute('aria-disabled', 'true'); }
+    else { delete boton.dataset.estado; boton.removeAttribute('aria-disabled'); }
+  }
+
+  function animarDescarga(boton) {
+    if (boton.dataset.estado) return; // descargando o ya descargada: sin dobles clics
+    var act = buscar(boton.dataset.descargar);
+    if (!act) return;
+    if (sinMovimiento.matches) { terminarDescarga(boton, act); return; }
+
+    boton.dataset.estado = 'descargando';
+    boton.setAttribute('aria-busy', 'true');
+    anunciar('Descargando…');
+    var ancho = boton.offsetWidth, alto = boton.offsetHeight;
+    var grosor = 2.5, mitad = grosor / 2, cx = ancho / 2, cy = alto / 2;
+    boton.style.width = ancho + 'px';
+    boton.classList.add('boton-descarga--cargando');
+
+    // El trazo usa el tamaño real del botón; rx = alto / 2 mantiene la píldora
+    var rect = ' x="' + mitad + '" y="' + mitad + '" width="' + (ancho - grosor) + '" height="' + (alto - grosor) + '" rx="' + ((alto - grosor) / 2) + '"';
+    boton.insertAdjacentHTML('beforeend',
+      '<svg class="boton-descarga__trazo" aria-hidden="true" width="' + ancho + '" height="' + alto + '" viewBox="0 0 ' + ancho + ' ' + alto + '">' +
+        '<rect class="boton-descarga__guia"' + rect + '></rect>' +
+        '<rect class="boton-descarga__linea" pathLength="100"' + rect + '></rect>' +
+        '<path class="boton-descarga__tic" pathLength="100" d="M' + (cx - 8) + ' ' + cy + 'l5.5 5.5 10.5-11"></path>' +
+      '</svg>');
+    var trazo = boton.lastElementChild;
+    trazo.style.left = -boton.clientLeft + 'px';
+    trazo.style.top = -boton.clientTop + 'px';
+
+    setTimeout(function () {
+      boton.classList.add('boton-descarga--completa');
+      setTimeout(function () { terminarDescarga(boton, act); }, CIERRE_TRAZO);
+    }, DESCARGA_SIMULADA);
+  }
+
+  function terminarDescarga(boton, act) {
+    var antes = boton.offsetWidth;
+    boton.dataset.estado = 'lista';
+    boton.removeAttribute('aria-busy');
+    boton.setAttribute('aria-disabled', 'true');
+    boton.classList.remove('boton-descarga--cargando', 'boton-descarga--completa');
+    boton.innerHTML = contenidoDescarga(boton.dataset.no, true);
+    var espera = 0;
+
+    if (!sinMovimiento.matches) {
+      // Del ancho fijo al ancho natural del nuevo texto
+      boton.style.width = '';
+      var despues = boton.offsetWidth;
+      boton.style.width = antes + 'px';
+      void boton.offsetWidth;
+      boton.classList.add('boton-descarga--ajustando');
+      boton.style.width = despues + 'px';
+      espera = AJUSTE_ANCHO;
+      setTimeout(function () {
+        boton.style.width = '';
+        boton.classList.remove('boton-descarga--ajustando');
+      }, AJUSTE_ANCHO);
+    } else {
+      boton.style.width = '';
+    }
+
+    poner('descargas', act.id, true); // a Mis descargas; los otros botones se sincronizan solos
+    anunciar(TEXTO_DESCARGADA);
+    setTimeout(function () { modalDescarga(act, boton); }, espera);
+  }
+
+  // Modal «¡Descarga lista!», compartido por todas las páginas. El foco vuelve a `origen`.
+  var focoModalDescarga = null;
+
+  function modalDescarga(act, origen) {
+    var modal = document.getElementById('modal-descarga');
+    if (!modal) {
+      var enDescargas = /(^|\/)descargas\.html$/.test(location.pathname);
+      modal = document.createElement('dialog');
+      modal.className = 'modal';
+      modal.id = 'modal-descarga';
+      modal.setAttribute('aria-labelledby', 'modal-descarga-titulo');
+      modal.innerHTML =
+        '<button type="button" class="boton-icono modal__cerrar" data-cerrar-modal aria-label="Cerrar">' + ICONO_CERRAR.replace(/20/g, '16') + '</button>' +
+        '<span class="modal__icono" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></span>' +
+        '<h2 class="modal__titulo" id="modal-descarga-titulo">¡Descarga lista!</h2>' +
+        '<p class="modal__texto">La actividad «<span data-modal="actividad"></span>» ya está disponible sin conexión en tu dispositivo.</p>' +
+        '<div class="archivo">' +
+          '<span class="archivo__icono" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"></path><path d="M14 3v5h5"></path></svg></span>' +
+          '<span class="archivo__datos"><span class="archivo__nombre" data-modal="archivo"></span><span class="archivo__detalle" data-modal="detalle"></span></span>' +
+        '</div>' +
+        '<div class="modal__acciones">' +
+          (enDescargas
+            ? '<button type="button" class="boton boton--primario boton--bloque" data-cerrar-modal>Ver en mis descargas <span class="boton__punto" aria-hidden="true"></span></button>'
+            : '<a href="descargas.html" class="boton boton--primario boton--bloque">Ver en mis descargas <span class="boton__punto" aria-hidden="true"></span></a>') +
+          '<a href="actividades.html" class="boton boton--contorno boton--bloque">Seguir explorando <span class="boton__punto" aria-hidden="true"></span></a>' +
+        '</div>';
+      document.body.appendChild(modal);
+      modal.addEventListener('click', function (e) { if (e.target.closest('[data-cerrar-modal]')) modal.close(); });
+      modal.addEventListener('close', function () {
+        if (focoModalDescarga && document.body.contains(focoModalDescarga)) focoModalDescarga.focus();
+      });
+    }
+    var archivo = act.titulo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    modal.querySelector('[data-modal="actividad"]').textContent = act.titulo;
+    modal.querySelector('[data-modal="archivo"]').textContent = archivo + '.pdf';
+    modal.querySelector('[data-modal="detalle"]').textContent = DATOS.accesos[act.acceso] + ' · ' + edad(act) + ' · ' + act.duracion + ' min';
+    focoModalDescarga = origen || null;
+    if (!modal.open) modal.showModal();
+  }
 
   // ---------- Microinteracción de guardar ----------
   // Al guardar: rebote del ícono (o del puntito en botones con texto), anillo ámbar
@@ -495,6 +647,268 @@
 
   alCambiar(function () { pintarBotones(); });
   document.addEventListener('DOMContentLoaded', function () { pintarBotones(); });
+
+  // ---------- Carrusel de tarjetas (celular) ----------
+  // Bajo 860px, `lista` pasa a ser un carrusel horizontal con scroll-snap, un indicador
+  // (puntitos y «2 de 6») y un botón «Ver como lista». Sobre 860px la grilla no cambia.
+  // Cuenta solo las tarjetas visibles (sin hidden) y se actualiza sola cuando la página
+  // vuelve a pintar la lista o la filtra. La vista elegida se recuerda en «guikidd-vista».
+  var CLAVE_VISTA = 'guikidd-vista';
+  var MAX_PUNTOS = 8;
+  var carruseles = [];
+  var vistaMemoria = 'carrusel';
+
+  function vistaLista() {
+    try { return (localStorage.getItem(CLAVE_VISTA) || vistaMemoria) === 'lista'; } catch (err) { return vistaMemoria === 'lista'; }
+  }
+
+  function carrusel(lista, etiqueta) {
+    var celular = window.matchMedia('(max-width: 859px)');
+    var tarjetas = [], activa = 0;
+    var proporciones = new Map();
+
+    var barra = document.createElement('div');
+    barra.className = 'carrusel__barra';
+    barra.innerHTML = '<button type="button" class="boton-texto carrusel__vista" aria-controls="' + (lista.id || '') + '"></button>';
+    lista.parentNode.insertBefore(barra, lista);
+    var botonVista = barra.querySelector('button');
+
+    var indicador = document.createElement('div');
+    indicador.className = 'carrusel__indicador';
+    indicador.innerHTML = '<div class="carrusel__puntos"></div><p class="carrusel__contador" aria-live="polite"></p>';
+    lista.parentNode.insertBefore(indicador, lista.nextSibling);
+    var puntos = indicador.querySelector('.carrusel__puntos');
+    var contador = indicador.querySelector('.carrusel__contador');
+
+    lista.classList.add('carrusel');
+
+    // role, aria y tabindex solo mientras de verdad es un carrusel
+    function aplicarModo() {
+      var esCarrusel = celular.matches && !vistaLista();
+      lista.classList.toggle('carrusel--lista', vistaLista());
+      botonVista.textContent = vistaLista() ? 'Ver como carrusel' : 'Ver como lista';
+      if (esCarrusel) {
+        lista.setAttribute('role', 'region');
+        lista.setAttribute('aria-roledescription', 'carrusel');
+        lista.setAttribute('aria-label', etiqueta);
+        lista.tabIndex = 0;
+      } else {
+        lista.removeAttribute('role');
+        lista.removeAttribute('aria-roledescription');
+        lista.removeAttribute('tabindex');
+      }
+    }
+
+    function pintarIndicador() {
+      var total = tarjetas.length;
+      barra.hidden = indicador.hidden = total === 0;
+      contador.textContent = total ? (activa + 1) + ' de ' + total : '';
+      puntos.querySelectorAll('.carrusel__punto').forEach(function (punto, i) {
+        punto.setAttribute('aria-current', String(i === activa));
+      });
+    }
+
+    // La tarjeta activa es la más visible dentro del carrusel
+    var observador = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (e) { proporciones.set(e.target, e.intersectionRatio); });
+      var mejor = 0, maximo = -1;
+      tarjetas.forEach(function (t, i) {
+        var p = proporciones.get(t) || 0;
+        if (p > maximo + 0.01) { maximo = p; mejor = i; }
+      });
+      if (mejor !== activa) { activa = mejor; pintarIndicador(); }
+    }, { root: lista, threshold: [0, 0.25, 0.5, 0.75, 1] });
+
+    // Rearma puntos y observación cuando cambian las tarjetas visibles
+    function actualizar() {
+      var nuevas = Array.prototype.filter.call(lista.children, function (el) { return !el.hidden; });
+      var iguales = nuevas.length === tarjetas.length && nuevas.every(function (t, i) { return t === tarjetas[i]; });
+      if (iguales) return;
+      observador.disconnect();
+      proporciones.clear();
+      tarjetas = nuevas;
+      tarjetas.forEach(function (t) { observador.observe(t); });
+      activa = 0;
+      lista.scrollLeft = 0;
+      puntos.hidden = tarjetas.length > MAX_PUNTOS;
+      puntos.innerHTML = tarjetas.length > MAX_PUNTOS ? '' : tarjetas.map(function (t, i) {
+        return '<button type="button" class="carrusel__punto" data-indice="' + i + '" aria-label="Ir a la tarjeta ' + (i + 1) + ' de ' + tarjetas.length + '"></button>';
+      }).join('');
+      pintarIndicador();
+    }
+
+    function irA(indice) {
+      var tarjeta = tarjetas[Math.max(0, Math.min(tarjetas.length - 1, indice))];
+      if (!tarjeta) return;
+      lista.scrollTo({ left: tarjeta.offsetLeft - lista.firstElementChild.offsetLeft, behavior: sinMovimiento.matches ? 'auto' : 'smooth' });
+    }
+
+    puntos.addEventListener('click', function (e) {
+      var punto = e.target.closest('.carrusel__punto');
+      if (punto) irA(Number(punto.dataset.indice));
+    });
+
+    // Con el foco en el carrusel: flechas, Inicio y Fin
+    lista.addEventListener('keydown', function (e) {
+      if (e.target !== lista || lista.classList.contains('carrusel--lista') || !celular.matches) return;
+      var destino = { ArrowRight: activa + 1, ArrowLeft: activa - 1, Home: 0, End: tarjetas.length - 1 }[e.key];
+      if (destino === undefined) return;
+      e.preventDefault();
+      irA(destino);
+    });
+
+    botonVista.addEventListener('click', function () {
+      vistaMemoria = vistaLista() ? 'carrusel' : 'lista';
+      try { localStorage.setItem(CLAVE_VISTA, vistaMemoria); } catch (err) {}
+      carruseles.forEach(function (c) { c.aplicarModo(); });
+      botonVista.focus();
+    });
+
+    // Las páginas vuelven a pintar con innerHTML o filtran con hidden: basta con observar eso
+    new MutationObserver(actualizar).observe(lista, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    celular.addEventListener('change', aplicarModo);
+
+    var instancia = { actualizar: actualizar, aplicarModo: aplicarModo, irA: irA };
+    carruseles.push(instancia);
+    aplicarModo();
+    actualizar();
+    return instancia;
+  }
+
+  // ---------- Hoja inferior de filtros (celular) ----------
+  // Bajo 860px, `panel` (los filtros de la página) se oculta y en su lugar aparece
+  // un botón «Filtros» que abre una hoja inferior con ese mismo panel adentro.
+  // Como es el mismo elemento, los filtros tienen un solo estado en celular y computador.
+  // opciones: { titulo, activos() → cantidad de filtros activos, contar() → resultados,
+  //             textoVer(n) → texto del botón primario, limpiar() }
+  // Devuelve { actualizar, abrir, cerrar }: llama a actualizar() cada vez que filtres.
+  var ICONO_FILTRO = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>';
+  var ICONO_CERRAR = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
+  var CIERRE_HOJA = 250; // ms, igual que la animación de cierre en styles.css
+  var hojasCreadas = 0;
+
+  function hojaFiltros(panel, opciones) {
+    var n = ++hojasCreadas;
+    var celular = window.matchMedia('(max-width: 859px)');
+    var marca = document.createComment('filtros'); // donde vuelve el panel en computador
+    panel.parentNode.insertBefore(marca, panel);
+
+    var boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'boton boton--contorno boton-filtros';
+    boton.setAttribute('aria-haspopup', 'dialog');
+    boton.innerHTML = ICONO_FILTRO + '<span data-texto>Filtros</span>';
+    panel.parentNode.insertBefore(boton, marca);
+
+    var hoja = document.createElement('dialog');
+    hoja.className = 'hoja';
+    hoja.setAttribute('role', 'dialog');
+    hoja.setAttribute('aria-modal', 'true');
+    hoja.setAttribute('aria-labelledby', 'hoja-titulo-' + n);
+    hoja.innerHTML =
+      '<div class="hoja__cabecera">' +
+        '<span class="hoja__asa" aria-hidden="true"></span>' +
+        '<h2 class="hoja__titulo" id="hoja-titulo-' + n + '">' + escapar(opciones.titulo || 'Filtros') + '</h2>' +
+        '<button type="button" class="boton-icono hoja__cerrar" aria-label="Cerrar filtros">' + ICONO_CERRAR + '</button>' +
+      '</div>' +
+      '<div class="hoja__cuerpo"></div>' +
+      '<div class="hoja__pie">' +
+        '<button type="button" class="boton boton--contorno hoja__limpiar">Limpiar <span class="boton__punto" aria-hidden="true"></span></button>' +
+        '<button type="button" class="boton boton--primario hoja__ver"><span data-texto></span> <span class="boton__punto" aria-hidden="true"></span></button>' +
+      '</div>';
+    document.body.appendChild(hoja);
+    var cabecera = hoja.querySelector('.hoja__cabecera');
+
+    function actualizar() {
+      var activos = opciones.activos();
+      boton.querySelector('[data-texto]').textContent = activos ? 'Filtros · ' + activos : 'Filtros';
+      boton.setAttribute('aria-label', activos ? 'Filtros, ' + activos + (activos === 1 ? ' activo' : ' activos') : 'Filtros');
+      hoja.querySelector('.hoja__ver [data-texto]').textContent = opciones.textoVer(opciones.contar());
+    }
+
+    function abrir() {
+      actualizar();
+      hoja.classList.remove('hoja--cerrando');
+      hoja.style.transform = '';
+      hoja.showModal();
+      document.documentElement.classList.add('hoja-abierta');
+      hoja.querySelector('.hoja__cerrar').focus();
+    }
+
+    // devolverFoco es false cuando se cierra porque la ventana pasó a computador
+    function cerrar(devolverFoco) {
+      if (!hoja.open || hoja.classList.contains('hoja--cerrando')) return;
+      function terminar() {
+        hoja.classList.remove('hoja--cerrando');
+        hoja.style.transform = '';
+        hoja.close();
+        document.documentElement.classList.remove('hoja-abierta');
+        if (devolverFoco !== false) boton.focus();
+      }
+      if (devolverFoco === false || sinMovimiento.matches) { terminar(); return; }
+      hoja.classList.add('hoja--cerrando');
+      setTimeout(terminar, CIERRE_HOJA);
+    }
+
+    // En celular el panel vive dentro de la hoja; en computador vuelve a su lugar
+    function ubicar() {
+      if (celular.matches) {
+        hoja.querySelector('.hoja__cuerpo').appendChild(panel);
+      } else {
+        cerrar(false);
+        marca.parentNode.insertBefore(panel, marca);
+      }
+    }
+
+    boton.addEventListener('click', abrir);
+    hoja.querySelector('.hoja__cerrar').addEventListener('click', cerrar);
+    hoja.querySelector('.hoja__ver').addEventListener('click', cerrar);
+    hoja.querySelector('.hoja__limpiar').addEventListener('click', function () { opciones.limpiar(); actualizar(); });
+    // Escape dispara «cancel»: se cierra con la misma animación
+    hoja.addEventListener('cancel', function (e) { e.preventDefault(); cerrar(); });
+    // Un clic directo sobre el diálogo (no sobre su contenido) es un clic en el fondo
+    hoja.addEventListener('click', function (e) { if (e.target === hoja) cerrar(); });
+
+    // El foco da la vuelta dentro de la hoja
+    hoja.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var enfocables = Array.prototype.filter.call(
+        hoja.querySelectorAll('button, select, input, a[href], [tabindex]:not([tabindex="-1"])'),
+        function (el) { return !el.disabled && el.offsetParent !== null; });
+      var primero = enfocables[0], ultimo = enfocables[enfocables.length - 1];
+      if (e.shiftKey && document.activeElement === primero) { e.preventDefault(); ultimo.focus(); }
+      else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primero.focus(); }
+    });
+
+    // Deslizar hacia abajo desde la cabecera: más de 80px cierra, menos vuelve a su lugar
+    var inicioY = null, arrastre = 0;
+    cabecera.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button')) return;
+      inicioY = e.clientY;
+      arrastre = 0;
+      cabecera.setPointerCapture(e.pointerId);
+      hoja.classList.add('hoja--arrastrando');
+    });
+    cabecera.addEventListener('pointermove', function (e) {
+      if (inicioY === null) return;
+      arrastre = Math.max(0, e.clientY - inicioY);
+      hoja.style.transform = 'translateY(' + arrastre + 'px)';
+    });
+    function soltar() {
+      if (inicioY === null) return;
+      inicioY = null;
+      hoja.classList.remove('hoja--arrastrando');
+      if (arrastre > 80) cerrar();
+      else hoja.style.transform = '';
+    }
+    cabecera.addEventListener('pointerup', soltar);
+    cabecera.addEventListener('pointercancel', soltar);
+
+    celular.addEventListener('change', ubicar);
+    ubicar();
+    actualizar();
+    return { actualizar: actualizar, abrir: abrir, cerrar: cerrar };
+  }
 
   // ---------- Errores de formulario ----------
   // El mensaje va en el .campo__error que el control nombra en aria-describedby.
@@ -783,9 +1197,7 @@
         }).join('') +
         (act.materiales.length > 3 ? '<li class="chip chip--neutro">+' + (act.materiales.length - 3) + ' más</li>' : '') + '</ul>' +
         '<div class="articulo__pie articulo__pie--fila">' +
-        '<button type="button" class="boton boton--contorno boton--chico" data-descargar="' + act.id + '" aria-pressed="' + esta('descargas', act.id) +
-        '" data-si="Descargada" data-no="Descargar PDF"><span data-texto>' + (esta('descargas', act.id) ? 'Descargada' : 'Descargar PDF') +
-        '</span> <span class="boton__punto" aria-hidden="true"></span></button>' +
+        botonDescarga(act, 'boton--contorno boton--chico', 'Descargar PDF') +
         '<a href="' + enlace(act) + '" class="link-subrayado">Ver guía</a></div>';
     }
     return '<article class="articulo" data-id="' + act.id + '" data-tipo="actividad">' +
@@ -805,6 +1217,8 @@
     hijoElegido: hijoElegido,
     elegirHijo: elegirHijo,
     editorHijos: editorHijos,
+    hojaFiltros: hojaFiltros,
+    carrusel: carrusel,
     cerrarSesion: cerrarSesion,
     redirigiendo: redirigiendo,
     autor: autor,
@@ -845,6 +1259,7 @@
     alCambiar: alCambiar,
     pintarBotones: pintarBotones,
     util: { escapar: escapar, marcarError: marcarError, nombresHijos: nombresHijos, edad: edad, cruzaEdad: cruzaEdad, fechaCorta: fechaCorta, chipAcceso: chipAcceso, iconos: ICONOS },
-    plantillas: { tarjetaArticulo: tarjetaArticulo, tarjetaActividad: tarjetaActividad }
+    modalDescarga: modalDescarga,
+    plantillas: { tarjetaArticulo: tarjetaArticulo, tarjetaActividad: tarjetaActividad, botonDescarga: botonDescarga }
   };
 })();

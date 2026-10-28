@@ -13,8 +13,8 @@ Las 11 páginas del prototipo (más la redirección `detalle-actividad.html`) es
 |---|---|---|
 | Ingreso simulado | `ingreso.html` | Personajes con ojos animados, nombre del tutor, contador de hijos o hijas (1 a 5) con nombre y edad, contraseña con mostrar u ocultar (no se guarda) |
 | Inicio | `index.html` | Saludo con el nombre, selector de hijo o hija para las actividades recomendadas por edad, guardar |
-| Biblioteca psicoeducativa | `biblioteca.html` | Filtro por categoría, guardar |
-| Directorio de actividades | `actividades.html` | Filtros por edad, lugar, duración y enfoque; estado vacío |
+| Biblioteca psicoeducativa | `biblioteca.html` | Filtro por categoría (en celular, en una hoja inferior), guardar |
+| Directorio de actividades | `actividades.html` | Filtros por edad, lugar, duración y enfoque (en celular, en una hoja inferior); estado vacío |
 | Actividad (plantilla) | `actividad.html?id=…` | Guía desde `datos.js`: favoritos, descarga, materiales con alternativa casera, beneficios, checklist de pasos con avance, registro «¿Cómo les fue?» (opcional), recompensa con XP y código, «Actividad no encontrada» |
 | Artículo (plantilla) | `articulo.html?id=…` | Contenido desde `datos.js`, guardar, «Sigue leyendo», «Artículo no encontrado» |
 | Guardado | `guardado.html` | Pestañas, orden, quitar con «Deshacer» |
@@ -60,7 +60,8 @@ Las 11 páginas del prototipo (más la redirección `detalle-actividad.html`) es
 - **Textos con nombres sin género:** «Hola de nuevo, [nombre]», «tu hijo o hija», «Recomendadas para [nombre del hijo o hija]», «Nombre de tu hijo o hija».
 - **Orden de los scripts:** todas las páginas cargan `<script src="datos.js">` y luego `<script src="app.js">` al final del `<body>`, antes del script propio de la página.
 - **Cards desde los datos:** las cards de actividades y artículos se generan desde `datos.js`, nunca escritas a mano en el HTML. Usa `Guikidd.plantillas.tarjetaActividad` y `tarjetaArticulo` (con los modos `directorio`, `biblioteca` y `guardado`) antes de crear otra plantilla.
-- **Botones de estado declarativos:** usa `data-guardar="id"`, `data-descargar="id"` o `data-completar="id"`, y `app.js` se encarga del clic, de `aria-pressed` y de sincronizarlos. Para que el texto cambie, agrega `data-si`, `data-no` y un hijo `[data-texto]`.
+- **Botones de estado declarativos:** usa `data-guardar="id"` o `data-completar="id"`, y `app.js` se encarga del clic, de `aria-pressed` y de sincronizarlos. Para que el texto cambie, agrega `data-si`, `data-no` y un hijo `[data-texto]`.
+- **Botones de descarga:** genéralos siempre con `Guikidd.plantillas.botonDescarga(actividad, clases, textoInicial)`. No alternan: animan la descarga y quedan como «Ficha descargada» (con `aria-disabled`). Si la ficha ya estaba en Mis descargas, aparecen directo así. El modal «¡Descarga lista!» es uno solo para todo el sitio: `Guikidd.modalDescarga(actividad, origen)`.
 - **Reaccionar a cambios:** si una página muestra el estado, vuelve a pintar con `Guikidd.alCambiar`. Así se actualiza cuando cambia en la misma página y también en otra pestaña.
 - **Estado vacío:** toda lista que dependa del estado (Guardado, Mis descargas, «Guardados recientes» del panel) debe mostrar un estado vacío con un mensaje y un enlace para seguir explorando cuando no haya nada.
 - **Textos de datos:** se insertan con `Guikidd.util.escapar` al armar HTML.
@@ -75,6 +76,7 @@ Las 11 páginas del prototipo (más la redirección `detalle-actividad.html`) es
 - Ilustración: el motivo de las tres barras del logo (morado, verde, ámbar) y círculos suaves. Sin emojis.
 - Microinteracciones: usan solo los colores de marca (`--morado`, `--verde`, `--ambar` y sus variantes), son breves (alrededor de 0,5 s) y respetan `prefers-reduced-motion`. Con movimiento reducido, el estado cambia sin animación, tanto en CSS como en JS.
   - La de guardar vive en `app.js` (`animarGuardado`) y en `styles.css` (sección «Microinteracción de guardar»). Se activa sola en todo botón con `data-guardar`, así que reutilízala en vez de crear otra.
+  - La de descargar vive en `app.js` (`animarDescarga`) y en `styles.css` (sección «Microinteracción de descargar»). Se activa sola en todo botón con `data-descargar`: el botón fija su ancho y queda solo con el contorno, un SVG del tamaño real del botón (`rx` = alto/2) hace recorrer un trazo `--verde-oscuro` sobre una guía `--verde-claro` durante la descarga simulada (1,5 s), el trazo se completa con un tic y el botón vuelve a su relleno con «Ficha descargada». Recién entonces se guarda en Mis descargas y se abre el modal. Un `aria-live` anuncia «Descargando…» y «Ficha descargada». Con movimiento reducido pasa directo al estado final.
   - La de celebración es `Guikidd.celebrar(elemento)`: rebote más un estallido grande (`.estallido--celebracion`). Se usa en la recompensa de actividad realizada.
   - Los personajes del ingreso (las tres barras del logo con ojos) miran el formulario y apartan la vista mientras se escribe la contraseña oculta; parpadean de vez en cuando. Con movimiento reducido no hay transiciones ni parpadeo.
 
@@ -82,6 +84,8 @@ Las 11 páginas del prototipo (más la redirección `detalle-actividad.html`) es
 - Todas las páginas comparten `styles.css`; reutilizar sus clases antes de crear nuevas.
 - Para ocultar algo usa el atributo `hidden`: `styles.css` tiene `[hidden] { display: none !important; }`, así que funciona aunque la clase defina su propio `display`.
 - Responsive: debe funcionar a 375px de ancho, sin scroll horizontal.
+- Filtros en celular: bajo 860px, `Guikidd.hojaFiltros(panel, { titulo, activos, contar, textoVer, limpiar })` oculta el panel de filtros y muestra un botón «Filtros · N» que abre una hoja inferior (`<dialog>` con `role="dialog"` y `aria-modal="true"`) con ese mismo panel adentro, más «Limpiar» y «Ver N …». Se cierra con la X, el fondo, Escape, deslizando hacia abajo o con «Ver N …»; bloquea el scroll, mantiene el foco adentro y lo devuelve al botón. Como es el mismo elemento, los filtros comparten estado con los de computador. La página llama a `actualizar()` cada vez que filtra. La usan el Directorio de actividades y la Biblioteca; reutilízala para cualquier lista con filtros.
+- Carruseles en celular: bajo 860px, `Guikidd.carrusel(lista, etiqueta)` convierte una lista de tarjetas en un carrusel horizontal con scroll-snap (tarjetas al 85%), puntitos (solo hasta 8 tarjetas) y el contador «2 de 6» con `aria-live`. Agrega `role="region"`, `aria-roledescription="carrusel"`, el `aria-label` y navegación con flechas, Inicio y Fin. Cuenta solo las tarjetas sin `hidden` y se actualiza solo cuando la página vuelve a pintar o filtra la lista. El botón «Ver como lista» vuelve a la vista vertical y la preferencia se guarda en `guikidd-vista` para todos los carruseles. Sobre 860px la grilla no cambia. Lo usan Inicio, Biblioteca, Directorio de actividades y Guardado; úsalo en toda lista nueva de tarjetas.
 - Navegación en celular: bajo 860px, `app.js` (`prepararMenu`) convierte la barra en logo, avatar de Perfil y botón de menú, con un panel que copia los links de `.nav__links` y suma un buscador. Las páginas nuevas solo necesitan el `<header class="nav">` estándar, con `.nav__links` y `.nav__acciones`. No dupliques el menú en el HTML.
 - Accesible: botones y links reales, `aria-label` en botones de solo ícono, contraste de texto ≥ 4.5:1.
 - Textos en español de Chile, tono cálido y cercano.

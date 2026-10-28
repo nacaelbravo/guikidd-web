@@ -125,19 +125,39 @@
   function contar(n) { return n + (n === 1 ? ' artículo' : ' artículos'); }
   resultados.textContent = 'Mostrando ' + contar(articulos.length);
 
+  // En celular, los artículos se ven como carrusel
+  Guikidd.carrusel(grilla, 'Artículos');
+
   // Filtrar por categoría
-  grupoFiltros.addEventListener('click', function (e) {
-    var filtro = e.target.closest('.filtro');
-    if (!filtro) return;
-    var categoria = filtro.dataset.categoria;
-    var visibles = 0;
-    grupoFiltros.querySelectorAll('.filtro').forEach(function (f) { f.setAttribute('aria-pressed', String(f === filtro)); });
+  var categoriaActual = 'todos';
+  var visibles = articulos.length;
+
+  function filtrar(categoria) {
+    categoriaActual = categoria;
+    visibles = 0;
+    grupoFiltros.querySelectorAll('.filtro').forEach(function (f) {
+      f.setAttribute('aria-pressed', String(f.dataset.categoria === categoria));
+    });
     grilla.querySelectorAll('.articulo').forEach(function (tarjeta) {
       var mostrar = categoria === 'todos' || tarjeta.dataset.categoria === categoria;
       tarjeta.hidden = !mostrar;
       if (mostrar) visibles++;
     });
     resultados.textContent = 'Mostrando ' + contar(visibles) + (categoria === 'todos' ? '' : ' de ' + categorias[categoria]);
+    hoja.actualizar();
+  }
+
+  grupoFiltros.addEventListener('click', function (e) {
+    var filtro = e.target.closest('.filtro');
+    if (filtro) filtrar(filtro.dataset.categoria);
+  });
+
+  // En celular las mismas categorías se abren en una hoja inferior
+  var hoja = Guikidd.hojaFiltros(grupoFiltros, {
+    activos: function () { return categoriaActual === 'todos' ? 0 : 1; },
+    contar: function () { return visibles; },
+    textoVer: function (n) { return 'Ver ' + contar(n); },
+    limpiar: function () { filtrar('todos'); }
   });
 </script>
 </body>

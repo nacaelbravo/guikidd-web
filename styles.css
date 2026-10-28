@@ -944,6 +944,125 @@ ul.chips { list-style: none; margin: 0; padding: 0; }
 .pin__ayuda[hidden] { display: none; }
 .pin__ayuda p { margin: 0; }
 
+/* ---------- Microinteracción de descargar ---------- */
+/* app.js (animarDescarga) dibuja el trazo con el tamaño real del botón; la píldora nunca se encoge */
+.boton-descarga { position: relative; justify-content: center; white-space: nowrap; transition: background-color .25s ease, border-color .25s ease, color .25s ease; }
+.boton-descarga > :not(.boton-descarga__trazo) { transition: opacity .2s ease; }
+.boton-descarga--cargando,
+.boton-descarga--cargando:hover { background: transparent; border-color: transparent; cursor: progress; }
+.boton-descarga--cargando > :not(.boton-descarga__trazo) { opacity: 0; }
+.boton-descarga[data-estado="lista"] { cursor: default; }
+.boton--contorno.boton-descarga[data-estado="lista"]:hover { background: transparent; color: var(--texto); }
+.boton--primario.boton-descarga[data-estado="lista"]:hover { background: var(--verde-oscuro); }
+.boton-descarga__icono { flex: none; }
+.boton--chico.boton-descarga { gap: 6px; padding-inline: 13px; }
+.boton--contorno .boton-descarga__icono { color: var(--verde-oscuro); }
+.boton-descarga__trazo { position: absolute; pointer-events: none; overflow: visible; }
+.boton-descarga__trazo rect, .boton-descarga__tic { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+.boton-descarga__guia { stroke: var(--verde-claro); }
+.boton-descarga__linea {
+  stroke: var(--verde-oscuro); stroke-dasharray: 22 78;
+  animation: descarga-recorrido 1.5s linear infinite;
+  transition: stroke-dasharray .3s ease;
+}
+.boton-descarga__tic {
+  stroke: var(--verde-oscuro); stroke-linejoin: round;
+  stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .3s ease;
+}
+.boton-descarga--completa .boton-descarga__linea { stroke-dasharray: 100 0; }
+.boton-descarga--completa .boton-descarga__tic { stroke-dashoffset: 0; }
+.boton-descarga--ajustando { transition: width .35s ease, background-color .25s ease, border-color .25s ease; }
+.boton-descarga--ajustando > * { animation: descarga-aparecer .3s ease; }
+@keyframes descarga-recorrido { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+@keyframes descarga-aparecer { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .boton-descarga, .boton-descarga > * { transition: none; }
+}
+
+/* ---------- Carrusel de tarjetas (celular) ---------- */
+/* app.js (carrusel) agrega la barra «Ver como lista» y el indicador; sobre 860px no se muestran */
+.carrusel__barra, .carrusel__indicador { display: none; }
+@media (max-width: 859px) {
+  .carrusel__barra:not([hidden]) { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+  .carrusel:not(.carrusel--lista) {
+    position: relative; display: flex; flex-direction: row; gap: 14px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .carrusel:not(.carrusel--lista)::-webkit-scrollbar { display: none; }
+  .carrusel:not(.carrusel--lista) > * { flex: 0 0 85%; min-width: 0; scroll-snap-align: start; }
+  .carrusel:not(.carrusel--lista) + .carrusel__indicador:not([hidden]) {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; margin-top: 12px;
+  }
+}
+.carrusel__puntos { display: flex; align-items: center; }
+.carrusel__punto {
+  width: 24px; height: 32px; padding: 0; border: 0; background: transparent; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.carrusel__punto::before {
+  content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--verde-suave);
+  transition: width .3s ease, background-color .3s ease;
+}
+.carrusel__punto[aria-current="true"] { width: 34px; }
+.carrusel__punto[aria-current="true"]::before { width: 24px; background: var(--verde); }
+.carrusel__contador { margin: 0; font-size: 14px; font-weight: 600; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .carrusel__punto::before { transition: none; }
+}
+
+/* ---------- Hoja inferior de filtros (celular) ---------- */
+/* app.js (hojaFiltros) crea el botón «Filtros» y la hoja; bajo 860px el panel de filtros vive dentro de ella */
+.boton-filtros { display: none; }
+.hoja {
+  position: fixed; inset: auto 0 0 0; margin: 0; padding: 0; border: 0;
+  width: 100%; max-width: none; max-height: 88vh; max-height: 88dvh;
+  border-radius: var(--radio-card) var(--radio-card) 0 0;
+  background: var(--blanco); color: var(--texto);
+  flex-direction: column; transition: transform .2s ease;
+}
+.hoja[open] { display: flex; }
+.hoja::backdrop { background: var(--velo); }
+.hoja--arrastrando { transition: none; }
+.hoja__cabecera {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 24px 20px 12px 24px; touch-action: none; cursor: grab;
+}
+.hoja__asa {
+  position: absolute; top: 9px; left: 50%; width: 40px; height: 5px; margin-left: -20px;
+  border-radius: 999px; background: var(--borde);
+}
+.hoja__titulo { margin: 0; font-family: var(--fuente-titulo); font-weight: 800; font-size: 26px; }
+.hoja__cuerpo { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 20px; }
+.hoja__cuerpo .filtros-panel { display: flex; flex-direction: column; align-items: stretch; gap: 16px; padding: 0; border-radius: 0; }
+.hoja__cuerpo .filtros-panel [type="reset"] { display: none; }
+.hoja__cuerpo .filtros { padding-inline: 0; }
+.hoja__cuerpo .filtro:not([aria-pressed="true"]) { background: var(--crema); }
+.hoja__pie {
+  display: flex; gap: 10px; border-top: 1px solid var(--divisor);
+  padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+}
+.hoja__pie .boton { justify-content: center; min-height: 48px; padding-inline: 18px; }
+.hoja__ver { flex: 1 1 auto; }
+html.hoja-abierta, html.hoja-abierta body { overflow: hidden; }
+
+@media (max-width: 859px) {
+  .boton-filtros { display: inline-flex; min-height: 44px; margin-left: 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hoja[open] { animation: hoja-subir .3s cubic-bezier(.2, .8, .2, 1); }
+  .hoja[open]::backdrop { animation: velo-aparecer .3s ease; }
+  .hoja.hoja--cerrando { animation: hoja-bajar .25s ease-in forwards; }
+  .hoja.hoja--cerrando::backdrop { animation: velo-desaparecer .25s ease-in forwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hoja { transition: none; }
+}
+@keyframes hoja-subir { from { transform: translateY(100%); } }
+@keyframes hoja-bajar { to { transform: translateY(100%); } }
+@keyframes velo-aparecer { from { opacity: 0; } }
+@keyframes velo-desaparecer { to { opacity: 0; } }
+
 /* Selector de hijo o hija en las recomendaciones del Inicio */
 .selector-hijo { padding-inline: 0; }
 

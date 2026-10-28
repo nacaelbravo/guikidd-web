@@ -243,6 +243,8 @@
       }).join('');
   }
   pintarRecomendadas();
+  // En celular, las recomendadas se ven como carrusel
+  Guikidd.carrusel(document.getElementById('actividades-inicio'), 'Actividades recomendadas');
 
   selector.addEventListener('click', function (e) {
     var boton = e.target.closest('[data-hijo]');

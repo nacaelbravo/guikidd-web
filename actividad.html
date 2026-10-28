@@ -252,9 +252,7 @@
       '<button type="button" class="boton boton--contorno" data-guardar="' + a.id + '" aria-pressed="' + Guikidd.estaGuardado(a.id) +
         '" data-si="Guardada en favoritos" data-no="Guardar en favoritos"><span data-texto>' +
         (Guikidd.estaGuardado(a.id) ? 'Guardada en favoritos' : 'Guardar en favoritos') + '</span> <span class="boton__punto" aria-hidden="true"></span></button>' +
-      '<button type="button" class="boton boton--primario" data-descargar="' + a.id + '" aria-pressed="' + Guikidd.estaDescargada(a.id) +
-        '" data-si="Ficha descargada" data-no="Descargar ficha PDF"><span data-texto>' +
-        (Guikidd.estaDescargada(a.id) ? 'Ficha descargada' : 'Descargar ficha PDF') + '</span> <span class="boton__punto" aria-hidden="true"></span></button>';
+      Guikidd.plantillas.botonDescarga(a, 'boton--primario', 'Descargar ficha PDF');
 
     document.getElementById('beneficios').innerHTML = (a.beneficios || []).map(function (b) {
       return '<li class="beneficio">' +

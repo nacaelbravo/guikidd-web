@@ -193,30 +193,6 @@
   </div>
 </footer>
 
-<!-- Modal: descarga lista -->
-<dialog class="modal" id="modal-descarga" aria-labelledby="modal-titulo">
-  <button type="button" class="boton-icono modal__cerrar" id="modal-cerrar" aria-label="Cerrar">
-    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
-  </button>
-  <span class="modal__icono" aria-hidden="true">
-    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>
-  </span>
-  <h2 class="modal__titulo" id="modal-titulo">¡Descarga lista!</h2>
-  <p class="modal__texto">La actividad «<span id="modal-actividad"></span>» ya está disponible sin conexión en tu dispositivo.</p>
-  <div class="archivo">
-    <span class="archivo__icono" aria-hidden="true">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"></path><path d="M14 3v5h5"></path></svg>
-    </span>
-    <span class="archivo__datos">
-      <span class="archivo__nombre" id="modal-archivo"></span>
-      <span class="archivo__detalle" id="modal-detalle"></span>
-    </span>
-  </div>
-  <div class="modal__acciones">
-    <button type="button" class="boton boton--primario boton--bloque" id="modal-ver">Ver en mis descargas <span class="boton__punto" aria-hidden="true"></span></button>
-    <a href="actividades.html" class="boton boton--contorno boton--bloque">Seguir explorando <span class="boton__punto" aria-hidden="true"></span></a>
-  </div>
-</dialog>
 
 <script src="datos.js"></script>
 <script src="app.js"></script>
@@ -227,10 +203,8 @@
   var seleccionarTodo = document.getElementById('seleccionar-todo');
   var quitarSeleccionadas = document.getElementById('quitar-seleccionadas');
   var aviso = document.getElementById('aviso');
-  var modal = document.getElementById('modal-descarga');
   var seleccion = {};          // ids marcados con la casilla
   var ultimasQuitadas = [];    // [{ id, fecha }] para deshacer
-  var focoAlCerrar = null;
 
   var KEBAB = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg>';
 
@@ -385,25 +359,8 @@
       Guikidd.alternarCompletada(id);
       kebabDe(id).focus();
     }
-    if (accion.dataset.accion === 'pdf') abrirModal(Guikidd.buscar(id), kebabDe(id));
+    if (accion.dataset.accion === 'pdf') Guikidd.modalDescarga(Guikidd.buscar(id), kebabDe(id));
   });
-
-  // Modal de confirmación de la descarga (simulada)
-  function abrirModal(a, origen) {
-    var archivo = a.titulo.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    document.getElementById('modal-actividad').textContent = a.titulo;
-    document.getElementById('modal-archivo').textContent = archivo + '.pdf';
-    document.getElementById('modal-detalle').textContent = Guikidd.datos.accesos[a.acceso] + ' · ' + u.edad(a) + ' · ' + a.duracion + ' min';
-    focoAlCerrar = origen;
-    modal.showModal();
-  }
-  function devolverFoco() {
-    if (focoAlCerrar && document.body.contains(focoAlCerrar)) focoAlCerrar.focus();
-  }
-  function cerrarModal() { modal.close(); devolverFoco(); }
-  document.getElementById('modal-cerrar').addEventListener('click', cerrarModal);
-  document.getElementById('modal-ver').addEventListener('click', cerrarModal);
-  modal.addEventListener('close', devolverFoco);
 
   document.getElementById('descartar-novedad').addEventListener('click', function () {
     document.getElementById('novedad').hidden = true;

@@ -157,6 +157,8 @@
   var resultados = document.getElementById('resultados');
   var sinResultados = document.getElementById('sin-resultados');
   var todas = Guikidd.actividades();
+  var visibles = 0;
+  var hoja = null;
 
   // Cards desde datos.js; guardar y descargar los maneja app.js
   function pintar() {
@@ -167,7 +169,7 @@
   function filtrar() {
     var edad = form.edad.value, lugar = form.lugar.value;
     var duracion = form.duracion.value, enfoque = form.enfoque.value;
-    var visibles = 0;
+    visibles = 0;
 
     grilla.querySelectorAll('.articulo').forEach(function (tarjeta) {
       var a = Guikidd.buscar(tarjeta.dataset.id);
@@ -184,6 +186,7 @@
     resultados.textContent = 'Mostrando ' + visibles + (visibles === 1 ? ' actividad' : ' actividades') +
       (hayFiltros ? ' con estos filtros' : ' disponibles');
     sinResultados.hidden = visibles > 0;
+    if (hoja) hoja.actualizar();
   }
 
   form.addEventListener('change', filtrar);
@@ -191,12 +194,24 @@
   // El reset cambia los valores después del evento: esperamos un momento
   form.addEventListener('reset', function () { setTimeout(filtrar, 0); });
 
+  // En celular los mismos filtros se abren en una hoja inferior
+  hoja = Guikidd.hojaFiltros(form, {
+    activos: function () {
+      return ['edad', 'lugar', 'duracion', 'enfoque'].filter(function (campo) { return form[campo].value; }).length;
+    },
+    contar: function () { return visibles; },
+    textoVer: function (n) { return 'Ver ' + n + (n === 1 ? ' actividad' : ' actividades'); },
+    limpiar: function () { form.reset(); filtrar(); }
+  });
+
   // Si se completa una actividad en otra página o pestaña, actualiza la marca «Completada»
   Guikidd.alCambiar(function (cambio) {
     if (cambio.externo || cambio.coleccion === 'completadas') pintar();
   });
 
   pintar();
+  // En celular, las actividades se ven como carrusel
+  Guikidd.carrusel(grilla, 'Actividades offline');
 </script>
 </body>
 </html>
