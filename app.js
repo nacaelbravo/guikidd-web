@@ -10,6 +10,7 @@
    Botones declarativos (no necesitan JS en la página):
      data-guardar="id"    alterna guardado
      data-descargar="id"  descarga con animación (no alterna)
+     data-app="id"        añade a las misiones de la app con animación (no alterna)
      data-completar="id"  alterna completada
    Con data-si / data-no y un hijo [data-texto], el texto del
    botón cambia según el estado.
@@ -18,7 +19,7 @@
 (function () {
   var DATOS = window.GUIKIDD_DATOS;
   var CLAVE = 'guikidd-estado';
-  var COLECCIONES = ['guardados', 'descargas', 'completadas'];
+  var COLECCIONES = ['guardados', 'descargas', 'completadas', 'misiones'];
   var memoria = null; // respaldo si el navegador bloquea localStorage
 
   // ---------- Contenido ----------
@@ -38,7 +39,8 @@
   // ---------- Lectura y escritura ----------
   // pasos: { idActividad: [índices marcados] }; codigos: [{ codigo, actividad, xp, fecha, registro }]
   // registroAbierto: { idActividad: true } mientras el panel «¿Cómo les fue?» está abierto
-  function vacio() { return { guardados: {}, descargas: {}, completadas: {}, pasos: {}, codigos: [], registroAbierto: {} }; }
+  // misiones: { idActividad: fecha } de las actividades enviadas a la app con «Añadir a la app»
+  function vacio() { return { guardados: {}, descargas: {}, completadas: {}, misiones: {}, pasos: {}, codigos: [], registroAbierto: {} }; }
 
   function leer() {
     var estado = memoria || vacio();
@@ -404,7 +406,7 @@
   prepararMenu();
 
   // ---------- Botones declarativos ----------
-  var BOTONES = { guardar: 'guardados', descargar: 'descargas', completar: 'completadas' };
+  var BOTONES = { guardar: 'guardados', descargar: 'descargas', completar: 'completadas', app: 'misiones' };
 
   function marcar(boton, activo) {
     boton.setAttribute('aria-pressed', String(activo));
@@ -415,17 +417,18 @@
   function pintarBotones(raiz) {
     Object.keys(BOTONES).forEach(function (accion) {
       (raiz || document).querySelectorAll('[data-' + accion + ']').forEach(function (boton) {
-        if (accion === 'descargar') pintarDescarga(boton);
+        if (ACCIONES_ANIMADAS[accion]) pintarBotonAnimado(boton, accion);
         else marcar(boton, esta(BOTONES[accion], boton.dataset[accion]));
       });
     });
   }
 
-  // Descargar no alterna: anima y deja el botón como «Ficha descargada»
+  // Descargar y Añadir a la app no alternan: animan y dejan el botón en su estado final
   document.addEventListener('click', function (e) {
-    var boton = e.target.closest('[data-guardar], [data-descargar], [data-completar]');
+    var boton = e.target.closest('[data-guardar], [data-descargar], [data-completar], [data-app]');
     if (!boton) return;
-    if (boton.dataset.descargar) { animarDescarga(boton); return; }
+    var animada = Object.keys(ACCIONES_ANIMADAS).filter(function (a) { return boton.dataset[a]; })[0];
+    if (animada) { accionAnimada(boton, animada); return; }
     Object.keys(BOTONES).forEach(function (accion) {
       if (!boton.dataset[accion]) return;
       var activo = alternar(BOTONES[accion], boton.dataset[accion]);
@@ -433,18 +436,19 @@
     });
   });
 
-  // ---------- Microinteracción de descargar ----------
-  // Botones con data-descargar="id" y data-no="texto inicial" (usa plantillas.botonDescarga).
+  // ---------- Microinteracción de botón con trazo (animarBoton) ----------
+  // animarBoton(boton, { textoCargando, textoFinal, alTerminar }) sirve para cualquier botón píldora:
   // 1) fija el ancho, deja solo el contorno y desvanece el contenido; 2) un trazo recorre el
-  // contorno en bucle mientras dura la descarga simulada; 3) el trazo se completa y se dibuja
-  // un tic; 4) vuelve el relleno con «Ficha descargada» y un tic, ajustando el ancho.
-  // Recién entonces se guarda en Mis descargas y se abre el modal «¡Descarga lista!».
-  // Con prefers-reduced-motion pasa directo al estado final.
-  var DESCARGA_SIMULADA = 1500; // ms: una vuelta del trazo
-  var CIERRE_TRAZO = 550;       // ms: trazo completo y tic (0,3 s) más una pausa
-  var AJUSTE_ANCHO = 350;       // ms: transición del ancho en styles.css
-  var TEXTO_DESCARGADA = 'Ficha descargada';
-  var ICONO_TIC_BOTON = '<svg class="boton-descarga__icono" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>';
+  // contorno en bucle mientras dura la acción simulada; 3) el trazo se completa y se dibuja un
+  // tic; 4) vuelve el relleno original con textoFinal y un tic, ajustando el ancho. Recién
+  // entonces llama a alTerminar(boton). El trazo usa el color del propio botón (su relleno o,
+  // si no tiene, su borde). Un aria-live anuncia textoCargando y textoFinal. Con
+  // prefers-reduced-motion pasa directo al estado final. Ignora clics mientras anima.
+  var DURACION_TRAZO = 1500;   // ms: una vuelta del trazo (acción simulada)
+  var CIERRE_TRAZO = 550;      // ms: trazo completo y tic (0,3 s) más una pausa
+  var AJUSTE_ANCHO = 350;      // ms: transición del ancho en styles.css
+  var ICONO_TIC_BOTON = '<svg class="boton-animado__icono" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>';
+  var ICONO_CELULAR = '<svg class="boton-animado__icono" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"></rect><path d="M11 18h2"></path></svg>';
   var anuncio = null;
 
   function anunciar(texto) {
@@ -457,67 +461,53 @@
     anuncio.textContent = texto;
   }
 
-  function contenidoDescarga(textoInicial, lista) {
-    return lista
-      ? '<span data-texto>' + TEXTO_DESCARGADA + '</span> ' + ICONO_TIC_BOTON
-      : '<span data-texto>' + escapar(textoInicial) + '</span> <span class="boton__punto" aria-hidden="true"></span>';
+  // Color del trazo: el relleno del botón o, si es transparente, su borde
+  function colorDelBoton(boton) {
+    var estilo = getComputedStyle(boton);
+    var fondo = estilo.backgroundColor;
+    var transparente = !fondo || fondo === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(fondo);
+    return transparente ? estilo.borderTopColor : fondo;
   }
 
-  function botonDescarga(act, clases, textoInicial) {
-    var lista = esta('descargas', act.id);
-    return '<button type="button" class="boton ' + clases + ' boton-descarga" data-descargar="' + act.id + '" data-no="' + escapar(textoInicial) + '"' +
-      (lista ? ' data-estado="lista" aria-disabled="true"' : '') + '>' + contenidoDescarga(textoInicial, lista) + '</button>';
-  }
+  function animarBoton(boton, opciones) {
+    if (boton.dataset.estado) return; // animando o ya en su estado final: sin dobles clics
+    opciones = opciones || {};
+    if (sinMovimiento.matches) { terminarBoton(boton, opciones, boton.offsetWidth); return; }
 
-  // Sincroniza el botón con el estado (por ejemplo, si se quitó la ficha en otra pestaña)
-  function pintarDescarga(boton) {
-    if (boton.dataset.estado === 'descargando') return;
-    var lista = esta('descargas', boton.dataset.descargar);
-    if (lista === (boton.dataset.estado === 'lista')) return;
-    boton.innerHTML = contenidoDescarga(boton.dataset.no, lista);
-    if (lista) { boton.dataset.estado = 'lista'; boton.setAttribute('aria-disabled', 'true'); }
-    else { delete boton.dataset.estado; boton.removeAttribute('aria-disabled'); }
-  }
-
-  function animarDescarga(boton) {
-    if (boton.dataset.estado) return; // descargando o ya descargada: sin dobles clics
-    var act = buscar(boton.dataset.descargar);
-    if (!act) return;
-    if (sinMovimiento.matches) { terminarDescarga(boton, act); return; }
-
-    boton.dataset.estado = 'descargando';
+    var color = colorDelBoton(boton);
+    boton.dataset.estado = 'animando';
     boton.setAttribute('aria-busy', 'true');
-    anunciar('Descargando…');
+    if (opciones.textoCargando) anunciar(opciones.textoCargando);
     var ancho = boton.offsetWidth, alto = boton.offsetHeight;
     var grosor = 2.5, mitad = grosor / 2, cx = ancho / 2, cy = alto / 2;
     boton.style.width = ancho + 'px';
-    boton.classList.add('boton-descarga--cargando');
+    boton.classList.add('boton-animado--cargando');
 
     // El trazo usa el tamaño real del botón; rx = alto / 2 mantiene la píldora
     var rect = ' x="' + mitad + '" y="' + mitad + '" width="' + (ancho - grosor) + '" height="' + (alto - grosor) + '" rx="' + ((alto - grosor) / 2) + '"';
     boton.insertAdjacentHTML('beforeend',
-      '<svg class="boton-descarga__trazo" aria-hidden="true" width="' + ancho + '" height="' + alto + '" viewBox="0 0 ' + ancho + ' ' + alto + '">' +
-        '<rect class="boton-descarga__guia"' + rect + '></rect>' +
-        '<rect class="boton-descarga__linea" pathLength="100"' + rect + '></rect>' +
-        '<path class="boton-descarga__tic" pathLength="100" d="M' + (cx - 8) + ' ' + cy + 'l5.5 5.5 10.5-11"></path>' +
+      '<svg class="boton-animado__trazo" aria-hidden="true" width="' + ancho + '" height="' + alto + '" viewBox="0 0 ' + ancho + ' ' + alto + '">' +
+        '<rect class="boton-animado__guia"' + rect + '></rect>' +
+        '<rect class="boton-animado__linea" pathLength="100"' + rect + '></rect>' +
+        '<path class="boton-animado__tic" pathLength="100" d="M' + (cx - 8) + ' ' + cy + 'l5.5 5.5 10.5-11"></path>' +
       '</svg>');
     var trazo = boton.lastElementChild;
+    trazo.style.setProperty('--trazo', color);
     trazo.style.left = -boton.clientLeft + 'px';
     trazo.style.top = -boton.clientTop + 'px';
 
     setTimeout(function () {
-      boton.classList.add('boton-descarga--completa');
-      setTimeout(function () { terminarDescarga(boton, act); }, CIERRE_TRAZO);
-    }, DESCARGA_SIMULADA);
+      boton.classList.add('boton-animado--completo');
+      setTimeout(function () { terminarBoton(boton, opciones, ancho); }, CIERRE_TRAZO);
+    }, DURACION_TRAZO);
   }
 
-  function terminarDescarga(boton, act) {
-    var antes = boton.offsetWidth;
-    boton.dataset.estado = 'lista';
+  function terminarBoton(boton, opciones, antes) {
+    boton.dataset.estado = 'final';
     boton.removeAttribute('aria-busy');
     boton.setAttribute('aria-disabled', 'true');
-    boton.classList.remove('boton-descarga--cargando', 'boton-descarga--completa');
-    boton.innerHTML = contenidoDescarga(boton.dataset.no, true);
+    boton.classList.remove('boton-animado--cargando', 'boton-animado--completo');
+    boton.innerHTML = '<span data-texto>' + escapar(opciones.textoFinal || '') + '</span> ' + ICONO_TIC_BOTON;
     var espera = 0;
 
     if (!sinMovimiento.matches) {
@@ -526,20 +516,77 @@
       var despues = boton.offsetWidth;
       boton.style.width = antes + 'px';
       void boton.offsetWidth;
-      boton.classList.add('boton-descarga--ajustando');
+      boton.classList.add('boton-animado--ajustando');
       boton.style.width = despues + 'px';
       espera = AJUSTE_ANCHO;
       setTimeout(function () {
         boton.style.width = '';
-        boton.classList.remove('boton-descarga--ajustando');
+        boton.classList.remove('boton-animado--ajustando');
       }, AJUSTE_ANCHO);
     } else {
       boton.style.width = '';
     }
 
-    poner('descargas', act.id, true); // a Mis descargas; los otros botones se sincronizan solos
-    anunciar(TEXTO_DESCARGADA);
-    setTimeout(function () { modalDescarga(act, boton); }, espera);
+    if (opciones.textoFinal) anunciar(opciones.textoFinal);
+    setTimeout(function () { if (opciones.alTerminar) opciones.alTerminar(boton); }, espera);
+  }
+
+  // ---------- Botones de descarga y de la app ----------
+  // Dos acciones usan animarBoton sobre un botón declarativo:
+  //   data-descargar="id": guarda en Mis descargas (guikidd-estado.descargas) y abre «¡Descarga lista!».
+  //   data-app="id": guarda en las misiones enviadas a la app (guikidd-estado.misiones).
+  // Si la actividad ya estaba guardada al abrir la página, el botón aparece directo en su estado final.
+  // Genéralos con plantillas.botonDescarga(actividad, clases, texto) y plantillas.botonApp(actividad).
+  var ACCIONES_ANIMADAS = {
+    descargar: {
+      coleccion: 'descargas', textoCargando: 'Descargando…', textoFinal: 'Ficha descargada',
+      icono: '<span class="boton__punto" aria-hidden="true"></span>',
+      alTerminar: function (boton, act) { modalDescarga(act, boton); }
+    },
+    app: {
+      coleccion: 'misiones', textoCargando: 'Añadiendo a la app…', textoFinal: 'Añadida a la app',
+      icono: ICONO_CELULAR
+    }
+  };
+
+  function contenidoAnimado(accion, textoInicial, final) {
+    var config = ACCIONES_ANIMADAS[accion];
+    return final
+      ? '<span data-texto>' + config.textoFinal + '</span> ' + ICONO_TIC_BOTON
+      : (accion === 'app' ? config.icono + ' ' : '') + '<span data-texto>' + escapar(textoInicial) + '</span>' + (accion === 'app' ? '' : ' ' + config.icono);
+  }
+
+  function botonAnimado(accion, act, clases, textoInicial) {
+    var final = esta(ACCIONES_ANIMADAS[accion].coleccion, act.id);
+    return '<button type="button" class="boton ' + clases + ' boton-animado" data-' + accion + '="' + act.id + '" data-no="' + escapar(textoInicial) + '"' +
+      (final ? ' data-estado="final" aria-disabled="true"' : '') + '>' + contenidoAnimado(accion, textoInicial, final) + '</button>';
+  }
+
+  function botonDescarga(act, clases, textoInicial) { return botonAnimado('descargar', act, clases, textoInicial); }
+  function botonApp(act) { return botonAnimado('app', act, 'boton--app', 'Añadir a la app'); }
+
+  // Sincroniza el botón con el estado (por ejemplo, si se quitó en otra pestaña)
+  function pintarBotonAnimado(boton, accion) {
+    if (boton.dataset.estado === 'animando') return;
+    var final = esta(ACCIONES_ANIMADAS[accion].coleccion, boton.dataset[accion]);
+    if (final === (boton.dataset.estado === 'final')) return;
+    boton.innerHTML = contenidoAnimado(accion, boton.dataset.no, final);
+    if (final) { boton.dataset.estado = 'final'; boton.setAttribute('aria-disabled', 'true'); }
+    else { delete boton.dataset.estado; boton.removeAttribute('aria-disabled'); }
+  }
+
+  function accionAnimada(boton, accion) {
+    var config = ACCIONES_ANIMADAS[accion];
+    var act = buscar(boton.dataset[accion]);
+    if (!act) return;
+    animarBoton(boton, {
+      textoCargando: config.textoCargando,
+      textoFinal: config.textoFinal,
+      alTerminar: function () {
+        poner(config.coleccion, act.id, true); // los otros botones se sincronizan solos
+        if (config.alTerminar) config.alTerminar(boton, act);
+      }
+    });
   }
 
   // Modal «¡Descarga lista!», compartido por todas las páginas. El foco vuelve a `origen`.
@@ -1375,6 +1422,29 @@
   }
   prepararBusqueda();
 
+  // ---------- Acciones apilables (celular) ----------
+  // Bajo 860px, si los botones de un .acciones--apilables no caben en una fila, se apilan a
+  // ancho completo (.acciones--apiladas). Se revisa al cambiar el tamaño o los botones.
+  function prepararAccionesApilables() {
+    var celular = window.matchMedia('(max-width: 859px)');
+    document.querySelectorAll('.acciones--apilables').forEach(function (contenedor) {
+      // Se mide sin la clase y se vuelve a poner en el mismo paso, así el tamaño solo
+      // cambia cuando cambia el resultado y el ResizeObserver no entra en bucle
+      function revisar() {
+        contenedor.classList.remove('acciones--apiladas');
+        if (!celular.matches) return;
+        var tops = Array.prototype.map.call(contenedor.children, function (b) { return b.offsetTop; });
+        var noCaben = tops.some(function (t) { return t !== tops[0]; });
+        contenedor.classList.toggle('acciones--apiladas', noCaben);
+      }
+      new ResizeObserver(revisar).observe(contenedor);
+      new MutationObserver(revisar).observe(contenedor, { childList: true });
+      celular.addEventListener('change', revisar);
+      revisar();
+    });
+  }
+  prepararAccionesApilables();
+
   // ---------- Errores de formulario ----------
   // El mensaje va en el .campo__error que el control nombra en aria-describedby.
   // Al escribir o elegir de nuevo, el error se borra solo.
@@ -1491,8 +1561,9 @@
   }
 
   // ---------- Ingreso: personajes, contador de hijos y contraseña ----------
-  // Los personajes miran el formulario; si la contraseña está oculta y la escriben,
-  // miran hacia otro lado. Con la contraseña visible, las pupilas siguen el texto.
+  // Los personajes miran el formulario y siguen el cursor (o el campo enfocado); si la
+  // contraseña está oculta y la escriben, miran hacia otro lado. Con la contraseña
+  // visible, las pupilas siguen el texto.
   // La contraseña solo se valida (mínimo 6 caracteres): nunca se guarda.
   function prepararIngreso() {
     var form = document.getElementById('form-ingreso');
@@ -1524,6 +1595,47 @@
       clave.focus();
       actualizarMirada();
     });
+
+    // Seguir el cursor: solo en modo «mirar» y con la contraseña oculta; cada ojo recibe --dx y --dy
+    var ojos = svg.querySelectorAll('.ojo');
+    var objetivo = null, pendiente = false;
+    var ALCANCE = 14; // cuánto se mueve la pupila, en unidades del dibujo
+
+    function puedeSeguir() { return svg.classList.contains('mirar') && clave.type !== 'text' && objetivo && !sinMovimiento.matches; }
+
+    function moverPupilas() {
+      pendiente = false;
+      if (!puedeSeguir()) { svg.classList.remove('seguir'); return; }
+      svg.classList.add('seguir');
+      ojos.forEach(function (ojo) {
+        var r = ojo.getBoundingClientRect();
+        var dx = objetivo.x - (r.left + r.width / 2);
+        var dy = objetivo.y - (r.top + r.height / 2);
+        var d = Math.hypot(dx, dy) || 1;
+        var k = Math.min(1, d / 160) * ALCANCE / d; // cerca del ojo se mueve menos
+        var px = dx * k, py = dy * k;
+        // El personaje ámbar tiene el párpado a medio cerrar: su pupila no sube
+        if (ojo.classList.contains('a1') || ojo.classList.contains('a2')) py = Math.max(py, 8);
+        ojo.style.setProperty('--dx', px.toFixed(1) + 'px');
+        ojo.style.setProperty('--dy', py.toFixed(1) + 'px');
+      });
+    }
+    function pedirMovimiento() { if (!pendiente) { pendiente = true; requestAnimationFrame(moverPupilas); } }
+
+    window.addEventListener('pointermove', function (e) { objetivo = { x: e.clientX, y: e.clientY }; pedirMovimiento(); });
+    document.addEventListener('pointerleave', function () { objetivo = null; pedirMovimiento(); });
+    window.addEventListener('blur', function () { objetivo = null; pedirMovimiento(); });
+    // Con teclado o en celular: miran el campo que se está llenando
+    document.addEventListener('focusin', function (e) {
+      if (e.target === clave || !e.target.matches('input, select')) return;
+      var r = e.target.getBoundingClientRect();
+      objetivo = { x: r.left + 40, y: r.top + r.height / 2 };
+      pedirMovimiento();
+    });
+    window.addEventListener('scroll', pedirMovimiento, { passive: true });
+    clave.addEventListener('focus', pedirMovimiento);
+    clave.addEventListener('blur', pedirMovimiento);
+    verClave.addEventListener('click', pedirMovimiento);
 
     // Parpadeo ocasional, solo con movimiento permitido
     setInterval(function () {
@@ -1712,6 +1824,10 @@
     alternarCompletada: function (id) { return alternar('completadas', id); },
     completadas: function () { return listar('completadas'); },
 
+    enLaApp: function (id) { return esta('misiones', id); },
+    misiones: function () { return listar('misiones'); },
+    animarBoton: animarBoton,
+
     pasosMarcados: pasosMarcados,
     alternarPaso: alternarPaso,
     reiniciarPasos: reiniciarPasos,
@@ -1730,6 +1846,6 @@
     pintarBotones: pintarBotones,
     util: { escapar: escapar, marcarError: marcarError, nombresHijos: nombresHijos, edad: edad, cruzaEdad: cruzaEdad, fechaCorta: fechaCorta, chipAcceso: chipAcceso, iconos: ICONOS },
     modalDescarga: modalDescarga,
-    plantillas: { tarjetaArticulo: tarjetaArticulo, tarjetaActividad: tarjetaActividad, botonDescarga: botonDescarga }
+    plantillas: { tarjetaArticulo: tarjetaArticulo, tarjetaActividad: tarjetaActividad, botonDescarga: botonDescarga, botonApp: botonApp }
   };
 })();

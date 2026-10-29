@@ -48,7 +48,7 @@
       <p class="hero__bajada" id="actividad-descripcion"></p>
       <div class="chips" id="actividad-chips"></div>
     </div>
-    <div class="acciones" id="actividad-acciones"></div>
+    <div class="acciones acciones--apilables" id="actividad-acciones"></div>
   </section>
 
   <div class="columnas columnas--pegadas">
@@ -252,7 +252,8 @@
       '<button type="button" class="boton boton--contorno" data-guardar="' + a.id + '" aria-pressed="' + Guikidd.estaGuardado(a.id) +
         '" data-si="Guardada en favoritos" data-no="Guardar en favoritos"><span data-texto>' +
         (Guikidd.estaGuardado(a.id) ? 'Guardada en favoritos' : 'Guardar en favoritos') + '</span> <span class="boton__punto" aria-hidden="true"></span></button>' +
-      Guikidd.plantillas.botonDescarga(a, 'boton--primario', 'Descargar ficha PDF');
+      Guikidd.plantillas.botonDescarga(a, 'boton--primario', 'Descargar ficha PDF') +
+      Guikidd.plantillas.botonApp(a);
 
     document.getElementById('beneficios').innerHTML = (a.beneficios || []).map(function (b) {
       return '<li class="beneficio">' +

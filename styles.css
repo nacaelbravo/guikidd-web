@@ -944,39 +944,53 @@ ul.chips { list-style: none; margin: 0; padding: 0; }
 .pin__ayuda[hidden] { display: none; }
 .pin__ayuda p { margin: 0; }
 
-/* ---------- Microinteracción de descargar ---------- */
-/* app.js (animarDescarga) dibuja el trazo con el tamaño real del botón; la píldora nunca se encoge */
-.boton-descarga { position: relative; justify-content: center; white-space: nowrap; transition: background-color .25s ease, border-color .25s ease, color .25s ease; }
-.boton-descarga > :not(.boton-descarga__trazo) { transition: opacity .2s ease; }
-.boton-descarga--cargando,
-.boton-descarga--cargando:hover { background: transparent; border-color: transparent; cursor: progress; }
-.boton-descarga--cargando > :not(.boton-descarga__trazo) { opacity: 0; }
-.boton-descarga[data-estado="lista"] { cursor: default; }
-.boton--contorno.boton-descarga[data-estado="lista"]:hover { background: transparent; color: var(--texto); }
-.boton--primario.boton-descarga[data-estado="lista"]:hover { background: var(--verde-oscuro); }
-.boton-descarga__icono { flex: none; }
-.boton--chico.boton-descarga { gap: 6px; padding-inline: 13px; }
-.boton--contorno .boton-descarga__icono { color: var(--verde-oscuro); }
-.boton-descarga__trazo { position: absolute; pointer-events: none; overflow: visible; }
-.boton-descarga__trazo rect, .boton-descarga__tic { fill: none; stroke-width: 2.5; stroke-linecap: round; }
-.boton-descarga__guia { stroke: var(--verde-claro); }
-.boton-descarga__linea {
-  stroke: var(--verde-oscuro); stroke-dasharray: 22 78;
-  animation: descarga-recorrido 1.5s linear infinite;
+/* ---------- Microinteracción de botón con trazo ---------- */
+/* app.js (animarBoton) dibuja el trazo con el tamaño real del botón y el color del propio botón
+   (--trazo); la píldora nunca se encoge. La usan «Descargar PDF» y «Añadir a la app». */
+.boton-animado { position: relative; justify-content: center; white-space: nowrap; transition: background-color .25s ease, border-color .25s ease, color .25s ease; }
+.boton-animado > :not(.boton-animado__trazo) { transition: opacity .2s ease; }
+.boton-animado.boton-animado--cargando,
+.boton-animado.boton-animado--cargando:hover { background: transparent; border-color: transparent; filter: none; cursor: progress; }
+.boton-animado--cargando > :not(.boton-animado__trazo) { opacity: 0; }
+.boton-animado[data-estado="final"] { cursor: default; }
+.boton--contorno.boton-animado[data-estado="final"]:hover { background: transparent; color: var(--texto); }
+.boton--primario.boton-animado[data-estado="final"]:hover { background: var(--verde-oscuro); }
+.boton-animado__icono { flex: none; }
+.boton--chico.boton-animado { gap: 6px; padding-inline: 13px; }
+.boton--contorno .boton-animado__icono { color: var(--verde-oscuro); }
+.boton-animado__trazo { position: absolute; pointer-events: none; overflow: visible; }
+.boton-animado__trazo rect, .boton-animado__tic { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+.boton-animado__guia { stroke: var(--trazo); stroke-opacity: .22; }
+.boton-animado__linea {
+  stroke: var(--trazo); stroke-dasharray: 22 78;
+  animation: trazo-recorrido 1.5s linear infinite;
   transition: stroke-dasharray .3s ease;
 }
-.boton-descarga__tic {
-  stroke: var(--verde-oscuro); stroke-linejoin: round;
+.boton-animado__tic {
+  stroke: var(--trazo); stroke-linejoin: round;
   stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .3s ease;
 }
-.boton-descarga--completa .boton-descarga__linea { stroke-dasharray: 100 0; }
-.boton-descarga--completa .boton-descarga__tic { stroke-dashoffset: 0; }
-.boton-descarga--ajustando { transition: width .35s ease, background-color .25s ease, border-color .25s ease; }
-.boton-descarga--ajustando > * { animation: descarga-aparecer .3s ease; }
-@keyframes descarga-recorrido { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
-@keyframes descarga-aparecer { from { opacity: 0; } }
+.boton-animado--completo .boton-animado__linea { stroke-dasharray: 100 0; }
+.boton-animado--completo .boton-animado__tic { stroke-dashoffset: 0; }
+.boton-animado--ajustando { transition: width .35s ease, background-color .25s ease, border-color .25s ease; }
+.boton-animado--ajustando > * { animation: trazo-aparecer .3s ease; }
+@keyframes trazo-recorrido { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+@keyframes trazo-aparecer { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .boton-descarga, .boton-descarga > * { transition: none; }
+  .boton-animado, .boton-animado > * { transition: none; }
+}
+
+/* «Añadir a la app»: morado oscuro para que el texto blanco tenga contraste 4.5:1 */
+.boton--app { background: var(--morado-oscuro); color: var(--blanco); }
+.boton--app:hover { background: var(--morado-oscuro); color: var(--blanco); filter: brightness(.92); }
+.boton--app.boton-animado[data-estado="final"]:hover { filter: none; }
+
+/* Acciones apilables: en celular ocupan todo el ancho; si los botones no caben en una
+   fila, app.js agrega .acciones--apiladas y quedan uno bajo otro a ancho completo */
+@media (max-width: 859px) {
+  .acciones--apilables { align-self: stretch; width: 100%; }
+  .acciones--apilables > .boton { flex: 1 1 auto; justify-content: center; }
+  .acciones--apiladas { flex-direction: column; align-items: stretch; }
 }
 
 /* ---------- Carrusel de tarjetas (celular) ---------- */
@@ -1226,6 +1240,12 @@ html.hoja-abierta, html.hoja-abierta body { overflow: hidden; }
 .ocultar .a1 { transform: translate(572px, 412px); }
 .ocultar .a2 { transform: translate(648px, 412px); }
 .ocultar .a1 .pupila, .ocultar .a2 .pupila { transform: translate(-14px, 15px); }
+
+/* Seguir el cursor: cada ojo recibe --dx y --dy desde app.js (no se activa con movimiento reducido) */
+.mirar.seguir .ojo .pupila {
+  transform: translate(var(--dx, 0px), var(--dy, 0px));
+  transition: transform .12s ease-out;
+}
 
 /* Parpadeo ocasional (app.js lo omite con movimiento reducido) */
 .parpadeo .ojo__abierto { transform: scaleY(.1); }

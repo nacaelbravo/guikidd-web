@@ -116,7 +116,23 @@
     </div>
   </section>
 
-  <!-- 5. Historial -->
+  <!-- 5. Misiones enviadas a la app -->
+  <section class="tarjeta panel-seccion" aria-labelledby="misiones-titulo">
+    <div class="tarjeta__cabecera">
+      <div>
+        <h2 id="misiones-titulo" class="tarjeta__titulo">Misiones en la app</h2>
+        <p class="tarjeta__desc">Actividades que enviaste a la app de <span data-nombre-nino>tu hijo o hija</span> con «Añadir a la app».</p>
+      </div>
+      <span class="chip chip--morado" id="misiones-total">0 misiones</span>
+    </div>
+    <ul class="codigos" id="misiones"></ul>
+    <div id="misiones-vacio" hidden>
+      <p class="sin-resultados__texto">Todavía no hay misiones en la app. Abre una actividad y toca «Añadir a la app».</p>
+      <a href="actividades.html" class="link-subrayado">Explorar actividades</a>
+    </div>
+  </section>
+
+  <!-- 6. Historial -->
   <section class="tarjeta panel-seccion" aria-labelledby="historial-titulo">
     <div class="tarjeta__cabecera">
       <div>
@@ -296,10 +312,26 @@
     document.getElementById('codigos-vacio').hidden = lista.length > 0;
   }
 
+  // Misiones enviadas a la app con «Añadir a la app», de la más reciente a la más antigua
+  function pintarMisiones() {
+    var lista = Guikidd.misiones();
+    document.getElementById('misiones-total').textContent = lista.length + (lista.length === 1 ? ' misión' : ' misiones');
+    document.getElementById('misiones').innerHTML = lista.map(function (m) {
+      var fecha = new Date(m.fecha).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' });
+      return '<li class="codigo">' +
+        '<span class="codigo__datos"><a href="' + Guikidd.enlace(m.item) + '">' + u.escapar(m.item.titulo) + '</a>' +
+        '<span class="mini-tarjeta__meta">Enviada el ' + fecha + '</span></span>' +
+        '<span class="chip chip--neutro">' + u.edad(m.item) + ' · ' + m.item.duracion + ' min</span>' +
+      '</li>';
+    }).join('');
+    document.getElementById('misiones-vacio').hidden = lista.length > 0;
+  }
+
   pintarMetricas();
   pintarColeccion();
   pintarCodigos();
-  Guikidd.alCambiar(function () { pintarMetricas(); pintarColeccion(); pintarCodigos(); });
+  pintarMisiones();
+  Guikidd.alCambiar(function () { pintarMetricas(); pintarColeccion(); pintarCodigos(); pintarMisiones(); });
 </script>
 <script>
   // Exportar las filas visibles del historial como CSV
