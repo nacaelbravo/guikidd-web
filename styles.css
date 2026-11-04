@@ -997,6 +997,55 @@ ul.chips { list-style: none; margin: 0; padding: 0; }
   .acciones--apiladas { flex-direction: column; align-items: stretch; }
 }
 
+/* ---------- Ficha de actividad en PDF ---------- */
+/* Plantilla que arma app.js (generarFicha) y html2pdf.js convierte en PDF tamaño carta.
+   Nunca se muestra en la página: html2pdf la copia en un contenedor propio para dibujarla. */
+.ficha {
+  width: 100%; display: flex; flex-direction: column; gap: 18px;
+  background: var(--blanco); color: var(--texto); font-family: var(--fuente-texto); font-size: 13.5px; line-height: 1.45;
+}
+.ficha p { margin: 0; }
+.ficha ul, .ficha ol { list-style: none; margin: 0; padding: 0; }
+.ficha__encabezado { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; border-bottom: 2px solid var(--divisor); }
+.ficha__marca { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.ficha__logo { font-family: var(--fuente-titulo); font-weight: 800; font-size: 22px; letter-spacing: -0.02em; }
+.ficha__insignia {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: var(--azul-claro); color: var(--azul-oscuro);
+}
+.ficha__antetitulo { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-suave); }
+.ficha__titulo { margin: 0; font-family: var(--fuente-titulo); font-weight: 800; font-size: 31px; line-height: 1.15; letter-spacing: -0.02em; }
+.ficha__datos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.ficha__datos li { padding: 5px 14px; border-radius: 999px; background: var(--crema); font-size: 12.5px; }
+
+/* Espacio visual: imagen de la actividad (2:1) o, más adelante, un código QR */
+.ficha__visual { margin: 0; border-radius: 20px; overflow: hidden; }
+.ficha__imagen { width: 100%; aspect-ratio: 2 / 1; max-height: 230px; background-size: cover; background-position: center; }
+.ficha__visual--qr { align-self: flex-start; width: 132px; padding: 10px; border: 1px solid var(--divisor); border-radius: 16px; }
+
+.ficha__seccion { display: flex; flex-direction: column; gap: 8px; }
+.ficha__subtitulo { margin: 0; font-family: var(--fuente-titulo); font-weight: 800; font-size: 19px; color: var(--verde-oscuro); }
+.ficha__pasos { display: flex; flex-direction: column; gap: 11px; }
+.ficha__paso { display: grid; grid-template-columns: 16px 24px 1fr; gap: 10px; align-items: start; }
+.ficha__casilla { width: 16px; height: 16px; margin-top: 2px; border: 2px solid var(--texto); border-radius: 3px; }
+.ficha__numero {
+  width: 24px; height: 24px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 12px; background: var(--morado-claro); color: var(--morado-oscuro);
+}
+.ficha__paso strong, .ficha__material strong, .ficha__beneficio strong { font-size: 14px; }
+.ficha__paso p { color: var(--texto); }
+.ficha__columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.ficha__materiales, .ficha__beneficios { display: flex; flex-direction: column; gap: 9px; }
+.ficha__material { display: grid; grid-template-columns: 16px 1fr; gap: 10px; align-items: start; }
+.ficha__material p { font-size: 12.5px; color: var(--texto-suave); }
+.ficha__beneficio { padding-left: 10px; border-left: 3px solid var(--ambar); }
+.ficha__beneficio p { font-size: 12.5px; color: var(--texto-suave); }
+.ficha__pie { padding-top: 12px; border-top: 1px solid var(--divisor); font-size: 12px; text-align: center; color: var(--texto-suave); }
+
+/* Aviso bajo un botón animado cuando la tarea falla (por ejemplo, la descarga del PDF) */
+.boton-animado__error { flex-basis: 100%; margin: 0; font-size: 13px; font-weight: 600; color: var(--rojo-oscuro); }
+
 /* ---------- Carrusel de tarjetas (celular) ---------- */
 /* Único bloque de estilos de carrusel: app.js (iniciarCarrusel) agrega la barra «Ver como lista»
    y el indicador; sobre 860px no se muestran */

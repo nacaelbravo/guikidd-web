@@ -437,14 +437,16 @@
   });
 
   // ---------- Microinteracción de botón con trazo (animarBoton) ----------
-  // animarBoton(boton, { textoCargando, textoFinal, alTerminar }) sirve para cualquier botón píldora:
-  // 1) fija el ancho, deja solo el contorno y desvanece el contenido; 2) un trazo recorre el
-  // contorno en bucle mientras dura la acción simulada; 3) el trazo se completa y se dibuja un
-  // tic; 4) vuelve el relleno original con textoFinal y un tic, ajustando el ancho. Recién
-  // entonces llama a alTerminar(boton). El trazo usa el color del propio botón (su relleno o,
-  // si no tiene, su borde). Un aria-live anuncia textoCargando y textoFinal. Con
-  // prefers-reduced-motion pasa directo al estado final. Ignora clics mientras anima.
-  var DURACION_TRAZO = 1500;   // ms: una vuelta del trazo (acción simulada)
+  // animarBoton(boton, { textoCargando, textoFinal, tarea, textoError, alTerminar }) sirve para
+  // cualquier botón píldora: 1) fija el ancho, deja solo el contorno y desvanece el contenido;
+  // 2) un trazo recorre el contorno en bucle mientras corre la tarea (y al menos 1,5 s); 3) el
+  // trazo se completa y se dibuja un tic; 4) vuelve el relleno original con textoFinal y un tic,
+  // ajustando el ancho. Recién entonces llama a alTerminar(boton, resultadoDeLaTarea).
+  // tarea (opcional) es una función que devuelve una promesa: si falla, el botón vuelve a su
+  // estado normal y muestra textoError al final de su fila. El trazo usa el color del propio botón (su
+  // relleno o, si no tiene, su borde). Un aria-live anuncia textoCargando, textoFinal o
+  // textoError. Con prefers-reduced-motion no hay animación. Ignora clics mientras anima.
+  var DURACION_TRAZO = 1500;   // ms: mínimo de una vuelta del trazo
   var CIERRE_TRAZO = 550;      // ms: trazo completo y tic (0,3 s) más una pausa
   var AJUSTE_ANCHO = 350;      // ms: transición del ancho en styles.css
   var ICONO_TIC_BOTON = '<svg class="boton-animado__icono" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>';
@@ -472,12 +474,20 @@
   function animarBoton(boton, opciones) {
     if (boton.dataset.estado) return; // animando o ya en su estado final: sin dobles clics
     opciones = opciones || {};
-    if (sinMovimiento.matches) { terminarBoton(boton, opciones, boton.offsetWidth); return; }
-
+    quitarErrorBoton(boton);
+    var contenidoInicial = boton.innerHTML;
     var color = colorDelBoton(boton);
     boton.dataset.estado = 'animando';
     boton.setAttribute('aria-busy', 'true');
     if (opciones.textoCargando) anunciar(opciones.textoCargando);
+    // La tarea real corre en paralelo con el trazo
+    var tarea = Promise.resolve().then(opciones.tarea || function () {});
+    function fallar(error) { fallarBoton(boton, opciones, contenidoInicial, error); }
+
+    if (sinMovimiento.matches) {
+      tarea.then(function (resultado) { terminarBoton(boton, opciones, boton.offsetWidth, resultado); }, fallar);
+      return;
+    }
     var ancho = boton.offsetWidth, alto = boton.offsetHeight;
     var grosor = 2.5, mitad = grosor / 2, cx = ancho / 2, cy = alto / 2;
     boton.style.width = ancho + 'px';
@@ -496,13 +506,36 @@
     trazo.style.left = -boton.clientLeft + 'px';
     trazo.style.top = -boton.clientTop + 'px';
 
-    setTimeout(function () {
+    var vuelta = new Promise(function (listo) { setTimeout(listo, DURACION_TRAZO); });
+    Promise.all([tarea, vuelta]).then(function (resultados) {
       boton.classList.add('boton-animado--completo');
-      setTimeout(function () { terminarBoton(boton, opciones, ancho); }, CIERRE_TRAZO);
-    }, DURACION_TRAZO);
+      setTimeout(function () { terminarBoton(boton, opciones, ancho, resultados[0]); }, CIERRE_TRAZO);
+    }, fallar);
   }
 
-  function terminarBoton(boton, opciones, antes) {
+  // Si la tarea falla: el botón vuelve a como estaba y aparece el aviso al final de su fila
+  function fallarBoton(boton, opciones, contenidoInicial, error) {
+    if (window.console) console.error(error);
+    delete boton.dataset.estado;
+    boton.removeAttribute('aria-busy');
+    boton.classList.remove('boton-animado--cargando', 'boton-animado--completo');
+    boton.style.width = '';
+    boton.innerHTML = contenidoInicial;
+    var texto = opciones.textoError || 'No se pudo completar, intenta de nuevo';
+    var aviso = document.createElement('p');
+    aviso.className = 'boton-animado__error';
+    aviso.textContent = texto;
+    // Al final de la fila del botón, para no separar los otros botones o links de esa fila
+    boton.parentElement.appendChild(aviso);
+    anunciar(texto);
+  }
+
+  function quitarErrorBoton(boton) {
+    var aviso = boton.parentElement.querySelector(':scope > .boton-animado__error');
+    if (aviso) aviso.remove();
+  }
+
+  function terminarBoton(boton, opciones, antes, resultado) {
     boton.dataset.estado = 'final';
     boton.removeAttribute('aria-busy');
     boton.setAttribute('aria-disabled', 'true');
@@ -528,20 +561,27 @@
     }
 
     if (opciones.textoFinal) anunciar(opciones.textoFinal);
-    setTimeout(function () { if (opciones.alTerminar) opciones.alTerminar(boton); }, espera);
+    setTimeout(function () { if (opciones.alTerminar) opciones.alTerminar(boton, resultado); }, espera);
   }
 
   // ---------- Botones de descarga y de la app ----------
   // Dos acciones usan animarBoton sobre un botón declarativo:
-  //   data-descargar="id": guarda en Mis descargas (guikidd-estado.descargas) y abre «¡Descarga lista!».
+  //   data-descargar="id": genera la ficha en PDF (generarFicha) mientras anima; al terminar el tic
+  //     la descarga como guikidd-[id].pdf, la guarda en Mis descargas (guikidd-estado.descargas)
+  //     y abre «¡Descarga lista!». Si falla, el botón vuelve y avisa «No se pudo descargar…».
   //   data-app="id": guarda en las misiones enviadas a la app (guikidd-estado.misiones).
   // Si la actividad ya estaba guardada al abrir la página, el botón aparece directo en su estado final.
   // Genéralos con plantillas.botonDescarga(actividad, clases, texto) y plantillas.botonApp(actividad).
   var ACCIONES_ANIMADAS = {
     descargar: {
       coleccion: 'descargas', textoCargando: 'Descargando…', textoFinal: 'Ficha descargada',
+      textoError: 'No se pudo descargar, intenta de nuevo',
       icono: '<span class="boton__punto" aria-hidden="true"></span>',
-      alTerminar: function (boton, act) { modalDescarga(act, boton); }
+      tarea: function (act) { return generarFicha(act); },
+      alTerminar: function (boton, act, pdf) {
+        pdf.save(nombreFicha(act));
+        modalDescarga(act, boton);
+      }
     },
     app: {
       coleccion: 'misiones', textoCargando: 'Añadiendo a la app…', textoFinal: 'Añadida a la app',
@@ -582,9 +622,11 @@
     animarBoton(boton, {
       textoCargando: config.textoCargando,
       textoFinal: config.textoFinal,
-      alTerminar: function () {
+      textoError: config.textoError,
+      tarea: config.tarea ? function () { return config.tarea(act); } : null,
+      alTerminar: function (b, resultado) {
+        if (config.alTerminar) config.alTerminar(boton, act, resultado);
         poner(config.coleccion, act.id, true); // los otros botones se sincronizan solos
-        if (config.alTerminar) config.alTerminar(boton, act);
       }
     });
   }
@@ -1433,7 +1475,7 @@
       function revisar() {
         contenedor.classList.remove('acciones--apiladas');
         if (!celular.matches) return;
-        var tops = Array.prototype.map.call(contenedor.children, function (b) { return b.offsetTop; });
+        var tops = Array.prototype.map.call(contenedor.querySelectorAll(':scope > .boton'), function (b) { return b.offsetTop; });
         var noCaben = tops.some(function (t) { return t !== tops[0]; });
         contenedor.classList.toggle('acciones--apiladas', noCaben);
       }
@@ -1444,6 +1486,108 @@
     });
   }
   prepararAccionesApilables();
+
+  // ---------- Ficha de actividad en PDF (sin servidor) ----------
+  // generarFicha(actividad) arma la plantilla .ficha con los datos de datos.js y la convierte
+  // en PDF tamaño carta vertical con html2pdf.js (se carga desde cdnjs solo la primera vez).
+  // Devuelve una promesa con el documento jsPDF; quien la usa lo guarda con pdf.save(nombreFicha(act)).
+  // Todo cabe en una hoja; si no, el contenido sigue en la siguiente sin cortar un paso,
+  // un material ni el bloque de materiales y beneficios.
+  var HTML2PDF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.14.0/html2pdf.bundle.min.js';
+  var HTML2PDF_SRI = 'sha384-EaWTV/aVUkLz3tfwg3+5ycX7Q/d9ET9ruOKUgUuFIRUCfzHO1eo2J62a844iWPmY';
+  var DIRECCION_WEB = 'guikidd-web.vercel.app';
+  var OPCIONES_FICHA = {
+    margin: [12, 14, 12, 14], // mm: arriba, derecha, abajo, izquierda
+    image: { type: 'jpeg', quality: 0.95 },
+    html2canvas: { scale: 2, useCORS: true }, // el fondo blanco se toma de --blanco al generar
+    jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' },
+    pagebreak: { mode: ['css'], avoid: ['.ficha__encabezado', '.ficha__visual', '.ficha__paso', '.ficha__columnas', '.ficha__pie'] }
+  };
+  var cargaHtml2pdf = null;
+
+  function cargarHtml2pdf() {
+    if (window.html2pdf) return Promise.resolve(window.html2pdf);
+    if (!cargaHtml2pdf) {
+      cargaHtml2pdf = new Promise(function (listo, fallo) {
+        var script = document.createElement('script');
+        script.src = HTML2PDF_URL;
+        script.integrity = HTML2PDF_SRI;
+        script.crossOrigin = 'anonymous';
+        script.referrerPolicy = 'no-referrer';
+        script.onload = function () { window.html2pdf ? listo(window.html2pdf) : fallo(new Error('html2pdf.js no quedó disponible')); };
+        script.onerror = function () { cargaHtml2pdf = null; fallo(new Error('No se pudo cargar html2pdf.js')); };
+        document.head.appendChild(script);
+      });
+    }
+    return cargaHtml2pdf;
+  }
+
+  function nombreFicha(act) { return 'guikidd-' + act.id + '.pdf'; }
+
+  // Espacio visual bajo el encabezado (donde la página tiene el video): la imagen de la actividad
+  // si tiene una. Para agregar un código QR más adelante, este es el lugar: devolver aquí
+  // '<figure class="ficha__visual ficha__visual--qr">…</figure>' (los estilos ya lo contemplan).
+  // Sin imagen ni QR no devuelve nada, así que no queda un hueco.
+  function visualFicha(act) {
+    if (!act.imagen) return '';
+    // Como fondo con background-size: cover, porque html2canvas no respeta object-fit
+    return '<figure class="ficha__visual"><div class="ficha__imagen" role="img" aria-label="' + escapar(act.alt || '') + '"' +
+      ' style="background-image: url(\'' + escapar(act.imagen) + '\')"></div></figure>';
+  }
+
+  function plantillaFicha(act) {
+    return '<header class="ficha__encabezado">' +
+        '<div class="ficha__marca">' +
+          '<span class="logo__barras" aria-hidden="true"><span></span><span></span><span></span></span>' +
+          '<span class="ficha__logo">Guikidd<span class="logo__punto">.</span></span>' +
+          '<span class="ficha__insignia">' + ICONOS.escudo + ' Avalado por psicólogos</span>' +
+        '</div>' +
+        '<p class="ficha__antetitulo">Ficha de actividad sin pantallas</p>' +
+        '<h1 class="ficha__titulo">' + escapar(act.titulo) + '</h1>' +
+        '<ul class="ficha__datos">' +
+          '<li><strong>Edad:</strong> ' + edad(act) + '</li>' +
+          '<li><strong>Duración:</strong> ' + act.duracion + ' min</li>' +
+          '<li><strong>Ubicación:</strong> ' + escapar(DATOS.lugares[act.lugar] || '') + '</li>' +
+        '</ul>' +
+      '</header>' +
+      visualFicha(act) +
+      '<section class="ficha__seccion">' +
+        '<h2 class="ficha__subtitulo">Paso a paso</h2>' +
+        '<ol class="ficha__pasos">' + (act.pasos || []).map(function (p, i) {
+          return '<li class="ficha__paso"><span class="ficha__casilla" aria-hidden="true"></span>' +
+            '<span class="ficha__numero">' + (i + 1) + '</span>' +
+            '<div><strong>' + escapar(p.titulo) + '</strong><p>' + escapar(p.texto) + '</p></div></li>';
+        }).join('') + '</ol>' +
+      '</section>' +
+      '<div class="ficha__columnas">' +
+        '<section class="ficha__seccion">' +
+          '<h2 class="ficha__subtitulo">Materiales</h2>' +
+          '<ul class="ficha__materiales">' + (act.materiales || []).map(function (m) {
+            return '<li class="ficha__material"><span class="ficha__casilla" aria-hidden="true"></span>' +
+              '<div><strong>' + escapar(m.nombre) + '</strong>' +
+              (m.alternativa ? '<p>Alternativa casera: ' + escapar(m.alternativa) + '</p>' : '') + '</div></li>';
+          }).join('') + '</ul>' +
+        '</section>' +
+        '<section class="ficha__seccion">' +
+          '<h2 class="ficha__subtitulo">Beneficios</h2>' +
+          '<ul class="ficha__beneficios">' + (act.beneficios || []).map(function (b) {
+            return '<li class="ficha__beneficio"><strong>' + escapar(b.titulo) + '</strong><p>' + escapar(b.texto) + '</p></li>';
+          }).join('') + '</ul>' +
+        '</section>' +
+      '</div>' +
+      '<footer class="ficha__pie">Más actividades sin pantallas en <strong>' + DIRECCION_WEB + '</strong></footer>';
+  }
+
+  function generarFicha(act) {
+    return cargarHtml2pdf().then(function (html2pdf) {
+      var ficha = document.createElement('article');
+      ficha.className = 'ficha';
+      ficha.innerHTML = plantillaFicha(act);
+      var opciones = JSON.parse(JSON.stringify(OPCIONES_FICHA));
+      opciones.html2canvas.backgroundColor = getComputedStyle(document.documentElement).getPropertyValue('--blanco').trim();
+      return html2pdf().set(opciones).from(ficha).toPdf().get('pdf');
+    });
+  }
 
   // ---------- Errores de formulario ----------
   // El mensaje va en el .campo__error que el control nombra en aria-describedby.
@@ -1852,6 +1996,7 @@
     enLaApp: function (id) { return esta('misiones', id); },
     misiones: function () { return listar('misiones'); },
     animarBoton: animarBoton,
+    generarFicha: generarFicha,
 
     pasosMarcados: pasosMarcados,
     alternarPaso: alternarPaso,
