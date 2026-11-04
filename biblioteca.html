@@ -116,10 +116,14 @@
 
   // Cards y pestañas desde datos.js (el guardado lo maneja app.js con data-guardar)
   grilla.innerHTML = articulos.map(function (a) { return Guikidd.plantillas.tarjetaArticulo(a, 'biblioteca'); }).join('');
+  // Un artículo con varias categorías suma en el contador de cada una, pero en «Todos» cuenta una vez
+  function enCategoria(articulo, c) { return (articulo.categorias || []).indexOf(c) !== -1; }
   grupoFiltros.innerHTML =
     '<button type="button" class="filtro" data-categoria="todos" aria-pressed="true">Todos <span class="filtro__total">' + articulos.length + '</span></button>' +
     Object.keys(categorias).map(function (c) {
-      return '<button type="button" class="filtro" data-categoria="' + c + '" aria-pressed="false">' + categorias[c] + '</button>';
+      var total = articulos.filter(function (a) { return enCategoria(a, c); }).length;
+      return '<button type="button" class="filtro" data-categoria="' + c + '" aria-pressed="false">' + categorias[c] +
+        ' <span class="filtro__total">' + total + '</span></button>';
     }).join('');
 
   function contar(n) { return n + (n === 1 ? ' artículo' : ' artículos'); }
@@ -139,7 +143,7 @@
       f.setAttribute('aria-pressed', String(f.dataset.categoria === categoria));
     });
     grilla.querySelectorAll('.articulo').forEach(function (tarjeta) {
-      var mostrar = categoria === 'todos' || tarjeta.dataset.categoria === categoria;
+      var mostrar = categoria === 'todos' || tarjeta.dataset.categorias.split(' ').indexOf(categoria) !== -1;
       tarjeta.hidden = !mostrar;
       if (mostrar) visibles++;
     });

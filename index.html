@@ -185,19 +185,19 @@
   var destacado = Guikidd.articulos().filter(function (a) { return a.destacado; })[0];
   var autor = Guikidd.autor(destacado);
   document.getElementById('destacado').innerHTML =
-    '<div class="destacado__imagen">' +
-      '<span class="forma-1" aria-hidden="true"></span><span class="forma-2" aria-hidden="true"></span><span class="forma-3" aria-hidden="true"></span>' +
-      '<span class="destacado__marcador">[Ilustración del artículo]</span>' +
-    '</div>' +
+    (destacado.imagen
+      ? '<div class="destacado__imagen destacado__imagen--foto">' + u.fotoArticulo(destacado, true) + '</div>'
+      : '<div class="destacado__imagen">' +
+          '<span class="forma-1" aria-hidden="true"></span><span class="forma-2" aria-hidden="true"></span><span class="forma-3" aria-hidden="true"></span>' +
+          '<span class="destacado__marcador">[Ilustración del artículo]</span>' +
+        '</div>') +
     '<div class="destacado__cuerpo">' +
       '<div class="chips"><span class="chip chip--verde">' + destacado.lectura + ' min de lectura</span>' +
-      '<span class="chip chip--morado">' + Guikidd.datos.categorias[destacado.categoria] + '</span></div>' +
+      u.chipsCategorias(destacado, 'chip--morado') + '</div>' +
       '<h3 class="destacado__titulo">' + u.escapar(destacado.titulo) + '</h3>' +
       '<p class="destacado__extracto">' + u.escapar(destacado.descripcion) + '</p>' +
       '<div class="destacado__pie">' +
-        '<div class="autor"><span class="autor__avatar" aria-hidden="true">' + autor.iniciales + '</span>' +
-        '<span class="autor__datos"><span class="autor__nombre">' + autor.nombre + '</span>' +
-        '<span class="autor__rol">' + autor.rol + '</span></span></div>' +
+        u.bloqueAutor(autor) +
         '<a href="' + Guikidd.enlace(destacado) + '" class="boton boton--contorno">Leer artículo <span class="boton__punto" aria-hidden="true"></span></a>' +
       '</div>' +
     '</div>';

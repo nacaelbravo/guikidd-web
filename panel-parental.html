@@ -256,7 +256,7 @@
         '<h3 class="articulo__titulo"><a href="' + enlace + '">' + u.escapar(it.titulo) + '</a></h3>' +
         '<p class="articulo__desc">' + u.escapar(it.descripcion) + '</p>' +
         '<div class="articulo__pie articulo__pie--fila">' +
-          '<span class="mini-tarjeta__meta">' + (esActividad ? 'Edad: ' + u.edad(it) : Guikidd.datos.categorias[it.categoria]) + '</span>' +
+          '<span class="mini-tarjeta__meta">' + (esActividad ? 'Edad: ' + u.edad(it) : u.categoriasDe(it).join(' · ')) + '</span>' +
           '<a href="' + enlace + '" class="link-subrayado">' + (esActividad ? 'Ver guía' : 'Leer') + '</a>' +
         '</div>' +
       '</article>';

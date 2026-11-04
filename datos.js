@@ -299,172 +299,257 @@ window.GUIKIDD_DATOS = {
 
   // Autores reutilizables de los artículos
   autores: {
-    morales: { nombre: 'Dr. Vicente Morales', rol: 'Psicólogo infanto-juvenil', iniciales: 'VM' },
-    fuentes: { nombre: 'Ps. Camila Fuentes', rol: 'Psicóloga educacional', iniciales: 'CF' },
-    soto: { nombre: 'Ps. Andrés Soto', rol: 'Especialista en sueño infantil', iniciales: 'AS' }
+    munzer: { nombre: 'Dra. Tiffany Munzer', rol: 'Pediatra del desarrollo y comportamiento (Academia Americana de Pediatría)', iniciales: 'TM' },
+    minifamily: { nombre: 'MINI Family', rol: '', iniciales: 'MF' },
+    damour: { nombre: 'Dra. Lisa Damour', rol: 'Psicóloga y escritora (portal de crianza de UNICEF)', iniciales: 'LD' },
+    huencheslao: { nombre: 'Sebastián Huencheslao', rol: 'Psicólogo de Fonoinfancia (Chile Crece Contigo)', iniciales: 'SH' },
+    pucv: { nombre: 'Pontificia Universidad Católica de Valparaíso (PUCV)', rol: 'Investigación liderada por Jacqueline Páez Herrera, con Juan Hurtado, grupo eFiDac de la Escuela de Educación Física', iniciales: 'PUCV' },
+    aap: { nombre: 'Academia Americana de Pediatría (AAP)', rol: '', iniciales: 'AAP' }
   },
 
   // Artículos: se crean SOLO aquí; articulo.html?id=… los muestra todos.
-  // validadoPor: completa la frase «Validado por …»
-  // autor: clave de «autores»
+  // categorias: lista de claves de «categorias»; el artículo aparece en el filtro de cada una
+  // validadoPor: (opcional) completa la frase «Validado por …»; sin él no se muestra ese sello
+  // autor: clave de «autores» (rol puede venir vacío)
+  // imagen: (opcional) ruta a imagenes-articulos/<id>.webp, 1200×600 (2:1), máximo 300 KB
+  // alt: descripción breve de lo que muestra la imagen (obligatorio si hay imagen)
   // destacado: artículo principal de Inicio (solo uno)
   // contenido: lista de bloques, en orden. Tipos:
   //   { tipo: 'parrafo', texto: '…' }
   //   { tipo: 'subtitulo', texto: '…' }
-  //   { tipo: 'lista', items: ['…', '…'] }
+  //   { tipo: 'lista', items: ['…', { resaltado: '…', texto: '…' }] }   (resaltado va en negrita, seguido de «:»)
   //   { tipo: 'cita', texto: '…', autor: '…' }   (autor es opcional)
+  //   { tipo: 'destacado', titulo: '…', texto: '…' }   (recuadro, por ejemplo con datos de contacto)
+  // fuentes: (opcional) [{ titulo, organizacion, url }], se muestran en «Para saber más»
   articulos: [
     {
-      id: 'art-grandes-emociones',
-      titulo: 'Navegando las grandes emociones en la infancia media',
-      descripcion: 'Comprendiendo los cambios emocionales repentinos en niños de 6 a 12 años. Aprende a dar espacio a sus sentimientos sin absorberlos, fomentando la resiliencia a través de la observación tranquila.',
-      categoria: 'emociones', lectura: 3, validadoPor: 'psicólogo infantil',
-      color: 'morado', autor: 'morales', destacado: true,
-      contenido: [
-        { tipo: 'parrafo', texto: 'Entre los 6 y los 12 años, niños y niñas viven emociones intensas que todavía no saben nombrar del todo. Un día están felices con un juego y, minutos después, lloran porque algo no resultó como esperaban. No es un retroceso: es parte de cómo el cerebro aprende a regularse.' },
-        { tipo: 'subtitulo', texto: 'Acompañar sin absorber' },
-        { tipo: 'parrafo', texto: 'Acompañar una emoción grande no significa resolverla de inmediato ni contagiarse de ella. Se trata de quedarse cerca, con calma, para que tu hijo o hija sienta que lo que le pasa se puede sostener.' },
-        { tipo: 'lista', items: [
-          'Ponle nombre a lo que ves: «parece que estás muy frustrado».',
-          'Baja tu tono de voz y tu postura antes de hablar.',
-          'Espera a que pase el peak de la emoción para conversar sobre lo ocurrido.',
-          'Valida lo que siente, aunque no estés de acuerdo con lo que hizo.'
-        ] },
-        { tipo: 'cita', texto: 'Un niño que se siente acompañado en su emoción aprende, con el tiempo, a acompañarse a sí mismo.', autor: 'Dr. Vicente Morales' },
-        { tipo: 'subtitulo', texto: 'Observar con tranquilidad' },
-        { tipo: 'parrafo', texto: 'Llevar un registro sencillo de cuándo aparecen las emociones más fuertes (cansancio, hambre, cambios de rutina) ayuda a anticiparlas. Con esa información, la familia puede preparar el terreno antes de que el desborde llegue.' }
-      ]
-    },
-    {
       id: 'art-equilibrio',
-      titulo: 'Equilibrio digital en la infancia',
-      descripcion: 'Estrategias prácticas para gestionar el tiempo de pantalla y fomentar el juego imaginativo en casa, sin estrés.',
-      categoria: 'equilibrio', lectura: 5, validadoPor: 'psicólogo infantil', color: 'verde', autor: 'fuentes',
+      titulo: 'Equilibrio digital: señales de alerta y reglas que sí funcionan',
+      descripcion: 'Cómo saber si las pantallas están desplazando el sueño, el juego o la familia, y qué acuerdos ayudan a recuperar el equilibrio.',
+      categorias: ['equilibrio'], lectura: 3, color: 'verde', autor: 'minifamily',
+      imagen: 'imagenes-articulos/art-equilibrio.webp',
+      alt: 'Ilustración de una familia acostada en la cama bajo una frazada azul: dos adultos y dos niños se abrazan y ríen junto a un perro blanco.',
       contenido: [
-        { tipo: 'parrafo', texto: 'Las pantallas son parte de la vida familiar y no se trata de eliminarlas. El desafío es que convivan con el juego libre, el movimiento y el descanso, sin que una actividad desplace a las demás.' },
-        { tipo: 'subtitulo', texto: 'Más que contar minutos' },
-        { tipo: 'parrafo', texto: 'El tiempo frente a la pantalla importa, pero también importa qué se ve, con quién y en qué momento del día. Media hora de un video compartido y conversado no es lo mismo que media hora de contenido sin fin antes de dormir.' },
+        { tipo: 'parrafo', texto: 'El equilibrio digital no significa eliminar las pantallas. Significa que la tecnología no ocupe el lugar del sueño, el movimiento, los amigos y el juego creativo. Por eso, además de cuánto tiempo, conviene preguntarse para qué la usa tu hijo, en qué momento del día y qué deja de hacer por estar frente a ella.' },
+        { tipo: 'subtitulo', texto: 'Preguntas para revisar en casa' },
         { tipo: 'lista', items: [
-          'Definan juntos momentos sin pantallas, como las comidas o la última hora antes de dormir.',
-          'Tengan a mano materiales simples para jugar: papel, lápices, bloques o disfraces.',
-          'Usen un aviso amable cinco minutos antes de apagar, en lugar de un corte brusco.',
-          'Revisen en familia qué contenidos les hacen bien y cuáles los dejan inquietos.'
+          '¿Duerme bien?',
+          '¿Tiene tiempo para jugar de forma activa?',
+          '¿Se junta con amigos en persona?',
+          '¿Puede dejar la pantalla cuando se lo piden?',
+          '¿Sigue disfrutando actividades sin pantallas?'
         ] },
-        { tipo: 'subtitulo', texto: 'El aburrimiento también es valioso' },
-        { tipo: 'parrafo', texto: 'Cuando no hay una pantalla disponible, es normal que aparezca el «estoy aburrido». Ese momento incómodo suele ser la antesala de un juego inventado. Resiste la tentación de resolverlo de inmediato.' },
-        { tipo: 'cita', texto: 'El objetivo no es la pantalla cero, sino que la pantalla no sea la única opción.' }
-      ]
-    },
-    {
-      id: 'art-rabietas',
-      titulo: 'Rabietas y regulación emocional',
-      descripcion: 'Herramientas respetuosas para acompañar desbordes emocionales sin recurrir a premios ni castigos.',
-      categoria: 'emociones', lectura: 4, validadoPor: 'psicólogo infantil', color: 'morado', autor: 'morales',
-      contenido: [
-        { tipo: 'parrafo', texto: 'Una rabieta no es un desafío a la autoridad: es la señal de que la emoción superó la capacidad de manejarla en ese momento. Premiar el fin del llanto o castigar el desborde puede cortar la conducta, pero no enseña a regularse.' },
-        { tipo: 'subtitulo', texto: 'Durante la rabieta' },
+        { tipo: 'subtitulo', texto: 'Señales de desequilibrio' },
         { tipo: 'lista', items: [
-          'Asegura que nadie se haga daño y retira objetos peligrosos.',
-          'Usa pocas palabras; en pleno desborde, las explicaciones largas no se escuchan.',
-          'Ofrece tu presencia: «estoy aquí, te espero».',
-          'Respira lento y de forma visible: la calma también se contagia.'
+          'Le cuesta dormir o usa el teléfono a escondidas después de acostarse.',
+          'Se enoja, llora o queda de mal humor por mucho rato al apagar la pantalla.',
+          'Pierde interés por dibujar, jugar afuera o los juegos de mesa.',
+          'Baja su concentración o su rendimiento en el colegio.'
         ] },
-        { tipo: 'subtitulo', texto: 'Después, cuando vuelve la calma' },
-        { tipo: 'parrafo', texto: 'Ese es el momento para conversar. Pregunta qué sintió, ayúdale a ponerle nombre y busquen juntos qué podría hacer la próxima vez: apretar un cojín, pedir un abrazo o ir a un rincón tranquilo.' },
-        { tipo: 'cita', texto: 'Los límites se mantienen; lo que cambia es la forma de sostenerlos.', autor: 'Dr. Vicente Morales' }
-      ]
-    },
-    {
-      id: 'art-pantallas',
-      titulo: 'Cómo hablar de pantallas sin pelear',
-      descripcion: 'Pautas de comunicación asertiva para acordar normas claras y compartidas en el uso de dispositivos.',
-      categoria: 'comunicacion', lectura: 3, validadoPor: 'psicólogo infantil', color: 'ambar', autor: 'fuentes',
-      contenido: [
-        { tipo: 'parrafo', texto: 'Muchas peleas por las pantallas parten igual: un adulto pide apagar y un niño que está en medio de algo importante para él. Cambiar el momento y la forma de la conversación hace una gran diferencia.' },
-        { tipo: 'subtitulo', texto: 'Conversar antes, no durante' },
-        { tipo: 'parrafo', texto: 'Las reglas se acuerdan en un momento tranquilo, no cuando el juego está en su mejor parte. Pregunta qué le gusta de lo que ve o juega: mostrar interés abre la puerta a negociar.' },
+        { tipo: 'parrafo', texto: 'Una señal aislada no es motivo de alarma. Lo importante es si se repite durante varias semanas.' },
+        { tipo: 'subtitulo', texto: 'Acuerdos familiares que ayudan' },
+        { tipo: 'parrafo', texto: 'Las reglas funcionan mejor cuando son simples, se explican y valen para toda la familia, adultos incluidos.' },
         { tipo: 'lista', items: [
-          'Describe lo que observas sin juzgar: «llevas un buen rato con la tablet».',
-          'Explica el motivo del límite en una frase corta.',
-          'Ofrece alternativas concretas: «¿terminas este nivel y salimos a la plaza?».',
-          'Cumple lo acordado también como adulto.'
+          'Sin pantallas en las comidas.',
+          'Dormitorio sin pantallas: el cargador se queda en el living.',
+          'Pantallas apagadas una hora antes de dormir.',
+          'Un día a la semana sin pantallas, con un panorama alternativo.'
         ] },
-        { tipo: 'cita', texto: 'Cuando los niños participan en crear una regla, es mucho más probable que la respeten.' }
+        { tipo: 'subtitulo', texto: 'Si hay rabieta al apagar' },
+        { tipo: 'parrafo', texto: 'Es una reacción esperable. Avisa cinco minutos antes, mantén la calma, cumple lo acordado y sé constante: con el tiempo, las reacciones suelen disminuir. Las aplicaciones de control parental pueden ayudar, pero funcionan mejor como apoyo a la conversación que como única estrategia.' },
+        { tipo: 'parrafo', texto: 'Lo que más ayuda es tener alternativas atractivas: un niño con algo entretenido que hacer necesita menos la pantalla.' }
+      ],
+      fuentes: [
+        { titulo: '¿Cuándo es demasiado tiempo de pantalla para los niños?', organizacion: 'Blog de MINI Family, 17 de junio de 2026', url: 'https://minifamily.eu/es/blogs/explorar/balance-de-tecnologia-born' }
       ]
     },
     {
       id: 'art-rutinas',
-      titulo: 'Rutinas nocturnas y desconexión tecnológica',
-      descripcion: 'Cómo la luz de las pantallas afecta el descanso infantil y hábitos prácticos para una transición tranquila hacia el sueño.',
-      categoria: 'sueno', lectura: 6, validadoPor: 'especialista en sueño', color: 'morado', autor: 'soto',
+      titulo: '12 acuerdos para una rutina digital sana en familia',
+      descripcion: 'Momentos sin pantallas, conversaciones frecuentes y señales de alerta: doce ideas para ordenar la tecnología en la rutina familiar.',
+      categorias: ['sueno'], lectura: 4, color: 'morado', autor: 'aap',
+      imagen: 'imagenes-articulos/art-rutinas.webp',
+      alt: 'Ilustración de una mujer que usa un computador en el living mientras un niño la abraza por la espalda desde el sillón.',
       contenido: [
-        { tipo: 'parrafo', texto: 'Dormir bien es la base de la atención, el ánimo y el aprendizaje. Las pantallas en la noche dificultan el descanso por dos razones: la luz que emiten y la activación que generan sus contenidos.' },
-        { tipo: 'subtitulo', texto: 'Una hora de transición' },
-        { tipo: 'parrafo', texto: 'Apagar los dispositivos alrededor de una hora antes de dormir le da tiempo al cuerpo para prepararse. Esa hora puede tener su propio ritual, siempre en el mismo orden.' },
+        { tipo: 'parrafo', texto: 'La tecnología es parte del día a día de cualquier familia. La clave está en que tenga su lugar dentro de la rutina, sin quitarle espacio al descanso, la comida o el tiempo juntos. Estas son doce ideas de la Academia Americana de Pediatría, ordenadas para llevarlas a la práctica.' },
+        { tipo: 'subtitulo', texto: 'Ordenar la rutina' },
         { tipo: 'lista', items: [
-          'Baño o lavado de cara y dientes.',
-          'Luz tenue en la pieza.',
-          'Un cuento, una conversación o un juego tranquilo.',
-          'Los dispositivos cargan fuera del dormitorio.'
+          { resaltado: 'Hagan un plan familiar', texto: 'acuerden juntos las reglas y planifiquen actividades sin pantallas que quieran repetir.' },
+          { resaltado: 'Definan momentos sin pantallas', texto: 'las comidas y la hora de dormir son los primeros candidatos. A los niños les ayudan las rutinas predecibles y los temporizadores para saber cuándo termina el tiempo.' },
+          { resaltado: 'Den el ejemplo', texto: 'revisen sus propios hábitos. Si usan el celular frente a sus hijos, cuéntenles para qué.' },
+          { resaltado: 'Elijan bien el contenido', texto: 'busquen programas y juegos de calidad para disfrutar en familia, y enseñen a reconocer cuándo algo no vale la pena.' }
         ] },
-        { tipo: 'subtitulo', texto: 'Constancia antes que perfección' },
-        { tipo: 'parrafo', texto: 'Habrá noches en que la rutina no resulte. Lo importante es volver a ella al día siguiente; la repetición es lo que convierte el ritual en una señal de que llegó la hora de descansar.' },
-        { tipo: 'cita', texto: 'La rutina nocturna no empieza en la cama, empieza cuando se apaga la última pantalla.', autor: 'Ps. Andrés Soto' }
+        { tipo: 'subtitulo', texto: 'Conversar en el camino' },
+        { tipo: 'lista', items: [
+          { resaltado: 'Hablen seguido de lo que hacen en internet', texto: 'lo entretenido que descubrieron y también lo difícil.' },
+          { resaltado: 'Pregunten por las redes sociales desde temprano', texto: 'no hace falta ser experto, basta con preguntar cómo se sienten al usarlas.' },
+          { resaltado: 'Estén disponibles', texto: 'que sepan que pueden contarles un problema en línea, aunque sientan vergüenza.' },
+          { resaltado: 'Distingan lo real de lo editado', texto: 'ayúdenles a reconocer la publicidad y a los influencers que solo buscan atención.' },
+          { resaltado: 'Conecten pantallas y emociones', texto: 'lo que vemos en línea cambia cómo nos sentimos, a niños y adultos.' }
+        ] },
+        { tipo: 'subtitulo', texto: 'Cuidar y estar atentos' },
+        { tipo: 'lista', items: [
+          { resaltado: 'Revisen la configuración', texto: 'al abrir una cuenta o un juego nuevo, activen la privacidad más segura y acuerden con quién puede chatear y si puede comprar.' },
+          { resaltado: 'Atentos a las señales de alerta', texto: 'discusiones constantes por los dispositivos, desinterés por otras actividades o pantallas que interfieren con el juego, la comida o el sueño.' },
+          { resaltado: 'Piensen bien el primer celular', texto: 'no hay una edad única. Consideren su madurez y cómo ha usado los dispositivos hasta ahora.' }
+        ] },
+        { tipo: 'subtitulo', texto: 'Para cuidar el sueño' },
+        { tipo: 'parrafo', texto: 'De todas estas ideas, dos protegen directamente el descanso: dejar la hora de dormir como un momento sin pantallas y estar atentos si los dispositivos empiezan a quitarle horas de sueño.' }
+      ],
+      fuentes: [
+        { titulo: 'Los niños y la tecnología: 12 consejos para padres en la era digital', organizacion: 'HealthyChildren.org, Academia Americana de Pediatría, actualizado el 13 de febrero de 2024', url: 'https://www.healthychildren.org/Spanish/family-life/Media/Paginas/Tips-for-Parents-Digital-Age.aspx' }
       ]
     },
     {
-      id: 'art-acuerdos',
-      titulo: 'Acuerdos digitales colaborativos',
-      descripcion: 'Metodologías participativas para que niños de 6 a 12 años se involucren en sus propios límites de uso.',
-      categoria: 'limites', lectura: 5, validadoPor: 'psicólogo infantil', color: 'ambar', autor: 'fuentes',
+      id: 'art-mas-que-contar-minutos',
+      titulo: 'Más que contar minutos: cómo acompañar a tus hijos en el mundo digital',
+      descripcion: 'La Academia Americana de Pediatría propone dejar de mirar solo el reloj y fijarse en la calidad, el contexto y la conversación en familia.',
+      categorias: ['equilibrio', 'sueno'], lectura: 4, color: 'verde', autor: 'munzer', destacado: true,
+      imagen: 'imagenes-articulos/art-mas-que-contar-minutos.webp',
+      alt: 'Ilustración de dos hombres que miran un libro ilustrado junto a un bebé, en un living con juguetes.',
       contenido: [
-        { tipo: 'parrafo', texto: 'Un acuerdo digital es una lista breve de reglas que la familia crea en conjunto y deja a la vista. A diferencia de una prohibición impuesta, invita a niños y niñas a pensar en su propio uso.' },
-        { tipo: 'subtitulo', texto: 'Cómo armarlo en familia' },
+        { tipo: 'parrafo', texto: 'Durante años, la pregunta fue cuántas horas de pantalla son demasiadas. La Academia Americana de Pediatría (AAP) actualizó su mirada en 2026: el tiempo sigue importando, pero también importa qué ven nuestros hijos, en qué momento del día y si estamos con ellos.' },
+        { tipo: 'subtitulo', texto: 'Las pantallas no son neutras' },
+        { tipo: 'parrafo', texto: 'Muchas aplicaciones y plataformas están diseñadas para que sigamos mirando. La reproducción automática, el contenido que nunca se acaba y las recompensas por entrar cada día compiten directamente con el sueño, el juego y el tiempo en familia. Algunas incluso premian a los niños solo por iniciar sesión.' },
+        { tipo: 'subtitulo', texto: 'Qué puede pasar entre los 6 y los 12 años' },
+        { tipo: 'parrafo', texto: 'Según la AAP, el uso excesivo en la edad escolar se asocia con:' },
         { tipo: 'lista', items: [
-          'Elijan un momento tranquilo y con tiempo para conversar.',
-          'Pregunten qué les gusta de las pantallas y qué les molesta.',
-          'Escriban pocas reglas, en positivo: «usamos la tablet en el living».',
-          'Acuerden qué pasa si no se cumple, sin castigos desproporcionados.',
-          'Firmen el acuerdo y péguenlo en un lugar visible.'
+          'Problemas para dormir y menor rendimiento escolar.',
+          'Más dificultad para mantener la atención.',
+          'Menos actividad física y menos tiempo con amigos y familia.',
+          'Mayor riesgo de aumento de peso.'
         ] },
-        { tipo: 'subtitulo', texto: 'Revisarlo cada cierto tiempo' },
-        { tipo: 'parrafo', texto: 'Las necesidades cambian con la edad y con el calendario escolar. Revisar el acuerdo cada uno o dos meses permite ajustarlo y reconocer los avances.' },
-        { tipo: 'cita', texto: 'Un límite que se entiende es un límite que se puede sostener.' }
+        { tipo: 'subtitulo', texto: 'No es solo tarea de la familia' },
+        { tipo: 'parrafo', texto: 'La AAP reconoce que muchas familias tienen jornadas largas y pocos espacios seguros para jugar. Por eso plantea que proteger a los niños es una responsabilidad compartida entre familias, escuelas, profesionales de la salud, empresas tecnológicas y quienes hacen las leyes. Si te cuesta poner límites, no estás fallando: el entorno está diseñado para que cueste.' },
+        { tipo: 'subtitulo', texto: 'Ideas para empezar en casa' },
+        { tipo: 'lista', items: [
+          { resaltado: 'Arma un plan familiar de pantallas', texto: 'acuerden juntos cuándo, dónde y para qué se usan.' },
+          { resaltado: 'Vean y jueguen juntos', texto: 'es la mejor forma de saber qué consumen. Una tablet familiar compartida funciona mejor que una personal.' },
+          { resaltado: 'Elijan contenido de calidad', texto: 'historias que enseñen a convivir, refuercen lo que aprenden en el colegio o inviten a jugar.' },
+          { resaltado: 'Conversen seguido', texto: 'ayúdales a reconocer la publicidad y a cuidar sus datos personales.' },
+          { resaltado: 'Da el ejemplo', texto: 'deja el teléfono durante las comidas y antes de dormir.' },
+          { resaltado: 'Reserva espacios sin pantallas', texto: 'el dormitorio y la mesa son un buen punto de partida, sobre todo la hora antes de acostarse.' }
+        ] },
+        { tipo: 'parrafo', texto: 'La tecnología llegó para quedarse. Con conversación y acuerdos claros, puede sumar al bienestar de tus hijos en vez de restarle.' }
+      ],
+      fuentes: [
+        { titulo: 'Cómo ayudar a los niños a crecer en un mundo digital: explicación de la política de la AAP', organizacion: 'HealthyChildren.org, Academia Americana de Pediatría, 20 de enero de 2026', url: 'https://www.healthychildren.org/Spanish/family-life/Media/Paginas/helping-kids-thrive-in-a-digital-world-AAP-policy-explained.aspx' }
       ]
     },
     {
-      id: 'art-juego-libre',
-      titulo: 'Juego no estructurado frente a estímulos digitales',
-      descripcion: 'El valor del aburrimiento creativo y cómo propiciar espacios sin pantallas para el desarrollo cognitivo autónomo.',
-      categoria: 'equilibrio', lectura: 7, validadoPor: 'psicólogo infantil', color: 'verde', autor: 'morales',
+      id: 'art-pantallas-y-bienestar',
+      titulo: 'Pantallas y bienestar: tres formas de ayudar a tu hijo a encontrar el equilibrio',
+      descripcion: 'Conversar con curiosidad, cuidar las otras actividades y dar el ejemplo ayuda más que prohibir.',
+      categorias: ['emociones'], lectura: 3, color: 'morado', autor: 'damour',
+      imagen: 'imagenes-articulos/art-pantallas-y-bienestar.webp',
+      alt: 'Ilustración de una familia en la cocina: dos adultos y dos niños preparan juntos una comida en el mesón.',
       contenido: [
-        { tipo: 'parrafo', texto: 'El juego no estructurado es el que inventan los propios niños, sin reglas impuestas por un adulto ni por una aplicación. En él practican la creatividad, la negociación y la resolución de problemas.' },
-        { tipo: 'subtitulo', texto: 'Por qué importa' },
-        { tipo: 'parrafo', texto: 'Los estímulos digitales suelen ofrecer recompensas rápidas y caminos ya definidos. El juego libre, en cambio, obliga a decidir qué hacer, con qué y cómo, lo que fortalece la autonomía y la tolerancia a la frustración.' },
-        { tipo: 'lista', items: [
-          'Cajas de cartón, telas y cojines para construir refugios.',
-          'Materiales de arte sin una instrucción fija.',
-          'Tiempo al aire libre, aunque sea en el patio o la plaza más cercana.',
-          'Espacios donde se pueda desordenar sin retos inmediatos.'
-        ] },
-        { tipo: 'cita', texto: 'Cuando un niño dice «no tengo nada que hacer», está a punto de inventar algo.', autor: 'Dr. Vicente Morales' }
+        { tipo: 'parrafo', texto: 'Las redes sociales y los videojuegos están hechos para captar la atención, y a los niños y jóvenes les cuesta mucho dejarlos. La psicóloga Lisa Damour propone tres caminos para ayudarles a lograr una relación más sana con las pantallas. Aunque los plantea pensando en adolescentes, sirven también para empezar a construir ese equilibrio desde la edad escolar.' },
+        { tipo: 'subtitulo', texto: '1. Pregunta con curiosidad, no con juicio' },
+        { tipo: 'parrafo', texto: 'En vez de partir con un reto, pregúntale qué le gusta y qué no le gusta de lo que hace en sus dispositivos, y cómo se siente después de cada actividad. Hay usos que le hacen bien, como aprender con videos o mantener contacto con amigos. Esa conversación genera confianza y hace más fácil acordar límites juntos.' },
+        { tipo: 'subtitulo', texto: '2. Que la pantalla no ocupe el lugar de lo demás' },
+        { tipo: 'parrafo', texto: 'Más que pelear contra la pantalla, conviene impulsar lo que le hace bien: el estudio, los encuentros en persona, ayudar en casa y moverse. Los niños que tienen espacio para esas actividades suelen tener una relación más equilibrada con la tecnología.' },
+        { tipo: 'subtitulo', texto: '3. Da el ejemplo' },
+        { tipo: 'parrafo', texto: 'Los hijos observan lo que hacemos casi tanto como escuchan lo que decimos. Si nuestros hábitos son sanos, será más fácil que acepten las normas. Una buena medida para toda la familia: dejar los dispositivos fuera del dormitorio en la noche, porque dormir bien es clave para la salud física y emocional.' },
+        { tipo: 'parrafo', texto: 'Cuando las reglas valen para todos, los niños las viven como una forma de cuidado compartido y no como un castigo.' }
+      ],
+      fuentes: [
+        { titulo: 'Cómo controlar el tiempo frente a las pantallas', organizacion: 'UNICEF, portal de crianza, sección Salud mental', url: 'https://www.unicef.org/parenting/es/salud-mental/como-controlar-tiempo-frente-pantallas' }
       ]
     },
     {
-      id: 'art-frustracion',
-      titulo: 'Cómo conversar cuando aparece la frustración',
-      descripcion: 'Herramientas para acompañar desbordes emocionales sin recurrir a las pantallas.',
-      categoria: 'emociones', lectura: 5, validadoPor: 'psicólogo infantil', color: 'morado', autor: 'fuentes',
+      id: 'art-la-mirada-que-la-pantalla-no-reemplaza',
+      titulo: 'La mirada que la pantalla no reemplaza',
+      descripcion: 'Los niños aprenden a regularse cuando un adulto los acompaña. Por qué el vínculo humano es la base de un uso sano de las pantallas.',
+      categorias: ['emociones'], lectura: 3, color: 'morado', autor: 'huencheslao',
+      imagen: 'imagenes-articulos/art-la-mirada-que-la-pantalla-no-reemplaza.webp',
+      alt: 'Ilustración de una mujer y una niña que juntan sus narices con los ojos cerrados, mientras un niño dibuja a su lado en la mesa.',
       contenido: [
-        { tipo: 'parrafo', texto: 'Frente a un niño frustrado, la pantalla suele ser una salida rápida: lo calma en minutos. Pero si se vuelve la única herramienta, se pierde la oportunidad de que aprenda a atravesar la frustración.' },
-        { tipo: 'subtitulo', texto: 'Tres pasos para conversar' },
+        { tipo: 'parrafo', texto: 'Para crecer seguros, los niños necesitan adultos que los miren, los cuiden y respondan a lo que sienten. Esa mirada les ayuda a entender el mundo y a reconocerse a sí mismos. Una pantalla, en cambio, solo devuelve lo que tiene enfrente: no conversa, no consuela y no se da cuenta de cómo está el niño.' },
+        { tipo: 'subtitulo', texto: 'El vínculo va primero' },
+        { tipo: 'parrafo', texto: 'UNICEF destaca que las interacciones sensibles con adultos disponibles favorecen el desarrollo emocional, social y cognitivo. Cuando la pantalla reemplaza ese vínculo, el niño pierde la oportunidad de aprender a calmarse y a regularse con la ayuda de otro.' },
+        { tipo: 'subtitulo', texto: 'Normas claras y coherentes' },
+        { tipo: 'parrafo', texto: 'El acceso a la tecnología no debería manejarse con reglas que cambian según el día. Cuando los adultos son constantes, los niños aprenden de a poco a tolerar los límites, y eso también es parte de su desarrollo emocional.' },
+        { tipo: 'subtitulo', texto: 'En la edad escolar: acompañar y conversar' },
+        { tipo: 'parrafo', texto: 'Al entrar al colegio, la tecnología abre nuevas posibilidades para comunicarse, aprender y entretenerse. Es el momento de conversar sobre:' },
         { tipo: 'lista', items: [
-          'Reconocer: «esto te está costando mucho».',
-          'Preguntar: «¿qué parte es la más difícil?».',
-          'Proponer: «¿lo intentamos de otra forma o hacemos una pausa?».'
+          'Por qué cuidar la información personal en internet.',
+          'Quién es una persona confiable y quién no.',
+          'Cómo distinguir lo real de lo inventado.',
+          'Dónde buscar información confiable.'
         ] },
-        { tipo: 'parrafo', texto: 'No siempre habrá una solución inmediata, y está bien. Lo importante es que tu hijo o hija sepa que puede sentirse frustrado y seguir intentándolo con tu apoyo.' },
-        { tipo: 'cita', texto: 'La frustración bien acompañada se transforma en perseverancia.' }
+        { tipo: 'subtitulo', texto: 'Equilibrio entre la vida en línea y fuera de ella' },
+        { tipo: 'parrafo', texto: 'No existe una cantidad de pantalla perfecta para todos. Es natural que el uso aumente con la edad, pero no debería impedir que tu hijo aprenda, converse y se divierta de otras maneras.' },
+        { tipo: 'destacado', titulo: '¿Necesitas orientación?', texto: 'Fonoinfancia ofrece apoyo psicológico gratuito a familias y cuidadores, de lunes a viernes de 09:30 a 19:00, al 800 200 818 o por chat en fonoinfancia.cl.' }
+      ],
+      fuentes: [
+        { titulo: 'Niñez y uso de pantallas, rol de la familia: acompañar, normas y corresponsabilidad', organizacion: 'Chile Crece Contigo, Ministerio de Desarrollo Social y Familia', url: 'https://www.crececontigo.gob.cl/columna/ninez-y-uso-de-pantallas-rol-de-la-familia-acompanar-normas-y-corresponsabilidad/' }
+      ]
+    },
+    {
+      id: 'art-menos-pantalla-mas-movimiento',
+      titulo: 'Menos pantalla, más movimiento: lo que reveló un estudio en niños chilenos',
+      descripcion: 'Un estudio de la PUCV en 206 niños de 8 a 10 años encontró que, a más tiempo de pantalla, menor desarrollo motor.',
+      categorias: ['limites'], lectura: 3, color: 'ambar', autor: 'pucv',
+      imagen: 'imagenes-articulos/art-menos-pantalla-mas-movimiento.webp',
+      alt: 'Ilustración de una niña que aprende a andar en bicicleta con rueditas en un parque, acompañada por dos adultos.',
+      contenido: [
+        { tipo: 'parrafo', texto: 'Correr, saltar, lanzar y atrapar parecen juegos simples, pero son la base del desarrollo motor. Y ese desarrollo está ligado al aprendizaje, a la forma de relacionarse con otros y a las emociones. Un equipo de la Pontificia Universidad Católica de Valparaíso estudió cómo influyen las pantallas en estas habilidades.' },
+        { tipo: 'subtitulo', texto: 'Lo que encontraron' },
+        { tipo: 'lista', items: [
+          'Evaluaron a 206 niños y niñas de 3.° y 4.° básico.',
+          'El 52% quedó en niveles muy deficientes, deficientes o promedio bajo en locomoción y control de objetos. Ninguno alcanzó los niveles superiores.',
+          'Quienes pasaban más tiempo frente al televisor, el computador y las consolas tenían menor desarrollo motor.',
+          'El uso de pantallas aumentaba aún más los fines de semana.',
+          'Las niñas mostraron mejor desarrollo motor, lo que los investigadores asocian a que pasaban menos tiempo sentadas frente a consolas y computadores.'
+        ] },
+        { tipo: 'subtitulo', texto: 'Poner límites sin pelear' },
+        { tipo: 'parrafo', texto: 'Estos resultados no buscan asustar, sino dar una razón concreta para cuidar el equilibrio. Un límite funciona mejor cuando no se vive como castigo, sino como un cambio por algo que también entretiene:' },
+        { tipo: 'lista', items: [
+          { resaltado: 'Cambia en vez de quitar', texto: 'en lugar de “se acabó la tablet”, propone “vamos a jugar a la pelota antes de comer”.' },
+          { resaltado: 'Explica el porqué', texto: 'cuéntale que moverse le ayuda a crecer fuerte, a concentrarse y a aprender.' },
+          { resaltado: 'Cuida los fines de semana', texto: 'es cuando más aumenta el uso. Planifica un panorama activo, aunque sea corto.' },
+          { resaltado: 'Juega con tu hijo', texto: 'lanzar una pelota, saltar la cuerda o hacer una carrera en el patio estimula justamente las habilidades que evalúa el estudio.' }
+        ] },
+        { tipo: 'parrafo', texto: 'Los investigadores llaman a promover el equilibrio entre pantallas y actividad física, y a crear recomendaciones propias para Chile, ya que la realidad de las familias del país es distinta a la de otros lugares.' }
+      ],
+      fuentes: [
+        { titulo: 'Académicos advierten sobre impacto del uso reiterado de pantallas en el desarrollo motor de niños', organizacion: 'Pontificia Universidad Católica de Valparaíso. Estudio: “Relación entre el uso de pantallas y el desarrollo motor de niños y niñas de 8 a 10 años de edad”', url: 'https://www.pucv.cl/pucv/noticias/destacadas/academicos-advierten-sobre-impacto-del-uso-reiterado-de-pantallas-en-el' },
+        { titulo: 'Reproducción de la nota en Radio Nuevo Mundo', organizacion: 'Radio Nuevo Mundo, septiembre de 2025', url: 'https://radionuevomundo.cl/2025/09/academicos-advierten-el-impacto-negativo-que-tiene-en-el-desarrollo-motor-de-los-ninos-el-uso-reiterado-de-pantallas/' }
+      ]
+    },
+    {
+      id: 'art-hablar-escuchar-y-ponerse-en-el-lugar-del-otro',
+      titulo: 'Hablar, escuchar y ponerse en el lugar del otro: la comunicación se aprende en casa',
+      descripcion: 'Tus hijos aprenden a comunicarse mirándote. Ideas prácticas para nombrar emociones, escuchar de verdad y enseñar empatía.',
+      categorias: ['comunicacion'], lectura: 4, color: 'ambar', autor: 'aap',
+      imagen: 'imagenes-articulos/art-hablar-escuchar-y-ponerse-en-el-lugar-del-otro.webp',
+      alt: 'Ilustración de una mujer sentada en un sillón azul que conversa con dos niños sonrientes.',
+      contenido: [
+        { tipo: 'parrafo', texto: 'Todo lo que decimos y hacemos enseña a nuestros hijos cómo comunicarse, con palabras y también con gestos. Por eso, la mejor escuela de comunicación es la casa.' },
+        { tipo: 'subtitulo', texto: 'Ponerle palabras a lo que sienten' },
+        { tipo: 'parrafo', texto: 'A veces los niños no saben cómo nombrar lo que sienten. Ahí podemos ayudarles, eligiendo bien las palabras. Es importante que sepan que la frustración y el enojo son emociones normales.' },
+        { tipo: 'lista', items: [
+          { resaltado: 'Habla en primera persona', texto: '“Necesito más silencio mientras trabajo” invita a conversar; “Eres muy ruidoso” lo culpa.' },
+          { resaltado: 'Corrige la conducta, no a la persona', texto: 'las instrucciones claras y concretas funcionan mejor.' },
+          { resaltado: 'Pide perdón de forma completa', texto: 'cuando te equivoques, explica qué pasó y por qué te disculpas.' }
+        ] },
+        { tipo: 'subtitulo', texto: 'El cuerpo también habla' },
+        { tipo: 'parrafo', texto: 'Algunos niños necesitan que les expliquemos los gestos: cruzar los brazos, poner los ojos en blanco o dar un portazo también dicen algo. Cuida tu propio lenguaje corporal, porque es su ejemplo para manejar las emociones intensas con calma.' },
+        { tipo: 'subtitulo', texto: 'Escuchar para entender, no para responder' },
+        { tipo: 'parrafo', texto: 'Los adultos solemos hablar más de lo que escuchamos. La escucha activa busca comprender qué siente, piensa o le preocupa a tu hijo, antes de responder. Un recurso útil es resumir lo que dijo y nombrar su emoción: “Parece que eso te dio bastante miedo”.' },
+        { tipo: 'lista', items: [
+          'Apaga el celular o pausa la tele cuando te hable.',
+          'Siéntate a su altura y mantenlo a la vista.',
+          'Busca un momento fijo para conversar, como la once o la hora de dormir.',
+          'Después de dar una instrucción, pídele que la repita para confirmar que la entendió.'
+        ] },
+        { tipo: 'subtitulo', texto: 'Enseñar empatía' },
+        { tipo: 'parrafo', texto: 'Para aprender a ponerse en el lugar del otro, primero tu hijo necesita sentirse comprendido. Valida lo que siente (“está bien estar triste”) y luego ayúdale a mirar la situación desde otro punto de vista: ¿cómo se habrá sentido su compañero? Los cuentos y el juego son grandes aliados: conversen sobre por qué un personaje está enojado o triste.' },
+        { tipo: 'parrafo', texto: 'Los niños que se comunican bien hacen amigos con más facilidad, se relacionan mejor con sus profesores y enfrentan mejor los momentos difíciles.' }
+      ],
+      fuentes: [
+        { titulo: 'Las destrezas de comunicación comienzan en casa', organizacion: 'HealthyChildren.org, Academia Americana de Pediatría, 1 de agosto de 2025 (adaptado de HealthyChildren Magazine, invierno de 2022)', url: 'https://www.healthychildren.org/Spanish/family-life/family-dynamics/communication-discipline/Paginas/Components-of-Good-Communication.aspx' }
       ]
     }
   ]

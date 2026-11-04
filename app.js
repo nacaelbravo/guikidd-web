@@ -1208,7 +1208,7 @@
     var campos = [
       { nombre: 'titulo', peso: 3, texto: normalizar(item.titulo) },
       { nombre: 'resumen', peso: 2, texto: normalizar(item.descripcion) },
-      { nombre: 'categoria', peso: 1, texto: normalizar(esActividad ? DATOS.enfoques[item.enfoque] : DATOS.categorias[item.categoria]) }
+      { nombre: 'categoria', peso: 1, texto: normalizar(esActividad ? DATOS.enfoques[item.enfoque] : categoriasDe(item).join(' · ')) }
     ];
     if (esActividad) {
       campos.push({ nombre: 'materiales', peso: 1, texto: normalizar(item.materiales.map(function (m) { return m.nombre; }).join(' · ')) });
@@ -1318,7 +1318,7 @@
     }
 
     function meta(r, texto) {
-      var i = r.item, base = r.tipo === 'actividad' ? edad(i) + ' · ' + i.duracion + ' min' : DATOS.categorias[i.categoria];
+      var i = r.item, base = r.tipo === 'actividad' ? edad(i) + ' · ' + i.duracion + ' min' : categoriasDe(i).join(' · ');
       if (r.campo === 'materiales') {
         var palabras = palabrasDe(texto);
         var material = i.materiales.filter(function (m) {
@@ -1674,6 +1674,21 @@
   prepararIngreso();
 
   // ---------- Utilidades de presentación ----------
+  // Un artículo puede tener varias categorías (campo categorias de datos.js)
+  function categoriasDe(articulo) {
+    return (articulo.categorias || []).map(function (c) { return DATOS.categorias[c]; }).filter(Boolean);
+  }
+  function chipsCategorias(articulo, clase) {
+    return categoriasDe(articulo).map(function (nombre) { return '<span class="chip ' + clase + '">' + escapar(nombre) + '</span>'; }).join('');
+  }
+  // Avatar, nombre y rol del autor; con siglas largas (PUCV) el avatar usa letra más chica
+  function bloqueAutor(autorDatos) {
+    if (!autorDatos) return '<span></span>';
+    return '<div class="autor"><span class="autor__avatar' + (autorDatos.iniciales.length > 2 ? ' autor__avatar--siglas' : '') + '" aria-hidden="true">' + escapar(autorDatos.iniciales) + '</span>' +
+      '<span class="autor__datos"><span class="autor__nombre">' + escapar(autorDatos.nombre) + '</span>' +
+      (autorDatos.rol ? '<span class="autor__rol">' + escapar(autorDatos.rol) + '</span>' : '') + '</span></div>';
+  }
+
   var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
 
   function escapar(texto) {
@@ -1720,7 +1735,16 @@
       '" aria-label="Quitar de guardados: ' + escapar(item.titulo) + '">' + ICONOS.marcador + '</button>';
   }
 
+  // Foto de un artículo (campo imagen de datos.js), en 2:1 con object-fit: cover.
+  // diferida: loading="lazy" (tarjetas); sin ella, carga normal (portada de articulo.html)
+  function fotoArticulo(item, diferida) {
+    return '<img class="foto-articulo" src="' + escapar(item.imagen) + '" alt="' + escapar(item.alt || '') + '" width="1200" height="600"' +
+      (diferida ? ' loading="lazy" decoding="async"' : '') + '>';
+  }
+
+  // Con imagen, la tarjeta la muestra; sin ella, queda el marcador ilustrado
   function imagen(item, marcador, extra) {
+    if (item.imagen) return '<div class="articulo__imagen articulo__imagen--foto">' + fotoArticulo(item, true) + (extra || '') + '</div>';
     return '<div class="articulo__imagen articulo__imagen--' + item.color + '">' +
       '<span class="articulo__circulo" aria-hidden="true"></span>' +
       '<span class="articulo__barra" aria-hidden="true"></span>' +
@@ -1738,18 +1762,19 @@
   function tarjetaArticulo(a, modo, nivel) {
     var cuerpo;
     if (modo === 'guardado') {
-      cuerpo = '<div class="chips"><span class="chip chip--verde">Artículo</span><span class="chip chip--neutro">' + DATOS.categorias[a.categoria] + '</span></div>' +
+      cuerpo = '<div class="chips"><span class="chip chip--verde">Artículo</span>' + chipsCategorias(a, 'chip--neutro') + '</div>' +
         titulo(a, enlace(a), nivel) +
         '<p class="articulo__desc">' + escapar(a.descripcion) + '</p>' +
         '<div class="articulo__pie articulo__pie--fila"><span class="meta"><span>' + ICONOS.reloj + a.lectura + ' min de lectura</span></span>' +
         '<a href="' + enlace(a) + '" class="link-subrayado">Leer artículo</a></div>';
     } else {
-      cuerpo = '<div class="actividad__top"><span class="chip chip--verde">' + DATOS.categorias[a.categoria] + '</span>' + botonGuardar(a) + '</div>' +
+      cuerpo = '<div class="actividad__top"><div class="chips">' + chipsCategorias(a, 'chip--verde') + '</div>' + botonGuardar(a) + '</div>' +
         titulo(a, enlace(a), nivel) +
         '<p class="articulo__desc">' + escapar(a.descripcion) + '</p>' +
-        '<div class="articulo__pie"><span class="chip chip--azul">' + ICONOS.escudo + ' Validado por ' + a.validadoPor + '</span></div>';
+        (a.validadoPor ? '<div class="articulo__pie"><span class="chip chip--azul">' + ICONOS.escudo + ' Validado por ' + escapar(a.validadoPor) + '</span></div>' : '');
     }
-    return '<article class="articulo" data-id="' + a.id + '" data-tipo="articulo" data-categoria="' + a.categoria + '">' +
+    // data-categorias: claves separadas por espacio, para filtrar en la Biblioteca
+    return '<article class="articulo" data-id="' + a.id + '" data-tipo="articulo" data-categorias="' + (a.categorias || []).join(' ') + '">' +
       imagen(a, '[Ilustración del artículo]', modo === 'guardado' ? botonQuitar(a) : '') +
       '<div class="articulo__cuerpo">' + cuerpo + '</div></article>';
   }
@@ -1844,7 +1869,7 @@
 
     alCambiar: alCambiar,
     pintarBotones: pintarBotones,
-    util: { escapar: escapar, marcarError: marcarError, nombresHijos: nombresHijos, edad: edad, cruzaEdad: cruzaEdad, fechaCorta: fechaCorta, chipAcceso: chipAcceso, iconos: ICONOS },
+    util: { escapar: escapar, fotoArticulo: fotoArticulo, categoriasDe: categoriasDe, chipsCategorias: chipsCategorias, bloqueAutor: bloqueAutor, marcarError: marcarError, nombresHijos: nombresHijos, edad: edad, cruzaEdad: cruzaEdad, fechaCorta: fechaCorta, chipAcceso: chipAcceso, iconos: ICONOS },
     modalDescarga: modalDescarga,
     plantillas: { tarjetaArticulo: tarjetaArticulo, tarjetaActividad: tarjetaActividad, botonDescarga: botonDescarga, botonApp: botonApp }
   };
