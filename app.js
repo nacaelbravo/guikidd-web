@@ -737,6 +737,7 @@
 
   // ---------- Carrusel de tarjetas (celular) ----------
   // Único componente de carrusel del sitio: toda lista de tarjetas usa iniciarCarrusel.
+  // La tarjeta a la vista lleva la clase «activa» (se ve completa; las de los lados, más chicas).
   // Bajo 860px, `lista` pasa a ser un carrusel horizontal con scroll-snap, un indicador
   // (un puntito por tarjeta y «2 de 6») y un botón «Ver como lista». Sobre 860px la grilla no cambia.
   // Cuenta solo las tarjetas visibles (sin hidden) y se actualiza sola cuando la página
@@ -793,6 +794,8 @@
       puntos.querySelectorAll('.carrusel__punto').forEach(function (punto, i) {
         punto.setAttribute('aria-current', String(i === activa));
       });
+      // La misma detección marca la tarjeta activa (los estilos solo la usan en celular)
+      tarjetas.forEach(function (t, i) { t.classList.toggle('activa', i === activa); });
     }
 
     // La tarjeta activa es la más visible dentro del carrusel
@@ -813,6 +816,7 @@
       if (iguales) return;
       observador.disconnect();
       proporciones.clear();
+      tarjetas.forEach(function (t) { t.classList.remove('activa'); });
       tarjetas = nuevas;
       tarjetas.forEach(function (t) { observador.observe(t); });
       activa = 0;
@@ -826,7 +830,7 @@
     function irA(indice) {
       var tarjeta = tarjetas[Math.max(0, Math.min(tarjetas.length - 1, indice))];
       if (!tarjeta) return;
-      lista.scrollTo({ left: tarjeta.offsetLeft - lista.firstElementChild.offsetLeft, behavior: sinMovimiento.matches ? 'auto' : 'smooth' });
+      lista.scrollTo({ left: tarjeta.offsetLeft - tarjetas[0].offsetLeft, behavior: sinMovimiento.matches ? 'auto' : 'smooth' });
     }
 
     puntos.addEventListener('click', function (e) {
@@ -1190,9 +1194,9 @@
         '<p class="recomendador__intro">' + escapar(resumen) + '</p>' +
         (resultados.length
           ? '<ol class="recomendaciones">' + resultados.map(function (r) {
-              return '<li class="recomendacion">' +
+              return '<li class="recomendacion tarjeta-viva">' +
                 (r.exacta ? '' : '<span class="chip chip--ambar">Opción cercana</span>') +
-                '<a class="recomendacion__titulo" href="' + enlace(r.actividad) + '">' + escapar(r.actividad.titulo) + '</a>' +
+                '<a class="recomendacion__titulo" href="' + enlace(r.actividad) + '">' + escapar(r.actividad.titulo) + FLECHA_TARJETA + '</a>' +
                 '<p class="recomendacion__motivo">' + escapar(r.motivo) + '</p>' +
               '</li>';
             }).join('') + '</ol>'
@@ -1818,6 +1822,8 @@
   prepararIngreso();
 
   // ---------- Utilidades de presentación ----------
+  // Flecha de los links «Ver guía», «Leer artículo» y del recomendador: se mueve con el hover de .tarjeta-viva
+  var FLECHA_TARJETA = '<span class="tarjeta-viva__flecha" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>';
   // Un artículo puede tener varias categorías (campo categorias de datos.js)
   function categoriasDe(articulo) {
     return (articulo.categorias || []).map(function (c) { return DATOS.categorias[c]; }).filter(Boolean);
@@ -1910,7 +1916,7 @@
         titulo(a, enlace(a), nivel) +
         '<p class="articulo__desc">' + escapar(a.descripcion) + '</p>' +
         '<div class="articulo__pie articulo__pie--fila"><span class="meta"><span>' + ICONOS.reloj + a.lectura + ' min de lectura</span></span>' +
-        '<a href="' + enlace(a) + '" class="link-subrayado">Leer artículo</a></div>';
+        '<a href="' + enlace(a) + '" class="link-subrayado">Leer artículo' + FLECHA_TARJETA + '</a></div>';
     } else {
       cuerpo = '<div class="actividad__top"><div class="chips">' + chipsCategorias(a, 'chip--verde') + '</div>' + botonGuardar(a) + '</div>' +
         titulo(a, enlace(a), nivel) +
@@ -1918,7 +1924,7 @@
         (a.validadoPor ? '<div class="articulo__pie"><span class="chip chip--azul">' + ICONOS.escudo + ' Validado por ' + escapar(a.validadoPor) + '</span></div>' : '');
     }
     // data-categorias: claves separadas por espacio, para filtrar en la Biblioteca
-    return '<article class="articulo" data-id="' + a.id + '" data-tipo="articulo" data-categorias="' + (a.categorias || []).join(' ') + '">' +
+    return '<article class="articulo tarjeta-viva" data-id="' + a.id + '" data-tipo="articulo" data-categorias="' + (a.categorias || []).join(' ') + '">' +
       imagen(a, '[Ilustración del artículo]', modo === 'guardado' ? botonQuitar(a) : '') +
       '<div class="articulo__cuerpo">' + cuerpo + '</div></article>';
   }
@@ -1933,7 +1939,7 @@
         titulo(act, enlace(act), nivel) +
         '<p class="articulo__desc">' + escapar(act.descripcion) + '</p>' +
         '<div class="articulo__pie articulo__pie--fila"><span class="meta"><span>' + ICONOS.reloj + act.duracion + ' min</span></span>' +
-        '<a href="' + enlace(act) + '" class="link-subrayado">Ver guía</a></div>';
+        '<a href="' + enlace(act) + '" class="link-subrayado">Ver guía' + FLECHA_TARJETA + '</a></div>';
     } else {
       cuerpo = '<p class="meta"><span>' + ICONOS.personas + edad(act) + '</span><span>' + ICONOS.reloj + act.duracion + ' min</span></p>' +
         titulo(act, enlace(act), nivel) +
@@ -1944,9 +1950,9 @@
         (act.materiales.length > 3 ? '<li class="chip chip--neutro">+' + (act.materiales.length - 3) + ' más</li>' : '') + '</ul>' +
         '<div class="articulo__pie articulo__pie--fila">' +
         botonDescarga(act, 'boton--contorno boton--chico', 'Descargar PDF') +
-        '<a href="' + enlace(act) + '" class="link-subrayado">Ver guía</a></div>';
+        '<a href="' + enlace(act) + '" class="link-subrayado">Ver guía' + FLECHA_TARJETA + '</a></div>';
     }
-    return '<article class="articulo" data-id="' + act.id + '" data-tipo="actividad">' +
+    return '<article class="articulo tarjeta-viva" data-id="' + act.id + '" data-tipo="actividad">' +
       imagen(act, '[Foto de la actividad]', modo === 'guardado' ? botonQuitar(act) : chipAcceso(act) + botonGuardar(act)) +
       '<div class="articulo__cuerpo">' + cuerpo + '</div></article>';
   }

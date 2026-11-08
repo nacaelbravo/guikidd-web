@@ -97,7 +97,7 @@
         <h2 class="seccion-titulo">Perspectiva psicoeducativa</h2>
         <a href="biblioteca.html" class="link-subrayado">Ver todos</a>
       </div>
-      <article class="destacado" id="destacado"></article>
+      <article class="destacado tarjeta-viva" id="destacado"></article>
     </div>
 
     <div class="columna columna--angosta">
@@ -232,7 +232,7 @@
     // El guardado lo maneja app.js con data-guardar
     document.getElementById('actividades-inicio').innerHTML = recomendadas(hijo)
       .map(function (a) {
-        return '<article class="actividad">' +
+        return '<article class="actividad tarjeta-viva">' +
           '<div class="actividad__top"><span class="chip chip--azul">' + u.iconos.escudo + ' Avalado por psicólogos</span>' +
           '<button type="button" class="guardar" data-guardar="' + a.id + '" aria-pressed="' + Guikidd.estaGuardado(a.id) +
           '" aria-label="Guardar ' + u.escapar(a.titulo) + '">' + u.iconos.marcador + '</button></div>' +

@@ -1046,19 +1046,55 @@ ul.chips { list-style: none; margin: 0; padding: 0; }
 /* Aviso bajo un botón animado cuando la tarea falla (por ejemplo, la descarga del PDF) */
 .boton-animado__error { flex-basis: 100%; margin: 0; font-size: 13px; font-weight: 600; color: var(--rojo-oscuro); }
 
+/* ---------- Tarjeta viva: hover en computador ---------- */
+/* Clase reutilizable de las tarjetas de artículos y actividades (Inicio, Biblioteca, Directorio,
+   Guardado, búsqueda y recomendador). En reposo no cambia nada. El hover (y el foco con teclado)
+   solo existe con mouse y desde 860px; bajo 860px manda la tarjeta activa del carrusel. */
+.tarjeta-viva {
+  position: relative;
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s cubic-bezier(.2, .8, .2, 1);
+}
+.tarjeta-viva .foto-articulo, .tarjeta-viva .articulo__circulo, .tarjeta-viva .articulo__barra,
+.tarjeta-viva .destacado__imagen span[aria-hidden], .tarjeta-viva__flecha {
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+}
+.tarjeta-viva__flecha { display: inline-flex; margin-left: 6px; vertical-align: -1px; }
+@media (hover: hover) and (min-width: 860px) {
+  .tarjeta-viva:hover, .tarjeta-viva:has(:focus-visible) {
+    z-index: 2; transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 18px 32px -16px color-mix(in srgb, var(--tinta) 28%, transparent);
+  }
+  .tarjeta-viva:has(:focus-visible) { outline: 3px solid var(--morado); outline-offset: 3px; }
+  /* La imagen (o el marcador ilustrado) hace zoom dentro de su contenedor con overflow: hidden */
+  .tarjeta-viva:hover .foto-articulo, .tarjeta-viva:has(:focus-visible) .foto-articulo,
+  .tarjeta-viva:hover .articulo__circulo, .tarjeta-viva:has(:focus-visible) .articulo__circulo,
+  .tarjeta-viva:hover .articulo__barra, .tarjeta-viva:has(:focus-visible) .articulo__barra,
+  .tarjeta-viva:hover .destacado__imagen span[aria-hidden],
+  .tarjeta-viva:has(:focus-visible) .destacado__imagen span[aria-hidden] { transform: scale(1.06); }
+  .tarjeta-viva:hover .tarjeta-viva__flecha, .tarjeta-viva:has(:focus-visible) .tarjeta-viva__flecha { transform: translateX(4px); }
+}
+
 /* ---------- Carrusel de tarjetas (celular) ---------- */
 /* Único bloque de estilos de carrusel: app.js (iniciarCarrusel) agrega la barra «Ver como lista»
    y el indicador; sobre 860px no se muestran */
 .carrusel__barra, .carrusel__indicador { display: none; }
 @media (max-width: 859px) {
   .carrusel__barra:not([hidden]) { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+  /* padding-block: espacio para que la tarjeta activa no se corte arriba ni abajo */
   .carrusel:not(.carrusel--lista) {
-    position: relative; display: flex; flex-direction: row; gap: 14px;
+    position: relative; display: flex; flex-direction: row; gap: 14px; padding-block: 12px;
     overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
   .carrusel:not(.carrusel--lista)::-webkit-scrollbar { display: none; }
-  .carrusel:not(.carrusel--lista) > * { flex: 0 0 85%; min-width: 0; scroll-snap-align: start; }
+  /* Tarjeta activa (clase «activa» que pone app.js): la que está a la vista se ve completa;
+     las demás, más chicas y tenues, se asoman a los lados y siguen siendo tocables */
+  .carrusel:not(.carrusel--lista) > * {
+    flex: 0 0 85%; min-width: 0; scroll-snap-align: start;
+    transform: scale(.92); opacity: .6;
+    transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .35s cubic-bezier(.2, .8, .2, 1);
+  }
+  .carrusel:not(.carrusel--lista) > .activa { transform: none; opacity: 1; }
   .carrusel:not(.carrusel--lista) + .carrusel__indicador:not([hidden]) {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; margin-top: 12px;
   }
@@ -1078,6 +1114,9 @@ ul.chips { list-style: none; margin: 0; padding: 0; }
 .carrusel__contador { margin: 0; font-size: 14px; font-weight: 600; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) {
   .carrusel__punto::before { transition: none; }
+  .tarjeta-viva, .tarjeta-viva .foto-articulo, .tarjeta-viva .articulo__circulo, .tarjeta-viva .articulo__barra,
+  .tarjeta-viva .destacado__imagen span[aria-hidden], .tarjeta-viva__flecha,
+  .carrusel:not(.carrusel--lista) > * { transition: none; }
 }
 
 /* ---------- Hoja inferior de filtros (celular) ---------- */
