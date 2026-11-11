@@ -68,7 +68,7 @@
     <p class="novedad__texto">4 actividades nuevas disponibles esta semana</p>
     <div class="novedad__acciones">
       <a href="actividades.html" class="link-subrayado">Ver novedades</a>
-      <button type="button" class="boton-icono" id="descartar-novedad" aria-label="Descartar aviso de novedades">
+      <button type="button" class="boton-icono gesto-cerrar" id="descartar-novedad" aria-label="Descartar aviso de novedades">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
       </button>
     </div>
@@ -222,7 +222,7 @@
       '<div class="descarga__acciones">' +
         '<a href="' + Guikidd.enlace(a) + '" class="boton boton--contorno boton--chico">Ver guía <span class="boton__punto" aria-hidden="true"></span></a>' +
         '<div class="menu-acciones">' +
-          '<button type="button" class="boton-icono" aria-label="Más opciones para ' + t + '" aria-expanded="false" aria-controls="menu-' + a.id + '">' + KEBAB + '</button>' +
+          '<button type="button" class="boton-icono gesto-girar" aria-label="Más opciones para ' + t + '" aria-expanded="false" aria-controls="menu-' + a.id + '">' + KEBAB + '</button>' +
           '<ul class="menu" id="menu-' + a.id + '" hidden>' +
             '<li><a class="menu__item" href="' + Guikidd.enlace(a) + '">Ver guía de la actividad</a></li>' +
             '<li><button type="button" class="menu__item" data-accion="pdf">Descargar PDF de nuevo</button></li>' +

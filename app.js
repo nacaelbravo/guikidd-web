@@ -188,11 +188,16 @@
       .sort(function (a, b) { return b.fecha.localeCompare(a.fecha); });
   }
 
-  // ---------- Perfil e ingreso simulado ----------
-  // El perfil vive en «guikidd-perfil»: { tutor, hijos: [{ nombre, edad }], actualizado }.
-  // La contraseña del ingreso nunca se guarda. Sin perfil, toda página
-  // (menos ingreso.html) redirige al ingreso.
+  // ---------- Perfil, invitado e ingreso simulado ----------
+  // El perfil vive en «guikidd-perfil»: { tutor, hijos: [{ nombre, edad }], metodo, actualizado },
+  // con metodo 'correo' (formulario), 'google' o 'app'. El modo invitado vive aparte, en
+  // «guikidd-sesion»: { invitado: true, metodo: 'invitado' }. obtenerSesion() devuelve uno u otro.
+  // La contraseña del ingreso nunca se guarda. Sin sesión, toda página (menos ingreso.html)
+  // redirige al ingreso.
   var CLAVE_PERFIL = 'guikidd-perfil';
+  var CLAVE_SESION = 'guikidd-sesion';
+  var METODOS = ['correo', 'google', 'app'];
+  var invitadoMemoria = null;
   var CLAVE_HIJO = 'guikidd-hijo';
   var PAGINA_INGRESO = 'ingreso.html';
   var MAX_HIJOS = 5;
@@ -236,11 +241,15 @@
     return p;
   }
 
-  // Pide el nombre del tutor y al menos un hijo o hija con nombre y edad de 6 a 12
+  // Pide el nombre del tutor y al menos un hijo o hija con nombre y edad de 6 a 12.
+  // metodo: 'correo', 'google' o 'app'; si falta, se mantiene el del perfil (o 'correo').
+  // Si venía como invitado, la sesión de invitado se borra; guardados y descargas se mantienen.
   function guardarPerfil(datos) {
+    var anterior = perfil() || {};
     var nuevo = {
       tutor: String(datos.tutor || '').trim(),
       hijos: limpiarHijos(datos.hijos),
+      metodo: METODOS.indexOf(datos.metodo) !== -1 ? datos.metodo : (anterior.metodo || 'correo'),
       actualizado: new Date().toISOString()
     };
     if (!nuevo.tutor) throw new Error('El nombre del tutor es obligatorio');
@@ -249,10 +258,39 @@
     var elegido = hijoElegido();
     var nombres = nuevo.hijos.map(function (h) { return h.nombre; });
     perfilMemoria = nuevo;
-    try { localStorage.setItem(CLAVE_PERFIL, JSON.stringify(nuevo)); } catch (err) {}
+    invitadoMemoria = null;
+    try {
+      localStorage.setItem(CLAVE_PERFIL, JSON.stringify(nuevo));
+      localStorage.removeItem(CLAVE_SESION);
+    } catch (err) {}
     elegirHijo(elegido ? Math.max(0, nombres.indexOf(elegido.nombre)) : 0);
     pintarPerfil();
     return nuevo;
+  }
+
+  // Sesión actual: el perfil (con invitado: false), el modo invitado
+  // ({ invitado: true, metodo: 'invitado' }) o null si no hay sesión
+  function obtenerSesion() {
+    var p = perfil();
+    if (p) return Object.assign({ invitado: false }, p);
+    var invitado = invitadoMemoria;
+    try {
+      var texto = localStorage.getItem(CLAVE_SESION);
+      if (texto) invitado = JSON.parse(texto);
+    } catch (err) {}
+    return invitado && invitado.invitado ? { invitado: true, metodo: 'invitado' } : null;
+  }
+
+  function esInvitado() {
+    var sesion = obtenerSesion();
+    return !!(sesion && sesion.invitado);
+  }
+
+  // Entra sin cuenta: puede ver, guardar y descargar; lo demás pide cuenta (requiereCuenta)
+  function entrarComoInvitado() {
+    invitadoMemoria = { invitado: true, metodo: 'invitado' };
+    try { localStorage.setItem(CLAVE_SESION, JSON.stringify(invitadoMemoria)); } catch (err) {}
+    location.replace('index.html');
   }
 
   // Hijo o hija elegido en el selector del Inicio: { indice, nombre, edad } o null
@@ -280,7 +318,7 @@
     return nombres.slice(0, -1).join(', ') + ' y ' + nombres[nombres.length - 1];
   }
 
-  // Borra todo lo de Guikidd en este navegador y vuelve al ingreso
+  // Borra todo lo de Guikidd en este navegador (también el modo invitado) y vuelve al ingreso
   function cerrarSesion() {
     try {
       Object.keys(localStorage)
@@ -290,17 +328,21 @@
     } catch (err) {}
     memoria = null;
     perfilMemoria = null;
+    invitadoMemoria = null;
     hijoMemoria = 0;
     location.replace(PAGINA_INGRESO);
   }
 
   function inicial(nombre) { return (nombre || '?').trim().charAt(0).toUpperCase(); }
 
-  // Rellena [data-perfil="tutor | hijos | inicial"] y el avatar del botón Perfil
+  // Rellena [data-perfil="tutor | hijos | inicial"] y el avatar del botón Perfil.
+  // Como invitado, el nombre es «Invitado» (el avatar lo pone prepararNavInvitado).
   function pintarPerfil() {
     var p = perfil();
-    if (!p) return;
-    var valores = { tutor: p.tutor, hijos: nombresHijos(p.hijos), inicial: inicial(p.tutor) };
+    if (!p && !esInvitado()) return;
+    var valores = p
+      ? { tutor: p.tutor, hijos: nombresHijos(p.hijos), inicial: inicial(p.tutor) }
+      : { tutor: 'Invitado', hijos: '', inicial: '' };
     document.querySelectorAll('.perfil__avatar').forEach(function (el) { el.textContent = valores.inicial; });
     document.querySelectorAll('[data-perfil]').forEach(function (el) {
       if (valores[el.dataset.perfil] !== undefined) el.textContent = valores[el.dataset.perfil];
@@ -308,18 +350,101 @@
   }
 
   var enIngreso = /(^|\/)ingreso\.html$/.test(location.pathname);
-  var redirigiendo = !enIngreso && !perfil() && almacenamientoDisponible();
+  var redirigiendo = !enIngreso && !obtenerSesion() && almacenamientoDisponible();
   if (redirigiendo) location.replace(PAGINA_INGRESO);
-  else if (enIngreso && perfil()) location.replace('index.html'); // con perfil no hay nada que ingresar
+  // Con cuenta no hay nada que ingresar; como invitado sí puede entrar para crear su cuenta
+  else if (enIngreso && perfil()) location.replace('index.html');
   else pintarPerfil();
+
+  // ---------- Píldora de la barra ----------
+  // Una píldora (.nav-indicador) detrás de los links marca la pestaña activa (la que trae
+  // aria-current en el HTML) con el color de su sección (data-seccion, variables --seccion-…).
+  // Cada pestaña es otra página: al hacer clic en un link de la barra se guarda en
+  // sessionStorage (CLAVE_PESTANA) el índice de la pestaña de origen, y al cargar la nueva
+  // página la píldora aparece ahí sin transición y en el frame siguiente se desliza a la actual.
+  // Sin origen, con movimiento reducido o sin pestaña activa (buscar, perfil, control parental)
+  // aparece directo u oculta. Se recalcula en resize y cuando cargan las fuentes.
+  var CLAVE_PESTANA = 'guikidd-pestana';
+  var SECCIONES = { 'index.html': 'inicio', 'biblioteca.html': 'biblioteca', 'actividades.html': 'actividades', 'guardado.html': 'guardado' };
+
+  function prepararPestanas() {
+    var lista = document.querySelector('.nav__links');
+    if (!lista) return;
+    var links = Array.prototype.slice.call(lista.querySelectorAll('a'));
+    var actual = -1;
+    links.forEach(function (a, i) {
+      var seccion = SECCIONES[a.getAttribute('href')];
+      if (seccion) a.dataset.seccion = seccion;
+      if (actual === -1 && a.hasAttribute('aria-current')) actual = i;
+    });
+
+    var indicador = document.createElement('span');
+    indicador.className = 'nav-indicador';
+    indicador.setAttribute('aria-hidden', 'true');
+    lista.insertBefore(indicador, lista.firstChild);
+    lista.classList.add('nav__links--pildora');
+
+    var origen = null;
+    try {
+      var guardado = sessionStorage.getItem(CLAVE_PESTANA);
+      sessionStorage.removeItem(CLAVE_PESTANA);
+      if (guardado !== null && /^\d+$/.test(guardado) && Number(guardado) < links.length) origen = Number(guardado);
+    } catch (err) {}
+
+    lista.addEventListener('click', function (e) {
+      if (!e.target.closest('a') || actual === -1) return;
+      try { sessionStorage.setItem(CLAVE_PESTANA, String(actual)); } catch (err) {}
+    });
+
+    function marcar(indice) {
+      links.forEach(function (a, i) { a.classList.toggle('nav__link--pildora', i === indice); });
+    }
+    function ubicar(indice) {
+      indicador.hidden = indice === -1;
+      if (indice === -1) return;
+      var a = links[indice];
+      indicador.style.left = a.offsetLeft + 'px';
+      indicador.style.top = a.offsetTop + 'px';
+      indicador.style.width = a.offsetWidth + 'px';
+      indicador.style.height = a.offsetHeight + 'px';
+      indicador.style.backgroundColor = getComputedStyle(a).getPropertyValue('--seccion').trim();
+    }
+    // Ubica sin transición (al cargar y en resize)
+    function quieto(indice) {
+      indicador.classList.add('nav-indicador--quieto');
+      marcar(indice);
+      ubicar(indice);
+      void indicador.offsetWidth;
+      indicador.classList.remove('nav-indicador--quieto');
+    }
+
+    // (sinMovimiento se define más abajo en este archivo: aquí se consulta directo)
+    var reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (origen !== null && actual !== -1 && origen !== actual && !reducido) {
+      quieto(origen);
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { marcar(actual); ubicar(actual); });
+      });
+    } else {
+      quieto(actual);
+    }
+
+    window.addEventListener('resize', function () { quieto(actual); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ubicar(actual); });
+  }
+  prepararPestanas();
 
   // ---------- Menú de navegación en celular ----------
   // Bajo 860px la barra deja solo el logo, el avatar de Perfil y un botón de menú.
   // El panel se arma aquí copiando los links de .nav__links, así ninguna página
   // necesita marcado extra. Es un menú desplegable simple (no role="menu").
-  var ICONO_MENU = '<svg class="nav__menu-abrir" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>' +
-    '<svg class="nav__menu-cerrar" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
-  var ICONO_BUSCAR = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>';
+  // Menú: tres líneas <span> que se transforman en X (styles.css, «Menú hamburguesa»)
+  var ICONO_MENU = '<span class="hamburguesa" aria-hidden="true"><span></span><span></span><span></span></span>';
+  // Lupa con ojo: el lente es un ojo blanco con pupila, como los personajes del ingreso.
+  // La pupila mira el campo en hover y recorre los lados al buscar (styles.css, «Lupa con ojo»).
+  var ICONO_BUSCAR = '<svg class="lupa-ojo" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
+    '<path d="M20 20l-4.5-4.5"></path><circle class="lupa-ojo__lente" cx="10.5" cy="10.5" r="7"></circle>' +
+    '<circle class="lupa-ojo__pupila" cx="10.5" cy="10.5" r="2.8"></circle></svg>';
 
   function prepararMenu() {
     var nav = document.querySelector('.nav');
@@ -328,7 +453,10 @@
     if (!links || !acciones) return;
 
     var buscar = acciones.querySelector('.boton-icono');
-    if (buscar) buscar.classList.add('nav__buscar');
+    if (buscar) {
+      buscar.classList.add('nav__buscar');
+      buscar.innerHTML = ICONO_BUSCAR;
+    }
 
     // El texto «Perfil» queda en un span para ocultarlo solo visualmente en celular
     var perfilLink = acciones.querySelector('.perfil');
@@ -373,13 +501,22 @@
     nav.appendChild(panel);
 
     function abrir() {
+      // Cada opción entra con un pequeño desfase (--i × 0,04 s)
+      var opciones = [];
+      Array.prototype.forEach.call(panel.children, function (hijo) {
+        if (hijo === lista) opciones.push.apply(opciones, lista.children);
+        else if (!hijo.classList.contains('sugerencias')) opciones.push(hijo);
+      });
+      opciones.forEach(function (opcion, i) { opcion.style.setProperty('--i', i); });
       panel.hidden = false;
       boton.setAttribute('aria-expanded', 'true');
+      boton.setAttribute('aria-label', 'Cerrar menú');
     }
     function cerrar(devolverFoco) {
       if (panel.hidden) return;
       panel.hidden = true;
       boton.setAttribute('aria-expanded', 'false');
+      boton.setAttribute('aria-label', 'Abrir menú');
       if (devolverFoco) boton.focus();
     }
 
@@ -619,6 +756,7 @@
     var config = ACCIONES_ANIMADAS[accion];
     var act = buscar(boton.dataset[accion]);
     if (!act) return;
+    if (accion === 'app' && !boton.dataset.estado && !requiereCuenta('app', boton)) return;
     animarBoton(boton, {
       textoCargando: config.textoCargando,
       textoFinal: config.textoFinal,
@@ -643,7 +781,7 @@
       modal.id = 'modal-descarga';
       modal.setAttribute('aria-labelledby', 'modal-descarga-titulo');
       modal.innerHTML =
-        '<button type="button" class="boton-icono modal__cerrar" data-cerrar-modal aria-label="Cerrar">' + ICONO_CERRAR.replace(/20/g, '16') + '</button>' +
+        '<button type="button" class="boton-icono gesto-cerrar modal__cerrar" data-cerrar-modal aria-label="Cerrar">' + ICONO_CERRAR.replace(/20/g, '16') + '</button>' +
         '<span class="modal__icono" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></span>' +
         '<h2 class="modal__titulo" id="modal-descarga-titulo">¡Descarga lista!</h2>' +
         '<p class="modal__texto">La actividad «<span data-modal="actividad"></span>» ya está disponible sin conexión en tu dispositivo.</p>' +
@@ -888,7 +1026,7 @@
       '<div class="hoja__cabecera">' +
         '<span class="hoja__asa" aria-hidden="true"></span>' +
         '<h2 class="hoja__titulo" id="hoja-titulo-' + n + '">' + escapar(opciones.titulo) + '</h2>' +
-        '<button type="button" class="boton-icono hoja__cerrar" aria-label="' + escapar(opciones.etiquetaCerrar || 'Cerrar') + '">' + ICONO_CERRAR + '</button>' +
+        '<button type="button" class="boton-icono gesto-cerrar hoja__cerrar" aria-label="' + escapar(opciones.etiquetaCerrar || 'Cerrar') + '">' + ICONO_CERRAR + '</button>' +
       '</div>' +
       '<div class="hoja__cuerpo"></div>' +
       '<div class="hoja__pie" hidden></div>';
@@ -1102,7 +1240,7 @@
 
     var boton = document.createElement('button');
     boton.type = 'button';
-    boton.className = 'boton nav__recomendar';
+    boton.className = 'boton gesto-destello nav__recomendar';
     boton.setAttribute('aria-haspopup', 'dialog');
     boton.setAttribute('aria-label', '¿Qué hacemos hoy?');
     boton.innerHTML = ICONO_DESTELLO + '<span class="nav__recomendar-texto">¿Qué hacemos hoy?</span>';
@@ -1332,6 +1470,7 @@
   // cerrar la lista (otra vez Escape borra el texto). Con { estatica: true } la lista va
   // bajo el formulario en vez de flotar (dentro de ventanas y del menú).
   var MAX_SUGERENCIAS = 5;
+  var ESPERA_BUSCAR = 1300; // ms que la lupa mira a los lados antes de ir a buscar.html
   var buscadoresCreados = 0;
 
   function prepararBuscador(form, opciones) {
@@ -1348,6 +1487,16 @@
     lista.hidden = true;
     if (opciones.estatica) form.parentNode.insertBefore(lista, form.nextSibling);
     else form.appendChild(lista);
+
+    // La lupa decorativa de la barra pasa a ser la lupa con ojo
+    var lupa = form.querySelector(':scope > svg');
+    if (lupa && !lupa.classList.contains('lupa-ojo')) lupa.outerHTML = ICONO_BUSCAR;
+    // «Buscando…» o «Escribe qué quieres buscar», bajo la barra
+    var estado = document.createElement('p');
+    estado.className = 'buscador__estado';
+    estado.setAttribute('aria-live', 'polite');
+    var despuesDe = opciones.estatica ? lista : form;
+    despuesDe.parentNode.insertBefore(estado, despuesDe.nextSibling);
 
     input.setAttribute('role', 'combobox');
     input.setAttribute('aria-autocomplete', 'list');
@@ -1429,10 +1578,43 @@
       }
     });
 
+    function limpiarEstado() {
+      estado.textContent = '';
+      estado.classList.remove('buscador__estado--error');
+    }
+    form.addEventListener('animationend', function (e) {
+      if (e.animationName === 'buscador-sacudir') form.classList.remove('buscador--sacudir');
+    });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (form.classList.contains('buscador--buscando')) return;
       if (!lista.hidden && activa >= 0) { location.href = opcionesLista[activa].dataset.href; return; }
-      if (input.value.trim()) location.href = enlaceBusqueda(input.value);
+      // Vacío: se sacude, avisa y no navega
+      if (!input.value.trim()) {
+        estado.textContent = 'Escribe qué quieres buscar';
+        estado.classList.add('buscador__estado--error');
+        form.classList.remove('buscador--sacudir');
+        void form.offsetWidth; // reinicia la sacudida si se repite
+        if (!sinMovimiento.matches) form.classList.add('buscador--sacudir');
+        input.focus();
+        return;
+      }
+      // Con texto: la lupa mira a los lados, «Buscando…» y luego buscar.html?q=
+      cerrar();
+      limpiarEstado();
+      estado.textContent = 'Buscando…';
+      form.classList.add('buscador--buscando');
+      var destino = enlaceBusqueda(input.value);
+      setTimeout(function () { location.href = destino; }, sinMovimiento.matches ? 400 : ESPERA_BUSCAR);
+    });
+    input.addEventListener('input', function () {
+      if (estado.classList.contains('buscador__estado--error')) limpiarEstado();
+    });
+    // Al volver con «Atrás», la barra no queda buscando
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      form.classList.remove('buscador--buscando');
+      limpiarEstado();
     });
 
     // El foco se queda en el campo al hacer clic en la lista
@@ -1467,6 +1649,89 @@
     });
   }
   prepararBusqueda();
+
+  // ---------- Modo invitado: funciones que piden cuenta ----------
+  // requiereCuenta(accion, origen, alCerrar) devuelve true si hay cuenta. Como invitado abre
+  // la ventana «Para usar esto necesitas una cuenta…» (crearHoja) y devuelve false; alCerrar
+  // corre si la cierra sin crear cuenta. Piden cuenta: el Panel parental (con PIN), los códigos
+  // de XP, «Añadir a la app» y el Perfil. Los links a esas páginas se interceptan solos, y si
+  // un invitado abre una de ellas, la página se tapa y al cerrar vuelve al Inicio.
+  var PAGINAS_CON_CUENTA = { 'perfil.html': 'perfil', 'control-parental.html': 'panel', 'panel-parental.html': 'panel' };
+  var ICONO_INVITADO = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>';
+  var ventanaCuenta = null, alCerrarCuenta = null;
+
+  function requiereCuenta(accion, origen, alCerrar) {
+    if (!esInvitado()) return true;
+    if (!ventanaCuenta) {
+      ventanaCuenta = crearHoja({ titulo: 'Necesitas una cuenta', etiquetaCerrar: 'Cerrar aviso', adaptable: true, clase: 'ventana-cuenta' });
+      ventanaCuenta.cuerpo.innerHTML = '<p class="ventana-cuenta__texto">Para usar esto necesitas una cuenta. Tus guardados se mantendrán.</p>';
+      ventanaCuenta.pie.hidden = false;
+      ventanaCuenta.pie.innerHTML =
+        '<a href="' + PAGINA_INGRESO + '" class="boton boton--primario hoja__ver" data-crear-cuenta>Crear cuenta <span class="boton__punto" aria-hidden="true"></span></a>' +
+        '<button type="button" class="boton boton--contorno" data-ahora-no>Ahora no <span class="boton__punto" aria-hidden="true"></span></button>';
+      ventanaCuenta.pie.querySelector('[data-ahora-no]').addEventListener('click', ventanaCuenta.cerrar);
+      ventanaCuenta.pie.querySelector('[data-crear-cuenta]').addEventListener('click', function () { alCerrarCuenta = null; });
+      ventanaCuenta.elemento.addEventListener('close', function () {
+        var despues = alCerrarCuenta;
+        alCerrarCuenta = null;
+        if (despues) despues();
+      });
+    }
+    alCerrarCuenta = alCerrar || null;
+    ventanaCuenta.elemento.dataset.accion = accion || '';
+    ventanaCuenta.abrir(origen);
+    return false;
+  }
+
+  // Barra de invitado: «Invitado» en vez de Perfil y un botón «Crear cuenta»
+  // (bajo 860px va como primera opción del menú)
+  function prepararNavInvitado() {
+    if (!esInvitado()) return;
+    document.documentElement.classList.add('modo-invitado');
+    var acciones = document.querySelector('.nav__acciones');
+    if (!acciones) return;
+    var perfilLink = acciones.querySelector('.perfil');
+    if (perfilLink) {
+      var texto = perfilLink.querySelector('.perfil__texto');
+      if (texto) texto.textContent = 'Invitado';
+      var avatar = perfilLink.querySelector('.perfil__avatar');
+      if (avatar) avatar.innerHTML = ICONO_INVITADO;
+      perfilLink.setAttribute('aria-label', 'Invitado');
+    }
+    var crear = document.createElement('a');
+    crear.href = PAGINA_INGRESO;
+    crear.className = 'boton boton--primario boton--chico nav__crear-cuenta';
+    crear.innerHTML = 'Crear cuenta <span class="boton__punto" aria-hidden="true"></span>';
+    acciones.insertBefore(crear, perfilLink ? perfilLink.nextSibling : null);
+    var panelLinks = document.querySelector('#menu-principal .nav__panel-links');
+    if (panelLinks) {
+      var opcion = document.createElement('a');
+      opcion.href = PAGINA_INGRESO;
+      opcion.className = 'nav__panel-link nav__panel-crear';
+      opcion.textContent = 'Crear cuenta';
+      panelLinks.insertBefore(opcion, panelLinks.firstChild);
+    }
+  }
+  prepararNavInvitado();
+
+  // Links a páginas que piden cuenta
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('a[href]');
+    if (!link || !esInvitado()) return;
+    var accion = PAGINAS_CON_CUENTA[link.getAttribute('href').split(/[?#]/)[0]];
+    if (!accion) return;
+    e.preventDefault();
+    requiereCuenta(accion, link);
+  });
+
+  // Si un invitado abre directo una página que pide cuenta, se tapa y al cerrar vuelve al Inicio
+  (function () {
+    var pagina = location.pathname.split('/').pop();
+    var accion = PAGINAS_CON_CUENTA[pagina];
+    if (!accion || !esInvitado()) return;
+    document.documentElement.classList.add('pagina-con-cuenta');
+    requiereCuenta(accion, null, function () { location.replace('index.html'); });
+  })();
 
   // ---------- Acciones apilables (celular) ----------
   // Bajo 860px, si los botones de un .acciones--apilables no caben en una fila, se apilan a
@@ -1840,16 +2105,17 @@
       if (!filas().length) agregar();
     }
 
-    // Marca los errores y devuelve { hijos, invalido } (invalido: primer control con error o null)
+    // Marca los errores y devuelve { hijos, invalido, faltaNombre, faltaEdad }
+    // (invalido: primer control con error o null)
     function validar() {
-      var hijos = [], invalido = null;
+      var hijos = [], invalido = null, faltaNombre = false, faltaEdad = false;
       filas().forEach(function (fila) {
         var nombre = fila.querySelector('input'), edad = fila.querySelector('select');
-        if (!nombre.value.trim()) { marcarError(nombre, 'Escribe su nombre.'); invalido = invalido || nombre; }
-        if (!edad.value) { marcarError(edad, 'Elige su edad.'); invalido = invalido || edad; }
+        if (!nombre.value.trim()) { marcarError(nombre, 'Escribe su nombre.'); invalido = invalido || nombre; faltaNombre = true; }
+        if (!edad.value) { marcarError(edad, 'Elige su edad.'); invalido = invalido || edad; faltaEdad = true; }
         hijos.push({ nombre: nombre.value.trim(), edad: Number(edad.value) });
       });
-      return { hijos: hijos, invalido: invalido };
+      return { hijos: hijos, invalido: invalido, faltaNombre: faltaNombre, faltaEdad: faltaEdad };
     }
 
     contenedor.addEventListener('click', function (e) {
@@ -1866,6 +2132,97 @@
   // contraseña está oculta y la escriben, miran hacia otro lado. Con la contraseña
   // visible, las pupilas siguen el texto.
   // La contraseña solo se valida (mínimo 6 caracteres): nunca se guarda.
+  // ---------- Botón «Entrar» con estados (ingreso) ----------
+  // Lo usan el formulario del ingreso y la ventana de Google. Estados:
+  // - carga: tres barritas con los colores del logo, aria-busy y sin doble clic (ESPERA_CARGA_ENTRAR, simulada)
+  // - éxito: fondo --verde, check y «¡Hola, [tutor]!»; los personajes saltan con ojos felices
+  //   y tras ESPERA_EXITO_ENTRAR se va al Inicio. Google y la app terminan aquí, en el botón principal.
+  // - error: el botón se sacude, los personajes bajan la mirada (DURACION_MIRADA_ABAJO), el aviso
+  //   bajo el botón dice qué falta y el foco va al primer campo con error.
+  // Con movimiento reducido no hay saltos ni sacudidas: solo cambian el texto y el color.
+  var ESPERA_CARGA_ENTRAR = 1200;
+  var ESPERA_EXITO_ENTRAR = 1500;
+  var DURACION_MIRADA_ABAJO = 1200;
+  var ICONO_FLECHA_ENTRAR = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"></path></svg>';
+  var ICONO_CHECK_ENTRAR = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>';
+  var personajesIngreso = null; // { feliz, abajo }: lo define prepararIngreso
+  var entradaPrincipal = null;  // botonEntrar del formulario del ingreso
+
+  // Devuelve { ocupado, cargar, exito, error, limpiarAviso }. `aviso` es el <p aria-live> bajo el botón.
+  function botonEntrar(boton, aviso) {
+    var texto = boton.textContent.trim();
+    var ocupado = false;
+    boton.classList.add('boton-entrar', 'boton--flecha');
+    boton.innerHTML =
+      '<span class="boton-entrar__texto">' + escapar(texto) + ' <span class="boton__punto" aria-hidden="true">' + ICONO_FLECHA_ENTRAR + '</span></span>' +
+      '<span class="boton-entrar__carga" aria-hidden="true"><span></span><span></span><span></span></span>' +
+      '<span class="boton-entrar__exito">' + ICONO_CHECK_ENTRAR + '<span data-saludo></span></span>';
+    var etiqueta = boton.querySelector('.boton-entrar__texto');
+    var saludo = boton.querySelector('[data-saludo]');
+
+    // Mientras carga o tras entrar, se ignoran los clics (también el Enter de los campos)
+    boton.addEventListener('click', function (e) {
+      if (ocupado) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+    boton.addEventListener('animationend', function (e) {
+      if (e.animationName === 'boton-sacudir') boton.classList.remove('boton-entrar--sacudir');
+    });
+
+    function fijar(estado) {
+      ocupado = true;
+      boton.dataset.estado = estado;
+      boton.setAttribute('aria-disabled', 'true');
+    }
+    return {
+      ocupado: function () { return ocupado; },
+      limpiarAviso: function () { if (aviso) aviso.textContent = ''; },
+      cargar: function () {
+        if (aviso) aviso.textContent = '';
+        fijar('cargando');
+        boton.setAttribute('aria-busy', 'true');
+        etiqueta.setAttribute('aria-hidden', 'true');
+        boton.setAttribute('aria-label', 'Entrando');
+        anunciar('Entrando…');
+      },
+      exito: function (nombre) {
+        fijar('exito');
+        boton.removeAttribute('aria-busy');
+        boton.removeAttribute('aria-label');
+        etiqueta.setAttribute('aria-hidden', 'true');
+        saludo.textContent = '¡Hola, ' + nombre + '!';
+        anunciar('¡Hola, ' + nombre + '! Entrando al inicio.');
+      },
+      error: function (mensajes, primero) {
+        if (aviso) aviso.textContent = mensajes.join(' ');
+        boton.classList.remove('boton-entrar--sacudir');
+        void boton.offsetWidth; // reinicia la sacudida si se repite
+        if (!sinMovimiento.matches) boton.classList.add('boton-entrar--sacudir');
+        if (personajesIngreso) personajesIngreso.abajo();
+        if (primero) primero.focus();
+      }
+    };
+  }
+
+  // Qué falta en las filas de hijos o hijas, para el aviso bajo el botón
+  function faltantesHijos(resultado) {
+    var mensajes = [];
+    var cual = resultado.hijos.length > 1 ? 'de cada hijo o hija' : 'de tu hijo o hija';
+    if (!resultado.hijos.length) mensajes.push('Agrega al menos un hijo o hija.');
+    if (resultado.faltaNombre) mensajes.push('Escribe el nombre ' + cual + '.');
+    if (resultado.faltaEdad) mensajes.push('Elige la edad ' + cual + '.');
+    return mensajes;
+  }
+
+  // Éxito de cualquier forma de entrar: guarda el perfil, el botón principal saluda,
+  // los personajes saltan felices y se va al Inicio
+  function terminarEntrada(datos) {
+    guardarPerfil(datos);
+    var nombre = perfil().tutor;
+    if (entradaPrincipal) entradaPrincipal.exito(nombre);
+    if (personajesIngreso) personajesIngreso.feliz();
+    setTimeout(function () { location.replace('index.html'); }, ESPERA_EXITO_ENTRAR);
+  }
+
   function prepararIngreso() {
     var form = document.getElementById('form-ingreso');
     if (!form || !enIngreso || perfil()) return;
@@ -1877,7 +2234,10 @@
     var menos = document.getElementById('menos-hijos');
     var mas = document.getElementById('mas-hijos');
 
+    var miradaFija = false, temporizadorAbajo = null;
+
     function actualizarMirada() {
+      if (miradaFija) return;
       var visible = clave.type === 'text';
       var escribiendo = document.activeElement === clave || clave.value.length > 0;
       var ocultar = !visible && escribiendo;
@@ -1902,7 +2262,7 @@
     var objetivo = null, pendiente = false;
     var ALCANCE = 14; // cuánto se mueve la pupila, en unidades del dibujo
 
-    function puedeSeguir() { return svg.classList.contains('mirar') && clave.type !== 'text' && objetivo && !sinMovimiento.matches; }
+    function puedeSeguir() { return !miradaFija && svg.classList.contains('mirar') && clave.type !== 'text' && objetivo && !sinMovimiento.matches; }
 
     function moverPupilas() {
       pendiente = false;
@@ -1940,39 +2300,292 @@
 
     // Parpadeo ocasional, solo con movimiento permitido
     setInterval(function () {
-      if (sinMovimiento.matches || svg.classList.contains('ocultar')) return;
+      if (sinMovimiento.matches || miradaFija || svg.classList.contains('ocultar')) return;
       svg.classList.add('parpadeo');
       setTimeout(function () { svg.classList.remove('parpadeo'); }, 140);
     }, 3800);
 
-    var editor = editorHijos(document.getElementById('hijos'), {
+    // Mirada fija (error o éxito): miran al frente, sin seguir el cursor ni parpadear
+    function fijarMirada() {
+      miradaFija = true;
+      svg.classList.remove('ocultar', 'seguir', 'parpadeo');
+      svg.classList.add('mirar');
+    }
+    personajesIngreso = {
+      abajo: function () {
+        fijarMirada();
+        svg.classList.add('abajo');
+        clearTimeout(temporizadorAbajo);
+        temporizadorAbajo = setTimeout(function () {
+          svg.classList.remove('abajo');
+          miradaFija = false;
+          actualizarMirada();
+          pedirMovimiento();
+        }, DURACION_MIRADA_ABAJO);
+      },
+      feliz: function () {
+        clearTimeout(temporizadorAbajo);
+        fijarMirada();
+        svg.classList.remove('abajo');
+        // El salto se define en px de pantalla: se pasa a unidades del dibujo
+        var ancho = svg.getBoundingClientRect().width || 760;
+        svg.style.setProperty('--escala-dibujo', (760 / ancho).toFixed(3));
+        svg.classList.add('feliz');
+      }
+    };
+
+    var editor = contadorHijos(document.getElementById('hijos'), menos, mas, salida);
+    var aviso = document.getElementById('ingreso-aviso');
+    var entrada = entradaPrincipal = botonEntrar(document.getElementById('boton-entrar'), aviso);
+    form.addEventListener('input', entrada.limpiarAviso);
+    form.addEventListener('change', entrada.limpiarAviso);
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (entrada.ocupado()) return;
+      var primero = null, mensajes = [];
+      if (!tutor.value.trim()) {
+        marcarError(tutor, 'Escribe tu nombre para continuar.');
+        primero = tutor;
+        mensajes.push('Escribe tu nombre.');
+      }
+      var resultado = editor.validar();
+      primero = primero || resultado.invalido;
+      mensajes = mensajes.concat(faltantesHijos(resultado));
+      if (clave.value.length < 6) {
+        marcarError(clave, 'La contraseña debe tener al menos 6 caracteres.');
+        primero = primero || clave;
+        mensajes.push(clave.value ? 'La contraseña debe tener al menos 6 caracteres.' : 'Escribe una contraseña.');
+      }
+      if (primero) { entrada.error(mensajes, primero); return; }
+
+      var datos = { tutor: tutor.value, hijos: resultado.hijos, metodo: 'correo' };
+      entrada.cargar();
+      setTimeout(function () { terminarEntrada(datos); }, ESPERA_CARGA_ENTRAR);
+    });
+  }
+  prepararIngreso();
+
+  // Contador de hijos o hijas (− número +) unido a un editorHijos. Lo usan el formulario
+  // del ingreso y la ventana de Google. Devuelve el editor.
+  // El número cambia deslizándose (al sumar sale hacia arriba y el nuevo entra desde abajo;
+  // al restar, al revés) y en los límites (1 y MAX_HIJOS) da un rebote lateral sin cambiar.
+  // `salida` es el <output aria-live="polite">: solo el número nuevo queda para el lector.
+  function contadorHijos(contenedor, menos, mas, salida) {
+    var anterior = null;
+    salida.classList.add('contador__numero');
+    function pintarNumero(cantidad) {
+      var desde = anterior;
+      anterior = cantidad;
+      if (desde === null || desde === cantidad || sinMovimiento.matches) { salida.textContent = cantidad; return; }
+      var direccion = cantidad > desde ? 'sube' : 'baja';
+      salida.innerHTML = '<span class="contador__cifra contador__cifra--sale-' + direccion + '" aria-hidden="true">' + desde + '</span>' +
+        '<span class="contador__cifra contador__cifra--entra-' + direccion + '">' + cantidad + '</span>';
+    }
+    function rebotar() {
+      salida.classList.remove('contador__numero--limite');
+      void salida.offsetWidth; // reinicia el rebote si se repite
+      if (!sinMovimiento.matches) salida.classList.add('contador__numero--limite');
+    }
+    salida.addEventListener('animationend', function (e) {
+      if (e.animationName === 'contador-rebote') salida.classList.remove('contador__numero--limite');
+      // Al terminar de deslizar queda solo el número nuevo
+      else if (e.animationName.indexOf('contador-entra') === 0) salida.textContent = anterior;
+    });
+    var editor = editorHijos(contenedor, {
       alCambiar: function (cantidad) {
-        salida.textContent = cantidad;
+        pintarNumero(cantidad);
         menos.setAttribute('aria-disabled', String(cantidad <= 1));
         mas.setAttribute('aria-disabled', String(cantidad >= MAX_HIJOS));
       }
     });
     editor.ajustar(1);
-    mas.addEventListener('click', function () { editor.ajustar(editor.cantidad() + 1); });
-    menos.addEventListener('click', function () { editor.ajustar(editor.cantidad() - 1); });
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var primero = null;
-      if (!tutor.value.trim()) { marcarError(tutor, 'Escribe tu nombre para continuar.'); primero = tutor; }
-      var resultado = editor.validar();
-      primero = primero || resultado.invalido;
-      if (clave.value.length < 6) {
-        marcarError(clave, 'La contraseña debe tener al menos 6 caracteres.');
-        primero = primero || clave;
-      }
-      if (primero) { primero.focus(); return; }
-
-      guardarPerfil({ tutor: tutor.value, hijos: resultado.hijos });
-      location.replace('index.html');
+    mas.addEventListener('click', function () {
+      if (editor.cantidad() >= MAX_HIJOS) { rebotar(); return; }
+      editor.ajustar(editor.cantidad() + 1);
     });
+    menos.addEventListener('click', function () {
+      if (editor.cantidad() <= 1) { rebotar(); return; }
+      editor.ajustar(editor.cantidad() - 1);
+    });
+    return editor;
   }
-  prepararIngreso();
+
+  // ---------- Otras formas de entrar (ingreso) ----------
+  // Google (simulado), la app (código QR de ejemplo) e invitado. Las dos primeras abren
+  // ventanas propias de Guikidd (crearHoja): nunca una que imite a Google ni piden correo o
+  // contraseña. Guardan el perfil igual que el formulario, con metodo 'google' o 'app'.
+  var VIGENCIA_CODIGO = 120; // segundos que dura el código para la app
+  var ESPERA_ENTRAR_APP = 900; // ms que se muestra «¡Listo!» antes del éxito en el botón principal
+  // Perfil de ejemplo con el que entra «Simular escaneo (demo)»
+  var PERFIL_EJEMPLO_APP = { tutor: 'Camila', hijos: [{ nombre: 'Tomás', edad: 8 }], metodo: 'app' };
+  var ICONO_CHECK = '<svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>';
+
+  function prepararOtrasEntradas() {
+    var botonGoogle = document.getElementById('entrar-google');
+    var botonApp = document.getElementById('entrar-app');
+    var botonInvitado = document.getElementById('entrar-invitado');
+    if (!botonGoogle || !enIngreso) return;
+
+    // --- Google (simulado): solo nombre del tutor y sus hijos o hijas ---
+    var google = crearHoja({ titulo: 'Continuar con Google', etiquetaCerrar: 'Cerrar', adaptable: true, clase: 'ventana-google' });
+    google.cuerpo.innerHTML =
+      '<p class="aviso-demo"><strong>Modo demo:</strong> en la versión final aquí se abrirá la ventana de Google.</p>' +
+      '<form class="ingreso__form" id="form-google" novalidate>' +
+        '<div class="campo">' +
+          '<label for="google-tutor" class="campo__etiqueta">Tu nombre <span class="campo__requerido">(obligatorio)</span></label>' +
+          '<div class="campo__control"><input id="google-tutor" type="text" autocomplete="given-name" maxlength="40" aria-describedby="google-tutor-error"></div>' +
+          '<p class="campo__error" id="google-tutor-error" aria-live="polite"></p>' +
+        '</div>' +
+        '<div class="contador">' +
+          '<span class="contador__texto" id="google-cantidad-texto">Cantidad de hijos o hijas</span>' +
+          '<div class="contador__botones" role="group" aria-labelledby="google-cantidad-texto">' +
+            '<button type="button" class="contador__boton" id="google-menos" aria-label="Quitar un hijo o hija">−</button>' +
+            '<output id="google-cantidad" aria-live="polite">1</output>' +
+            '<button type="button" class="contador__boton" id="google-mas" aria-label="Agregar un hijo o hija">+</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="hijos" id="google-hijos"></div>' +
+      '</form>';
+    google.pie.hidden = false;
+    google.pie.innerHTML = '<button type="submit" form="form-google" class="boton boton--primario hoja__ver">Entrar</button>' +
+      '<p class="entrar__aviso" id="google-aviso" aria-live="polite"></p>';
+    var entradaGoogle = botonEntrar(google.pie.querySelector('button'), document.getElementById('google-aviso'));
+    var formGoogle = document.getElementById('form-google');
+    formGoogle.addEventListener('input', entradaGoogle.limpiarAviso);
+    formGoogle.addEventListener('change', entradaGoogle.limpiarAviso);
+    var editorGoogle = contadorHijos(document.getElementById('google-hijos'),
+      document.getElementById('google-menos'), document.getElementById('google-mas'), document.getElementById('google-cantidad'));
+
+    botonGoogle.addEventListener('click', function () {
+      google.abrir(botonGoogle);
+      document.getElementById('google-tutor').focus();
+    });
+    formGoogle.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (entradaGoogle.ocupado()) return;
+      var tutor = document.getElementById('google-tutor');
+      var primero = null, mensajes = [];
+      if (!tutor.value.trim()) {
+        marcarError(tutor, 'Escribe tu nombre para continuar.');
+        primero = tutor;
+        mensajes.push('Escribe tu nombre.');
+      }
+      var resultado = editorGoogle.validar();
+      primero = primero || resultado.invalido;
+      mensajes = mensajes.concat(faltantesHijos(resultado));
+      if (primero) { entradaGoogle.error(mensajes, primero); return; }
+      // Carga en el botón de la ventana; al terminar se cierra y el éxito va en el botón principal
+      var datos = { tutor: tutor.value, hijos: resultado.hijos, metodo: 'google' };
+      entradaGoogle.cargar();
+      setTimeout(function () {
+        google.cerrar(false);
+        if (entradaPrincipal) document.getElementById('boton-entrar').focus({ preventScroll: true });
+        terminarEntrada(datos);
+      }, ESPERA_CARGA_ENTRAR);
+    });
+
+    // --- La app: código QR de ejemplo y código de 6 dígitos que vence en 2 minutos ---
+    var app = crearHoja({ titulo: 'Iniciar sesión con la app', etiquetaCerrar: 'Cerrar', adaptable: true, clase: 'ventana-app' });
+    var reloj = null, vence = 0;
+
+    function codigoAlAzar() {
+      var numeros = new Uint32Array(1);
+      crypto.getRandomValues(numeros);
+      var codigo = String(numeros[0] % 1000000);
+      while (codigo.length < 6) codigo = '0' + codigo;
+      return codigo;
+    }
+
+    // QR de ejemplo (no escaneable): 25×25 módulos con los tres cuadros de posición y el
+    // resto al azar a partir del código
+    function qrDeEjemplo(codigo) {
+      var n = 25, semilla = Number(codigo) + 7, celdas = '';
+      function azar() { semilla = (semilla * 1103515245 + 12345) % 2147483648; return semilla / 2147483648; }
+      function enCuadro(x, y) {
+        return [[0, 0], [n - 7, 0], [0, n - 7]].some(function (c) { return x >= c[0] - 1 && x <= c[0] + 7 && y >= c[1] - 1 && y <= c[1] + 7; });
+      }
+      for (var y = 0; y < n; y++) {
+        for (var x = 0; x < n; x++) {
+          if (!enCuadro(x, y) && azar() < 0.48) celdas += 'M' + x + ' ' + y + 'h1v1h-1z';
+        }
+      }
+      var cuadros = [[0, 0], [n - 7, 0], [0, n - 7]].map(function (c) {
+        return 'M' + c[0] + ' ' + c[1] + 'h7v7h-7zM' + (c[0] + 1) + ' ' + (c[1] + 1) + 'v5h5v-5z' +
+          'M' + (c[0] + 2) + ' ' + (c[1] + 2) + 'h3v3h-3z';
+      }).join('');
+      return '<svg viewBox="-2 -2 29 29" width="100%" height="100%" role="img" aria-label="Código QR de ejemplo">' +
+        '<rect class="vincular__fondo" x="-2" y="-2" width="29" height="29" rx="2"></rect>' +
+        '<path class="vincular__modulos" fill-rule="evenodd" d="' + cuadros + celdas + '"></path></svg>';
+    }
+
+    function detenerReloj() { clearInterval(reloj); reloj = null; }
+
+    function pintarVence() {
+      var quedan = Math.max(0, Math.round((vence - Date.now()) / 1000));
+      var texto = app.cuerpo.querySelector('[data-vence]');
+      if (texto) texto.textContent = Math.floor(quedan / 60) + ':' + String(quedan % 60).padStart(2, '0');
+      if (quedan === 0) {
+        detenerReloj();
+        app.cuerpo.querySelector('.vincular').classList.add('vincular--vencido');
+        app.cuerpo.querySelector('[data-esperando]').hidden = true;
+        app.cuerpo.querySelector('[data-simular]').hidden = true;
+        app.cuerpo.querySelector('[data-vencido]').hidden = false;
+        anunciar('El código venció. Puedes generar otro.');
+      }
+    }
+
+    function nuevoCodigo() {
+      var codigo = codigoAlAzar();
+      var legible = codigo.slice(0, 3) + ' ' + codigo.slice(3);
+      app.cuerpo.innerHTML =
+        '<div class="vincular">' +
+          '<div class="vincular__qr">' + qrDeEjemplo(codigo) + '</div>' +
+          '<p class="vincular__codigo" aria-label="Código: ' + codigo.split('').join(' ') + '">' + legible + '</p>' +
+          '<p class="vincular__texto">Abre la app Guikidd, ve a Perfil &gt; Vincular web y escanea el código.</p>' +
+          '<p class="vincular__estado" data-esperando role="status"><span class="vincular__puntos" aria-hidden="true"><span></span><span></span><span></span></span> Esperando confirmación…</p>' +
+          '<p class="vincular__vence">El código vence en <span data-vence>2:00</span></p>' +
+          '<div class="vincular__vencido" data-vencido hidden>' +
+            '<p>El código venció.</p>' +
+            '<button type="button" class="boton boton--primario" data-generar>Generar otro código <span class="boton__punto" aria-hidden="true"></span></button>' +
+          '</div>' +
+          '<div class="vincular__listo" data-listo hidden role="status">' + ICONO_CHECK + '<p>¡Listo! Sesión iniciada desde la app</p></div>' +
+          '<button type="button" class="boton-texto vincular__simular" data-simular>Simular escaneo (demo)</button>' +
+        '</div>';
+      vence = Date.now() + VIGENCIA_CODIGO * 1000;
+      detenerReloj();
+      reloj = setInterval(pintarVence, 1000);
+      pintarVence();
+    }
+
+    app.cuerpo.addEventListener('click', function (e) {
+      if (e.target.closest('[data-generar]')) {
+        nuevoCodigo();
+        app.cuerpo.querySelector('[data-simular]').focus();
+      } else if (e.target.closest('[data-simular]')) {
+        detenerReloj();
+        var vincular = app.cuerpo.querySelector('.vincular');
+        vincular.classList.add('vincular--listo');
+        ['[data-esperando]', '[data-simular]', '[data-vencido]'].forEach(function (s) { app.cuerpo.querySelector(s).hidden = true; });
+        app.cuerpo.querySelector('[data-listo]').hidden = false;
+        // Tras «¡Listo!» se cierra la ventana y el éxito va en el botón principal
+        setTimeout(function () {
+          app.cerrar(false);
+          if (entradaPrincipal) document.getElementById('boton-entrar').focus({ preventScroll: true });
+          terminarEntrada(PERFIL_EJEMPLO_APP);
+        }, ESPERA_ENTRAR_APP);
+      }
+    });
+    app.elemento.addEventListener('close', detenerReloj);
+    botonApp.addEventListener('click', function () {
+      nuevoCodigo();
+      app.abrir(botonApp);
+    });
+
+    // --- Invitado ---
+    botonInvitado.addEventListener('click', entrarComoInvitado);
+  }
+  prepararOtrasEntradas();
 
   // ---------- Utilidades de presentación ----------
   // Flecha de los links «Ver guía», «Leer artículo» y del recomendador: se mueve con el hover de .tarjeta-viva
@@ -2118,6 +2731,10 @@
 
     perfil: perfil,
     guardarPerfil: guardarPerfil,
+    obtenerSesion: obtenerSesion,
+    esInvitado: esInvitado,
+    entrarComoInvitado: entrarComoInvitado,
+    requiereCuenta: requiereCuenta,
     maxHijos: MAX_HIJOS,
     hijoElegido: hijoElegido,
     elegirHijo: elegirHijo,

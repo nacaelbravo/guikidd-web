@@ -12,7 +12,7 @@
   --verde-claro: #e8f5f0;
   --verde-suave: #8fd1b7;
   --morado: #7f77dd;
-  --morado-oscuro: #5047b8;
+  --morado-oscuro: #534ab7;
   --morado-claro: #eeedfb;
   --morado-suave: #b5b0ee;
   --ambar: #ef9f27;
@@ -35,6 +35,24 @@
   --verde-footer: #4d9c7b;   /* banda del footer */
   --tinta: #141413;          /* texto sobre la banda del footer */
   --velo: rgba(44, 44, 42, 0.5);  /* fondo detrás de los modales */
+
+  /* Colores oficiales del logo «G» de Google (solo para el botón «Continuar con Google») */
+  /* Color de cada sección en la píldora de la barra (fondo y texto) */
+  --seccion-inicio: var(--verde-oscuro);
+  --seccion-inicio-texto: var(--blanco);
+  --seccion-biblioteca: var(--verde-oscuro);
+  --seccion-biblioteca-texto: var(--blanco);
+  --seccion-actividades: var(--morado-oscuro);
+  --seccion-actividades-texto: var(--blanco);
+  --seccion-guardado: var(--ambar);
+  --seccion-guardado-texto: var(--tinta);
+  /* Texto del adelanto en hover: el ámbar no se lee como texto, se usa --ambar-oscuro */
+  --seccion-guardado-adelanto: var(--ambar-oscuro);
+
+  --google-azul: #4285f4;
+  --google-rojo: #ea4335;
+  --google-amarillo: #fbbc05;
+  --google-verde: #34a853;
 
   /* Tipografía */
   --fuente-titulo: "Nunito", "Trebuchet MS", system-ui, sans-serif;
@@ -118,8 +136,37 @@ h1, h2, h3 { text-wrap: balance; }
   text-decoration: none; font-size: 15px; font-weight: 500;
   padding: 10px 18px; border-radius: 999px;
 }
-.nav__link[aria-current] {
-  background: var(--verde-claro); color: var(--verde-oscuro); font-weight: 600;
+/* Color de cada sección (lo usan la píldora, el adelanto en hover y el menú de celular).
+   app.js pone data-seccion en cada link. */
+[data-seccion="inicio"] { --seccion: var(--seccion-inicio); --seccion-texto: var(--seccion-inicio-texto); --seccion-adelanto: var(--seccion-inicio); }
+[data-seccion="biblioteca"] { --seccion: var(--seccion-biblioteca); --seccion-texto: var(--seccion-biblioteca-texto); --seccion-adelanto: var(--seccion-biblioteca); }
+[data-seccion="actividades"] { --seccion: var(--seccion-actividades); --seccion-texto: var(--seccion-actividades-texto); --seccion-adelanto: var(--seccion-actividades); }
+[data-seccion="guardado"] { --seccion: var(--seccion-guardado); --seccion-texto: var(--seccion-guardado-texto); --seccion-adelanto: var(--seccion-guardado-adelanto); }
+/* Sin JavaScript, el link activo lleva su propio fondo */
+.nav__link[aria-current] { background: var(--seccion, var(--verde-oscuro)); color: var(--seccion-texto, var(--blanco)); font-weight: 600; }
+
+/* ---------- Píldora de la barra ----------
+   app.js (prepararPestanas) agrega .nav-indicador detrás de los links, con el left, top,
+   width, height y color de la pestaña activa (.nav__link--pildora). Al llegar desde otra
+   pestaña de la barra, sale de la anterior y se desliza hasta la actual. */
+.nav__links--pildora { position: relative; isolation: isolate; }
+.nav__links--pildora .nav__link { position: relative; z-index: 1; transition: color .35s ease; }
+.nav__links--pildora .nav__link[aria-current] { background: transparent; color: var(--texto); }
+.nav__links--pildora .nav__link.nav__link--pildora { color: var(--seccion-texto); }
+.nav-indicador {
+  position: absolute; z-index: 0; left: 0; top: 0; width: 0; height: 0;
+  border-radius: 999px; background-color: var(--verde-oscuro); pointer-events: none;
+  transition: left .35s cubic-bezier(.4, 1.3, .5, 1), top .35s cubic-bezier(.4, 1.3, .5, 1),
+    width .35s cubic-bezier(.4, 1.3, .5, 1), background-color .35s ease;
+}
+.nav-indicador[hidden] { display: none; }
+.nav-indicador--quieto, .nav-indicador--quieto ~ .nav__link { transition: none; }
+@media (hover: hover) {
+  /* Adelanto: el texto de una pestaña no activa toma el color de su sección */
+  .nav__link:not(.nav__link--pildora):not([aria-current]):hover { color: var(--seccion-adelanto); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-indicador, .nav__links--pildora .nav__link { transition: none; }
 }
 .nav__acciones { display: flex; align-items: center; gap: 8px; }
 
@@ -143,9 +190,6 @@ h1, h2, h3 { text-wrap: balance; }
 /* ---------- Menú de navegación en celular (lo arma app.js) ---------- */
 /* Sobre 860px no se ve nada de esto: la barra queda como siempre. */
 .nav__menu, .nav__panel { display: none; }
-.nav__menu .nav__menu-cerrar { display: none; }
-.nav__menu[aria-expanded="true"] .nav__menu-abrir { display: none; }
-.nav__menu[aria-expanded="true"] .nav__menu-cerrar { display: block; }
 
 @media (max-width: 859px) {
   .nav { position: relative; flex-wrap: nowrap; }
@@ -169,13 +213,25 @@ h1, h2, h3 { text-wrap: balance; }
     font-size: 16px; font-weight: 600; text-decoration: none; color: var(--texto);
   }
   .nav__panel-link:hover { background: var(--crema); color: var(--texto); }
-  .nav__panel-link[aria-current] { background: var(--verde-claro); color: var(--verde-oscuro); }
+  /* El link de la sección actual lleva la píldora de su color, que aparece con opacity */
+  .nav__panel-link[aria-current] { position: relative; isolation: isolate; color: var(--seccion-texto); }
+  .nav__panel-link[aria-current]:hover { color: var(--seccion-texto); }
+  .nav__panel-link[aria-current]::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    background: var(--seccion); transition: opacity .2s ease;
+  }
+  .nav__panel:not([hidden]) .nav__panel-link[aria-current]::before { animation: pildora-aparecer .2s ease calc(var(--i, 0) * .04s) both; }
+  @keyframes pildora-aparecer { from { opacity: 0; } }
   .nav__panel-buscador { max-width: none; background: var(--crema); padding: 6px 6px 6px 18px; }
   .nav__panel-buscador input { font-size: 16px; padding: 10px 4px; }
   .nav__panel-buscador .boton { padding: 12px 18px; }
 }
 @media (max-width: 859px) and (prefers-reduced-motion: no-preference) {
-  .nav__panel:not([hidden]) { animation: menu-entrar .22s ease-out; }
+  .nav__panel:not([hidden]) { animation: menu-entrar .25s ease-out; }
+  /* Cada opción aparece con un desfase de .04s (app.js le da --i) */
+  .nav__panel:not([hidden]) > :not(.nav__panel-links):not(.sugerencias),
+  .nav__panel:not([hidden]) .nav__panel-links > * { animation: menu-opcion .25s ease-out calc(var(--i, 0) * .04s) both; }
+  @keyframes menu-opcion { from { opacity: 0; translate: 0 -6px; } }
   @keyframes menu-entrar {
     from { opacity: 0; transform: translateY(-8px); }
     to { opacity: 1; transform: translateY(0); }
@@ -193,7 +249,8 @@ h1, h2, h3 { text-wrap: balance; }
 .boton--primario:hover { background: #0f6249; color: var(--blanco); }
 .boton--primario .boton__punto { background: var(--blanco); }
 .boton--contorno { background: transparent; color: var(--texto); border: 1.5px solid var(--texto); padding: 12px 20px; }
-.boton--contorno:hover { background: var(--texto); color: var(--blanco); }
+/* El hover de los demás botones con borde es el relleno que entra (ver «Botón secundario») */
+.boton--contorno:is([data-guardar], [data-descargar], [data-app]):hover { background: var(--texto); color: var(--blanco); }
 .boton--contorno .boton__punto { background: var(--verde); }
 
 .link-subrayado {
@@ -234,14 +291,15 @@ h1, h2, h3 { text-wrap: balance; }
 
 .buscador {
   display: flex; align-items: center; gap: 8px;
-  background: var(--blanco); border-radius: 999px; padding: 8px 8px 8px 24px; max-width: 560px;
+  background: var(--blanco); border-radius: 999px; padding: 6px 6px 6px 22px; max-width: 560px;
+  border: 2px solid transparent; transition: border-color .25s ease;
 }
 .buscador svg { flex: none; }
 .buscador input {
   flex: 1 1 auto; min-width: 0; border: 0; outline: none; background: transparent;
   font-family: inherit; font-size: 17px; color: var(--texto); padding: 12px 4px;
 }
-.buscador:focus-within { outline: 3px solid var(--morado); outline-offset: 3px; }
+.buscador:focus-within { border-color: var(--verde-oscuro); }
 
 .hero__ilustracion {
   flex: 1 1 340px; min-width: 0; height: 380px; position: relative;
@@ -748,10 +806,8 @@ ul.chips { list-style: none; margin: 0; padding: 0; }
 .boton--chico { padding: 10px 16px; font-size: 14px; }
 .boton--contorno.boton--chico { padding: 9px 15px; }
 .boton--peligro { color: var(--rojo-oscuro); border-color: currentColor; }
-.boton--peligro:hover { background: var(--rojo-oscuro); color: var(--blanco); }
 .boton--peligro .boton__punto { background: currentColor; }
 .boton:disabled { opacity: 0.45; cursor: not-allowed; }
-.boton--peligro:disabled:hover { background: transparent; color: var(--rojo-oscuro); }
 .campo__control input::placeholder { color: var(--texto-suave); }
 .campo__control input[type="search"] { padding-right: 18px; }
 
@@ -1097,6 +1153,77 @@ ul.chips { list-style: none; margin: 0; padding: 0; }
 }
 @keyframes revelar { from { opacity: .25; translate: 0 var(--desde, 24px); } }
 
+/* ---------- Otras formas de entrar (ingreso) ---------- */
+.ingreso__otras { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.separador {
+  width: 100%; margin: 4px 0 0; display: flex; align-items: center; gap: 14px;
+  font-size: 14px; color: var(--texto-suave);
+}
+.separador::before, .separador::after { content: ""; flex: 1; height: 1px; background: var(--divisor); }
+.ingreso__alternativas { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ingreso__alternativas .boton { justify-content: center; min-height: 48px; padding-inline: 16px; }
+.boton--google { background: var(--blanco); color: var(--texto); border: 1px solid var(--borde); }
+.boton--google:hover { background: var(--crema); color: var(--texto); }
+.logo-google { flex: none; }
+.logo-google__azul { fill: var(--google-azul); }
+.logo-google__rojo { fill: var(--google-rojo); }
+.logo-google__amarillo { fill: var(--google-amarillo); }
+.logo-google__verde { fill: var(--google-verde); }
+.ingreso__invitado { font-size: 15px; }
+/* En celular, uno debajo del otro a ancho completo */
+@media (max-width: 640px) {
+  .ingreso__alternativas { grid-template-columns: 1fr; }
+}
+
+.aviso-demo { margin: 0 0 16px; padding: 12px 16px; border-radius: 18px; background: var(--ambar-claro); color: var(--ambar-oscuro); font-size: 14px; }
+.ventana-google .ingreso__form { gap: 14px; }
+.ventana-google .hoja__pie { flex-wrap: wrap; }
+.ventana-google .entrar__aviso { flex-basis: 100%; }
+.ventana-google .entrar__aviso:not(:empty) { margin-top: 0; }
+
+/* Ventana «Iniciar sesión con la app» */
+.vincular { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.vincular__qr { width: 180px; height: 180px; transition: opacity .3s ease; }
+.vincular__fondo { fill: var(--blanco); stroke: var(--divisor); stroke-width: .15; }
+.vincular__modulos { fill: var(--tinta); }
+.vincular__codigo { margin: 0; font-family: var(--fuente-titulo); font-weight: 800; font-size: 34px; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.vincular__texto { margin: 0; max-width: 34ch; color: var(--texto-suave); font-size: 15px; }
+.vincular__estado { margin: 0; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; color: var(--verde-oscuro); }
+.vincular__puntos { display: inline-flex; gap: 5px; }
+.vincular__puntos span { width: 8px; height: 8px; border-radius: 999px; background: var(--verde); }
+.vincular__vence { margin: 0; font-size: 13px; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.vincular__vencido p { margin: 0 0 10px; font-weight: 600; color: var(--rojo-oscuro); }
+.vincular__listo { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--verde-oscuro); }
+.vincular__listo p { margin: 0; font-weight: 700; color: var(--texto); }
+.vincular__listo svg { width: 64px; height: 64px; padding: 10px; border-radius: 999px; background: var(--verde-claro); }
+.vincular__simular { font-size: 14px; }
+.vincular--vencido .vincular__qr, .vincular--vencido .vincular__codigo { opacity: .25; }
+.vincular--vencido .vincular__vence, .vincular--listo .vincular__vence { display: none; }
+.vincular--listo .vincular__qr { opacity: .25; }
+@media (prefers-reduced-motion: no-preference) {
+  .vincular__puntos span { animation: puntos-espera 1.2s ease-in-out infinite; }
+  .vincular__puntos span:nth-child(2) { animation-delay: .15s; }
+  .vincular__puntos span:nth-child(3) { animation-delay: .3s; }
+  .vincular__listo svg { animation: listo-aparecer .45s cubic-bezier(.2, .8, .2, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vincular__qr { transition: none; }
+}
+@keyframes puntos-espera { 0%, 100% { opacity: .3; translate: 0 0; } 50% { opacity: 1; translate: 0 -3px; } }
+@keyframes listo-aparecer { from { transform: scale(.6); opacity: 0; } }
+
+/* ---------- Modo invitado ---------- */
+.ventana-cuenta__texto { margin: 0; font-size: 16px; }
+.nav__crear-cuenta { flex: none; }
+.modo-invitado .perfil__avatar { display: flex; align-items: center; justify-content: center; }
+.nav__panel-crear,
+.nav__panel-crear:hover { box-shadow: inset 0 0 0 1.5px var(--verde-oscuro); color: var(--verde-oscuro); background: var(--verde-claro); }
+@media (max-width: 859px) {
+  .nav__crear-cuenta { display: none; }
+}
+/* Página que pide cuenta abierta como invitado: se tapa mientras está el aviso */
+.pagina-con-cuenta main { visibility: hidden; }
+
 /* ---------- Carrusel de tarjetas (celular) ---------- */
 /* Único bloque de estilos de carrusel: app.js (iniciarCarrusel) agrega la barra «Ver como lista»
    y el indicador; sobre 860px no se muestran */
@@ -1223,10 +1350,28 @@ html.hoja-abierta, html.hoja-abierta body { overflow: hidden; }
   background: var(--ambar-claro); color: var(--tinta);
 }
 .nav__panel-recomendar:hover { background: var(--ambar-suave); color: var(--tinta); }
-/* Bajo 1060px el texto no cabe en la barra: queda solo el ícono (el nombre sigue en aria-label) */
+/* Bajo 1060px el texto no cabe en la barra: queda solo el ícono (el nombre sigue en aria-label).
+   Como invitado la barra suma «Crear cuenta», así que pasa a ícono desde 1200px */
 @media (max-width: 1059px) {
   .nav__recomendar { flex: none; width: 44px; height: 44px; padding: 0; justify-content: center; }
   .nav__recomendar-texto {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+}
+@media (max-width: 1199px) {
+  .modo-invitado .nav__recomendar { flex: none; width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .modo-invitado .nav__recomendar-texto {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+}
+/* Invitado entre 860 y 1059px: «Invitado» queda en ícono (con aria-label) y «Crear cuenta» sale de
+   la barra; se llega a crear cuenta tocando «Invitado», que abre el aviso con ese botón */
+@media (min-width: 860px) and (max-width: 1059px) {
+  .modo-invitado .nav__crear-cuenta { display: none; }
+  .modo-invitado .perfil { padding: 4px; gap: 0; }
+  .modo-invitado .perfil__texto {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
   }
@@ -1365,6 +1510,29 @@ html.hoja-abierta, html.hoja-abierta body { overflow: hidden; }
 /* Parpadeo ocasional (app.js lo omite con movimiento reducido) */
 .parpadeo .ojo__abierto { transform: scaleY(.1); }
 
+/* Ojos felices (al entrar): arcos cerrados hacia arriba en vez de los ojos abiertos */
+.ojo__feliz { fill: none; stroke: var(--tinta); stroke-width: 11; stroke-linecap: round; opacity: 0; transition: opacity .25s ease; }
+#personajes.feliz .ojo__abierto,
+#personajes.feliz .ojo__cerrado,
+#personajes.feliz .parpado { opacity: 0; }
+#personajes.feliz .ojo__feliz { opacity: 1; }
+
+/* Error al entrar: bajan la mirada (app.js quita la clase después de 1,2 s) */
+#personajes.abajo .ojo .pupila { transform: translate(0, 14px); transition: transform .3s ease; }
+
+/* Salto al entrar: cada personaje con sus ojos, uno tras otro. Las alturas están en px de
+   pantalla: app.js da --escala-dibujo (unidades del dibujo por px) */
+.salto--morado { --salto: -14px; --retraso: 0s; }
+.salto--verde { --salto: -20px; --retraso: .06s; }
+.salto--ambar { --salto: -14px; --retraso: .12s; }
+@media (prefers-reduced-motion: no-preference) {
+  #personajes.feliz .salto { animation: personaje-saltar .6s cubic-bezier(.34, 1.56, .64, 1) var(--retraso) both; }
+  @keyframes personaje-saltar {
+    45% { transform: translateY(calc(var(--salto) * var(--escala-dibujo, 1))); }
+    100% { transform: translateY(0); }
+  }
+}
+
 /* Contador de hijos e hijas */
 .contador {
   background: var(--crema); border-radius: 999px; padding: 8px 8px 8px 22px;
@@ -1417,7 +1585,204 @@ html.hoja-abierta, html.hoja-abierta body { overflow: hidden; }
   .hijo-fila__quitar { margin-top: 0; justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ojo, .pupila, .parpado, .ojo__abierto, .ojo__cerrado { transition: none; }
+  .ojo, .pupila, .parpado, .ojo__abierto, .ojo__cerrado, .ojo__feliz,
+  #personajes.abajo .ojo .pupila { transition: none; }
+}
+
+/* ---------- Botón «Entrar» con estados (ingreso y Google) ----------
+   app.js (botonEntrar) arma el contenido: texto con puntito, tres barritas de carga y éxito.
+   El botón no cambia de ancho ni de alto: la carga y el éxito van superpuestos. */
+.entrar { display: flex; flex-direction: column; }
+.entrar__aviso { margin: 0; text-align: center; font-size: 14px; font-weight: 600; color: var(--rojo-oscuro); }
+.entrar__aviso:not(:empty) { margin-top: 10px; }
+.boton-entrar { position: relative; justify-content: center; transition: background-color .3s ease, color .3s ease, transform .12s ease; }
+.boton-entrar__texto { display: inline-flex; align-items: center; gap: 10px; }
+.boton-entrar__carga,
+.boton-entrar__exito {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  visibility: hidden;
+}
+.boton-entrar[data-estado] .boton-entrar__texto { visibility: hidden; }
+.boton-entrar[data-estado="cargando"] .boton-entrar__carga,
+.boton-entrar[data-estado="exito"] .boton-entrar__exito { visibility: visible; }
+.boton-entrar[data-estado] { cursor: default; }
+.boton-entrar[data-estado="cargando"]:hover { background: var(--verde-oscuro); }
+/* Éxito en --verde: el texto va en --tinta, porque en blanco no llega a 4,5:1 */
+.boton-entrar[data-estado="exito"],
+.boton-entrar[data-estado="exito"]:hover { background: var(--verde); color: var(--tinta); }
+
+/* Carga: tres barritas con los colores del logo que saltan en secuencia */
+.boton-entrar__carga span { width: 5px; height: 18px; border-radius: 999px; background: var(--blanco); }
+.boton-entrar__carga span:nth-child(1) { background: var(--morado-suave); }
+.boton-entrar__carga span:nth-child(3) { background: var(--ambar-suave); }
+
+/* Puntito que crece con una flecha (solo con mouse) */
+.boton--flecha .boton__punto {
+  width: 8px; height: 8px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--verde-oscuro); transition: width .25s ease, height .25s ease, margin .25s ease;
+}
+.boton--flecha .boton__punto svg { opacity: 0; transition: opacity .2s ease; }
+@media (hover: hover) {
+  .boton--flecha:hover:not([data-estado]) .boton__punto { width: 22px; height: 22px; margin: -7px; }
+  .boton--flecha:hover:not([data-estado]) .boton__punto svg { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .boton-entrar:active:not([data-estado]) { transform: scale(.96); }
+  .boton-entrar__carga span { animation: barrita-saltar .7s ease-in-out infinite; }
+  .boton-entrar__carga span:nth-child(2) { animation-delay: .12s; }
+  .boton-entrar__carga span:nth-child(3) { animation-delay: .24s; }
+  @keyframes barrita-saltar {
+    0%, 60%, 100% { translate: 0 0; }
+    30% { translate: 0 -5px; }
+  }
+  .boton-entrar--sacudir { animation: boton-sacudir .4s ease; }
+  @keyframes boton-sacudir {
+    20%, 60% { translate: -6px 0; }
+    40%, 80% { translate: 6px 0; }
+  }
+  .boton-entrar[data-estado="exito"] .boton-entrar__exito svg { animation: listo-aparecer .3s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boton-entrar, .boton--flecha .boton__punto, .boton--flecha .boton__punto svg { transition: none; }
+}
+
+/* =====================================================================
+   Animaciones de botones (reutilizables). No tocan los que ya tienen la suya:
+   guardar, descargar ficha, «Añadir a la app», «Entrar» del ingreso, ojos y cards.
+   Hover solo con mouse (@media (hover: hover)); con movimiento reducido no hay
+   desplazamientos, solo cambios de color y de texto.
+   ===================================================================== */
+
+/* ---------- Para todos: presionar y foco ---------- */
+.buscador .boton,
+.boton--contorno:not([data-guardar], [data-descargar], [data-app]),
+.boton-icono, .nav__recomendar, .contador__boton {
+  transition: transform .15s ease, background-color .25s ease, color .25s ease, border-color .25s ease;
+}
+.buscador .boton:focus-visible,
+.boton--contorno:not([data-guardar], [data-descargar], [data-app]):focus-visible,
+.boton-icono:focus-visible, .nav__recomendar:focus-visible, .contador__boton:focus-visible {
+  outline: 2px solid var(--verde-oscuro); outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .buscador .boton:active,
+  .boton--contorno:not([data-guardar], [data-descargar], [data-app]):not(:disabled):active,
+  .boton-icono:active, .nav__recomendar:active,
+  .contador__boton:not([aria-disabled="true"]):active { transform: scale(.95); }
+}
+
+/* ---------- 1. Lupa con ojo (todas las barras de búsqueda y la lupa de la barra) ----------
+   app.js (ICONO_BUSCAR) pone el SVG: lente blanco con borde y pupila, como los personajes. */
+.lupa-ojo { flex: none; overflow: visible; }
+.lupa-ojo__lente { fill: var(--blanco); }
+.lupa-ojo__pupila { fill: currentColor; stroke: none; transition: transform .25s ease; }
+/* La barra mira el campo (a su derecha) en hover y mientras se escribe */
+.buscador:focus-within .lupa-ojo__pupila { transform: translate(2px, 0); }
+@media (hover: hover) {
+  .buscador:hover .lupa-ojo__pupila { transform: translate(2px, 0); }
+  /* La lupa de la barra no tiene campo al lado: mira hacia abajo, donde se abre el buscador */
+  .nav__buscar:hover .lupa-ojo__pupila { transform: translate(0, 2px); }
+}
+.buscador__estado { margin: 8px 0 0; padding-inline: 24px; font-size: 14px; font-weight: 600; color: var(--texto-suave); }
+.buscador__estado:empty { display: none; }
+.buscador__estado--error { color: var(--rojo-oscuro); }
+@media (prefers-reduced-motion: no-preference) {
+  /* Al buscar: mira a la izquierda, a la derecha, arriba y abajo */
+  .buscador--buscando .lupa-ojo__pupila { animation: lupa-mirar 1.3s ease-in-out both; }
+  @keyframes lupa-mirar {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-2.5px, 0); }
+    45% { transform: translate(2.5px, 0); }
+    70% { transform: translate(0, -2.5px); }
+    88% { transform: translate(0, 2.5px); }
+  }
+  /* Vacío: la barra se sacude */
+  .buscador--sacudir { animation: buscador-sacudir .35s ease; }
+  @keyframes buscador-sacudir {
+    20%, 60% { translate: -5px 0; }
+    40%, 80% { translate: 5px 0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lupa-ojo__pupila, .buscador { transition: none; }
+}
+
+/* ---------- 2. Botón secundario (con borde y fondo transparente) ----------
+   Un ::before del color del borde (--relleno) entra de izquierda a derecha y el texto pasa a blanco. */
+.boton--contorno:not([data-guardar], [data-descargar], [data-app]) {
+  --relleno: var(--texto);
+  position: relative; overflow: hidden; isolation: isolate;
+}
+.boton.boton--peligro { --relleno: var(--rojo-oscuro); }
+.boton--contorno:not([data-guardar], [data-descargar], [data-app])::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--relleno); transform: scaleX(0); transform-origin: left;
+  transition: transform .3s ease;
+}
+@media (hover: hover) {
+  .boton--contorno:not([data-guardar], [data-descargar], [data-app]):not(:disabled):hover { color: var(--blanco); }
+  .boton--contorno:not([data-guardar], [data-descargar], [data-app]):not(:disabled):hover::before { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Sin el barrido: el relleno aparece de una vez */
+  .boton--contorno:not([data-guardar], [data-descargar], [data-app])::before { transition: none; }
+}
+
+/* ---------- 3. Botones de solo ícono: el ícono hace el gesto de su acción ----------
+   .gesto-cerrar (X) gira 90°, .gesto-avanzar y .gesto-retroceder se mueven 4px en su
+   dirección, .gesto-compartir sube 3px, .gesto-girar (⋮, más opciones) gira 90° y
+   .gesto-destello (recomendador) gira 15° y crece un poco. */
+.gesto-cerrar svg, .gesto-avanzar svg, .gesto-retroceder svg,
+.gesto-compartir svg, .gesto-girar svg, .gesto-destello svg { transition: transform .25s ease; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gesto-cerrar:hover svg, .gesto-girar:hover svg { transform: rotate(90deg); }
+  .gesto-avanzar:hover svg { transform: translateX(4px); }
+  .gesto-retroceder:hover svg { transform: translateX(-4px); }
+  .gesto-compartir:hover svg { transform: translateY(-3px); }
+  .gesto-destello:hover svg { transform: rotate(15deg) scale(1.12); }
+}
+@media (hover: hover) {
+  .boton-icono:hover { background: var(--crema); }
+}
+
+/* ---------- 4. Contador de hijos e hijas: el número se desliza ----------
+   app.js (contadorHijos) pone dos cifras: la que sale y la que entra. */
+.contador__numero {
+  display: inline-grid; overflow: hidden; height: 1.25em; line-height: 1.25em; align-items: center;
+}
+.contador__cifra { grid-area: 1 / 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .contador__cifra--sale-sube { animation: contador-sale-sube .25s ease both; }
+  .contador__cifra--entra-sube { animation: contador-entra-sube .25s ease both; }
+  .contador__cifra--sale-baja { animation: contador-sale-baja .25s ease both; }
+  .contador__cifra--entra-baja { animation: contador-entra-baja .25s ease both; }
+  @keyframes contador-sale-sube { to { transform: translateY(-100%); opacity: 0; } }
+  @keyframes contador-entra-sube { from { transform: translateY(100%); opacity: 0; } }
+  @keyframes contador-sale-baja { to { transform: translateY(100%); opacity: 0; } }
+  @keyframes contador-entra-baja { from { transform: translateY(-100%); opacity: 0; } }
+  /* En el límite (1 o 5): rebote lateral sin cambiar */
+  .contador__numero--limite { animation: contador-rebote .3s ease; }
+  @keyframes contador-rebote {
+    25%, 75% { translate: -3px 0; }
+    50% { translate: 3px 0; }
+  }
+}
+
+/* ---------- 5. Menú hamburguesa (celular): tres líneas que se vuelven X ---------- */
+.hamburguesa { position: relative; width: 18px; height: 14px; display: block; }
+.hamburguesa span {
+  position: absolute; left: 0; width: 100%; height: 2.2px; border-radius: 2px; background: currentColor;
+  transition: transform .3s ease, top .3s ease, opacity .3s ease;
+}
+.hamburguesa span:nth-child(1) { top: 0; }
+.hamburguesa span:nth-child(2) { top: calc(50% - 1.1px); }
+.hamburguesa span:nth-child(3) { top: calc(100% - 2.2px); }
+.nav__menu[aria-expanded="true"] .hamburguesa span:nth-child(1) { top: calc(50% - 1.1px); transform: rotate(45deg); }
+.nav__menu[aria-expanded="true"] .hamburguesa span:nth-child(2) { opacity: 0; }
+.nav__menu[aria-expanded="true"] .hamburguesa span:nth-child(3) { top: calc(50% - 1.1px); transform: rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) {
+  .hamburguesa span { transition: none; }
 }
 
 /* ---------- Artículo (plantilla articulo.html) ---------- */

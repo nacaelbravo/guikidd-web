@@ -364,6 +364,8 @@
     var sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     marcarRealizada.addEventListener('click', function () {
+      // Los códigos de XP piden cuenta: como invitado aparece el aviso
+      if (!Guikidd.requiereCuenta('codigos', marcarRealizada)) return;
       recompensa.hidden = true;
       Guikidd.abrirRegistro(a.id);
       formRegistro.scrollIntoView({ behavior: sinMovimiento.matches ? 'auto' : 'smooth', block: 'start' });
