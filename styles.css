@@ -246,8 +246,10 @@ h1, h2, h3 { text-wrap: balance; }
 .hero__ilustracion {
   flex: 1 1 340px; min-width: 0; height: 380px; position: relative;
   display: flex; align-items: flex-end; justify-content: center; gap: 22px;
+  overflow: hidden; /* con el parallax, las barras bajan y se esconden por el borde inferior */
 }
-.barra { display: block; width: 104px; border-radius: 999px; transform-origin: bottom; }
+/* --ancho-barra: los ojos se ubican según el ancho de la barra */
+.barra { --ancho-barra: 104px; position: relative; display: block; width: var(--ancho-barra); border-radius: 999px; transform-origin: bottom; }
 .barra--morado { height: 250px; background: var(--morado); }
 .barra--verde { height: 330px; background: var(--verde); }
 .barra--ambar { height: 200px; background: var(--ambar); }
@@ -255,7 +257,7 @@ h1, h2, h3 { text-wrap: balance; }
 .circulo--ambar { top: 18px; left: 12%; width: 44px; height: 44px; background: var(--ambar-suave); }
 .circulo--morado { top: 96px; right: 8%; width: 26px; height: 26px; background: var(--morado-suave); }
 .sello {
-  position: absolute; bottom: 132px; left: 50%;
+  position: absolute; bottom: 60px; left: 50%; /* bajo los ojos de la barra ámbar */
   transform: translateX(-12px) rotate(-6deg);
   display: flex; align-items: center; gap: 8px; white-space: nowrap;
   background: var(--blanco); padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600;
@@ -267,6 +269,15 @@ h1, h2, h3 { text-wrap: balance; }
   .barra--ambar { animation-delay: 0.16s; }
   @keyframes crecer { from { transform: scaleY(0.6); } to { transform: scaleY(1); } }
 }
+
+/* ---------- Ojos de las barras (componentes de app.js: Guikidd.ojos) ---------- */
+/* Blancos sin contorno y pupilas en --tinta; ocupan cerca del 85% del ancho de la barra,
+   bajo su borde redondeado. Las pupilas se mueven con el atributo transform (Guikidd.ojos.mirar). */
+.ojos { display: block; }
+.barra .ojos { position: absolute; left: 7.5%; width: 85%; height: auto; top: calc(var(--ancho-barra) * .45); }
+.ojos__blanco { fill: var(--blanco); }
+.ojos__pupila { fill: var(--tinta); }
+.ojos__arco { fill: none; stroke: var(--tinta); stroke-width: 12; stroke-linecap: round; }
 
 /* ---------- Accesos rápidos ---------- */
 .accesos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
@@ -1074,6 +1085,18 @@ ul.chips { list-style: none; margin: 0; padding: 0; }
   .tarjeta-viva:hover .tarjeta-viva__flecha, .tarjeta-viva:has(:focus-visible) .tarjeta-viva__flecha { transform: translateX(4px); }
 }
 
+/* ---------- Aparición al entrar en pantalla (Guikidd.revelarAlEntrar) ---------- */
+/* app.js agrega .revelar (solo con movimiento permitido) y .revelada cada vez que la tarjeta
+   entra; al salir por completo le quita .revelada, sin transición. --desde es 24px al bajar
+   (sube desde abajo) o -24px al subir (baja desde arriba). Se usa la propiedad translate y una
+   animación sin relleno final: al terminar, la tarjeta queda con su opacidad y transform
+   normales, así no pisa el hover ni la tarjeta activa del carrusel. */
+@media (prefers-reduced-motion: no-preference) {
+  .revelar:not(.revelada) { opacity: .25; translate: 0 var(--desde, 24px); }
+  .revelada { animation: revelar .5s cubic-bezier(.2, .8, .2, 1) var(--retraso, 0s) backwards; }
+}
+@keyframes revelar { from { opacity: .25; translate: 0 var(--desde, 24px); } }
+
 /* ---------- Carrusel de tarjetas (celular) ---------- */
 /* Único bloque de estilos de carrusel: app.js (iniciarCarrusel) agrega la barra «Ver como lista»
    y el indicador; sobre 860px no se muestran */
@@ -1530,11 +1553,11 @@ html.hoja-abierta, html.hoja-abierta body { overflow: hidden; }
   .nav { border-radius: 28px; padding: 12px; }
   .hero { padding-block: 48px 40px; }
   .hero__ilustracion { height: 260px; gap: 14px; }
-  .barra { width: 68px; }
+  .barra { --ancho-barra: 68px; }
   .barra--morado { height: 170px; }
   .barra--verde { height: 230px; }
   .barra--ambar { height: 140px; }
-  .sello { bottom: 92px; transform: translateX(-50%) rotate(-6deg); }
+  .sello { bottom: 36px; transform: translateX(-50%) rotate(-6deg); }
   .acceso { padding: 22px; gap: 16px; border-radius: 32px; }
   .acceso__flecha { display: none; }
   .destacado__cuerpo { padding: 24px; }

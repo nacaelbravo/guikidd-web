@@ -1593,6 +1593,159 @@
     });
   }
 
+  // ---------- Ojos de las barras (componentes reutilizables) ----------
+  // Tres estilos de ojos en SVG inline para las barras del logo: medialunas (morado), inclinados
+  // (verde) y felices, cerrados (ámbar). Se ponen solos en todo elemento con data-ojos="medialunas |
+  // inclinados | felices", o se arman con Guikidd.ojos.medialunas() y los demás. Los blancos usan
+  // --blanco y las pupilas --tinta. Cada pupila trae en data-mirar su desplazamiento máximo
+  // (en unidades del viewBox); Guikidd.ojos.mirar(svg, progreso) la mueve de 0 a 1.
+  // Los clipPath llevan ids únicos, así que puede haber varios ojos en la misma página.
+  var ojosCreados = 0;
+
+  function ojosMedialunas() {
+    var n = ++ojosCreados, a = 'ojos-' + n + '-a', b = 'ojos-' + n + '-b';
+    var izq = 'M100 167V141A71 71 0 0 1 242 141V167Z', der = 'M262 167V141A71 71 0 0 1 404 141V167Z';
+    return '<svg class="ojos ojos--medialunas" viewBox="96 66 312 104" aria-hidden="true" focusable="false">' +
+      '<defs><clipPath id="' + a + '"><path d="' + izq + '"></path></clipPath><clipPath id="' + b + '"><path d="' + der + '"></path></clipPath></defs>' +
+      '<path class="ojos__blanco" d="' + izq + '"></path><path class="ojos__blanco" d="' + der + '"></path>' +
+      '<g clip-path="url(#' + a + ')"><circle class="ojos__pupila" cx="210" cy="148" r="31" data-mirar="-14 16"></circle></g>' +
+      '<g clip-path="url(#' + b + ')"><circle class="ojos__pupila" cx="372" cy="148" r="31" data-mirar="-14 16"></circle></g>' +
+    '</svg>';
+  }
+
+  function ojosInclinados() {
+    var n = ++ojosCreados, id = function (s) { return 'ojos-' + n + '-' + s; };
+    var cortes = ['530,60 710,60 710,187.4 530,151.4', '710,60 890,60 890,149.1 710,187.7'];
+    var blancos = [{ cx: 623, cy: 145 }, { cx: 797, cy: 145 }];
+    var pupilas = [{ cx: 628, cy: 149, mirar: '-6 14' }, { cx: 792, cy: 149, mirar: '6 14' }];
+    var defs = '', cuerpo = '';
+    [0, 1].forEach(function (i) {
+      defs += '<clipPath id="' + id('corte' + i) + '"><polygon points="' + cortes[i] + '"></polygon></clipPath>' +
+        '<clipPath id="' + id('ojo' + i) + '"><circle cx="' + blancos[i].cx + '" cy="' + blancos[i].cy + '" r="72"></circle></clipPath>';
+      // El blanco se corta abajo por la diagonal; la pupila, por el blanco y por la misma diagonal
+      cuerpo += '<g clip-path="url(#' + id('corte' + i) + ')">' +
+        '<circle class="ojos__blanco" cx="' + blancos[i].cx + '" cy="' + blancos[i].cy + '" r="72"></circle>' +
+        '<g clip-path="url(#' + id('ojo' + i) + ')"><circle class="ojos__pupila" cx="' + pupilas[i].cx + '" cy="' + pupilas[i].cy + '" r="52" data-mirar="' + pupilas[i].mirar + '"></circle></g>' +
+      '</g>';
+    });
+    return '<svg class="ojos ojos--inclinados" viewBox="540 66 340 126" aria-hidden="true" focusable="false"><defs>' + defs + '</defs>' + cuerpo + '</svg>';
+  }
+
+  function ojosFelices() {
+    return '<svg class="ojos ojos--felices" viewBox="1005 100 390 64" aria-hidden="true" focusable="false">' +
+      '<path class="ojos__arco" d="M1018 150Q1097 76 1176 150"></path><path class="ojos__arco" d="M1222 150Q1301 76 1380 150"></path>' +
+    '</svg>';
+  }
+
+  var OJOS = { medialunas: ojosMedialunas, inclinados: ojosInclinados, felices: ojosFelices };
+
+  // progreso de 0 (mirando al frente) a 1 (desplazamiento máximo de data-mirar)
+  function mirarOjos(svg, progreso) {
+    svg.querySelectorAll('[data-mirar]').forEach(function (pupila) {
+      var d = pupila.getAttribute('data-mirar').split(' ').map(Number);
+      pupila.setAttribute('transform', 'translate(' + (d[0] * progreso).toFixed(2) + ' ' + (d[1] * progreso).toFixed(2) + ')');
+    });
+  }
+
+  document.querySelectorAll('[data-ojos]').forEach(function (el) {
+    var crear = OJOS[el.getAttribute('data-ojos')];
+    if (crear) el.insertAdjacentHTML('beforeend', crear());
+  });
+
+  // ---------- Parallax al hacer scroll ----------
+  // parallax([{ elemento, velocidad }], { alMover(scroll) }) baja cada elemento velocidad × scroll
+  // con la propiedad translate (así se suma a cualquier transform o animación que ya tenga),
+  // en un requestAnimationFrame y con listener pasivo. En celular (bajo 860px) se mueve a la mitad.
+  // Con prefers-reduced-motion no hace nada y todo queda en su lugar.
+  function parallax(capas, opciones) {
+    opciones = opciones || {};
+    var celular = window.matchMedia('(max-width: 859px)');
+    var pendiente = false;
+    function pintar() {
+      pendiente = false;
+      var scroll = sinMovimiento.matches ? 0 : Math.max(0, window.scrollY);
+      var factor = celular.matches ? 0.5 : 1;
+      capas.forEach(function (c) { c.elemento.style.translate = '0 ' + (scroll * c.velocidad * factor).toFixed(1) + 'px'; });
+      if (opciones.alMover) opciones.alMover(scroll);
+    }
+    function pedir() { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }
+    window.addEventListener('scroll', pedir, { passive: true });
+    window.addEventListener('resize', pedir, { passive: true });
+    sinMovimiento.addEventListener('change', pedir);
+    pintar();
+  }
+
+  // ---------- Aparición de tarjetas al entrar en pantalla ----------
+  // revelarAlEntrar(tarjetas): cada vez que una tarjeta entra en pantalla, aparece en 0,5 s
+  // (opacidad de 0,25 a 1) con un pequeño desfase entre las que entran juntas (de izquierda a
+  // derecha). Al bajar sube desde 24px abajo; al subir baja desde 24px arriba. Cuando sale por
+  // completo de la pantalla vuelve, sin transición, a su estado previo, y se anima de nuevo al
+  // volver. Usa la propiedad translate y una animación sin relleno final, así no pisa el hover
+  // ni la tarjeta activa del carrusel. En un carrusel de celular se observa el carrusel entero
+  // (las tarjetas que están a los lados no cuentan como fuera de pantalla). Con
+  // prefers-reduced-motion o sin JavaScript, las tarjetas se ven directo en su estado final.
+  var DESFASE_REVELAR = 90; // ms entre tarjetas que entran juntas
+  var ENTRADA_REVELAR = 0.15; // parte visible para considerar que la tarjeta entró
+
+  function revelarAlEntrar(tarjetas) {
+    if (sinMovimiento.matches || !('IntersectionObserver' in window)) return;
+    var celular = window.matchMedia('(max-width: 859px)');
+    tarjetas = Array.prototype.slice.call(tarjetas);
+    if (!tarjetas.length) return;
+
+    // Dirección del último scroll: decide si la tarjeta entra subiendo o bajando
+    var ultimoScroll = window.scrollY, direccion = 'abajo';
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY;
+      if (y !== ultimoScroll) direccion = y > ultimoScroll ? 'abajo' : 'arriba';
+      ultimoScroll = y;
+    }, { passive: true });
+
+    function carruselActivo(tarjeta) {
+      return celular.matches ? tarjeta.parentElement.closest('.carrusel:not(.carrusel--lista)') : null;
+    }
+
+    function mostrar(grupo) {
+      grupo.sort(function (a, b) { return a.getBoundingClientRect().left - b.getBoundingClientRect().left; })
+        .forEach(function (t, i) {
+          t.style.setProperty('--retraso', (i * DESFASE_REVELAR) + 'ms');
+          t.style.setProperty('--desde', direccion === 'abajo' ? '24px' : '-24px');
+          t.classList.add('revelada');
+        });
+    }
+
+    function esconder(t) {
+      t.classList.remove('revelada');
+    }
+
+    var observador = new IntersectionObserver(function (entradas) {
+      var entran = [];
+      entradas.forEach(function (e) {
+        var objetivo = e.target;
+        // La unidad es la tarjeta o, en un carrusel de celular, todas sus tarjetas juntas
+        var grupo;
+        if (objetivo.classList.contains('revelar')) {
+          if (carruselActivo(objetivo)) return; // lo decide el carrusel
+          grupo = [objetivo];
+        } else {
+          if (!celular.matches || objetivo.classList.contains('carrusel--lista')) return;
+          grupo = tarjetas.filter(function (t) { return t.parentElement === objetivo; });
+        }
+        if (e.isIntersecting && e.intersectionRatio >= ENTRADA_REVELAR) {
+          grupo.forEach(function (t) { if (!t.classList.contains('revelada') && entran.indexOf(t) === -1) entran.push(t); });
+        } else if (!e.isIntersecting) {
+          grupo.forEach(esconder);
+        }
+      });
+      if (entran.length) mostrar(entran);
+    }, { threshold: [0, ENTRADA_REVELAR] });
+
+    tarjetas.forEach(function (t) { t.classList.add('revelar'); observador.observe(t); });
+    tarjetas.map(function (t) { return t.parentElement; })
+      .filter(function (lista, i, todas) { return lista.classList.contains('carrusel') && todas.indexOf(lista) === i; })
+      .forEach(function (lista) { observador.observe(lista); });
+  }
+
   // ---------- Errores de formulario ----------
   // El mensaje va en el .campo__error que el control nombra en aria-describedby.
   // Al escribir o elegir de nuevo, el error se borra solo.
@@ -2003,6 +2156,9 @@
     misiones: function () { return listar('misiones'); },
     animarBoton: animarBoton,
     generarFicha: generarFicha,
+    ojos: { medialunas: ojosMedialunas, inclinados: ojosInclinados, felices: ojosFelices, mirar: mirarOjos },
+    parallax: parallax,
+    revelarAlEntrar: revelarAlEntrar,
 
     pasosMarcados: pasosMarcados,
     alternarPaso: alternarPaso,

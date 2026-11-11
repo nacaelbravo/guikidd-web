@@ -50,9 +50,10 @@
       </form>
     </div>
     <div class="hero__ilustracion" aria-hidden="true">
-      <span class="barra barra--morado"></span>
-      <span class="barra barra--verde"></span>
-      <span class="barra barra--ambar"></span>
+      <!-- app.js pone los ojos (data-ojos); el parallax los mueve al hacer scroll -->
+      <span class="barra barra--morado" data-ojos="medialunas"></span>
+      <span class="barra barra--verde" data-ojos="inclinados"></span>
+      <span class="barra barra--ambar" data-ojos="felices"></span>
       <span class="circulo circulo--ambar"></span>
       <span class="circulo circulo--morado"></span>
       <span class="sello">
@@ -245,6 +246,24 @@
   pintarRecomendadas();
   // En celular, las recomendadas se ven como carrusel
   Guikidd.iniciarCarrusel(document.getElementById('actividades-inicio'), 'Actividades recomendadas');
+
+  // Scroll del hero: las barras bajan a distinta velocidad y las pupilas miran hacia abajo
+  // a medida que se baja (vuelven al frente al subir). El ámbar tiene los ojos cerrados.
+  var hero = document.querySelector('.hero');
+  var ojosHero = document.querySelectorAll('.hero__ilustracion .ojos');
+  Guikidd.parallax([
+    { elemento: document.querySelector('.barra--morado'), velocidad: 0.18 },
+    { elemento: document.querySelector('.barra--verde'), velocidad: 0.32 },
+    { elemento: document.querySelector('.barra--ambar'), velocidad: 0.1 }
+  ], {
+    alMover: function (scroll) {
+      var progreso = Math.min(1, scroll / hero.offsetHeight);
+      ojosHero.forEach(function (svg) { Guikidd.ojos.mirar(svg, progreso); });
+    }
+  });
+
+  // Tarjetas del Inicio: aparecen al entrar en pantalla
+  Guikidd.revelarAlEntrar(document.querySelectorAll('#destacado, #actividades-inicio .actividad'));
 
   selector.addEventListener('click', function (e) {
     var boton = e.target.closest('[data-hijo]');
