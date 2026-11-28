@@ -1793,6 +1793,40 @@
 
   function nombreFicha(act) { return 'guikidd-' + act.id + '.pdf'; }
 
+  // ---------- Video de la actividad (YouTube, campo video de datos.js) ----------
+  // Guikidd.video(contenedor, actividad) pone la miniatura con un botón «Reproducir video» y,
+  // al hacer clic, la cambia por el reproductor de youtube-nocookie (con subtítulos en
+  // español). Devuelve false si la actividad no tiene un ID de video válido: la página
+  // oculta el espacio.
+  var ID_VIDEO = /^[A-Za-z0-9_-]{11}$/;
+  var ICONO_PLAY = '<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.9l10.2-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"></path></svg>';
+
+  function video(contenedor, act) {
+    var id = act && act.video;
+    if (!id || !ID_VIDEO.test(id)) { contenedor.innerHTML = ''; return false; }
+    contenedor.innerHTML =
+      '<div class="video">' +
+        '<button type="button" class="video__portada" aria-label="Reproducir video">' +
+          '<img class="video__miniatura" src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" loading="lazy">' +
+          '<span class="video__play">' + ICONO_PLAY + '</span>' +
+        '</button>' +
+      '</div>';
+    var marco = contenedor.querySelector('.video');
+    marco.querySelector('.video__portada').addEventListener('click', function () {
+      var reproductor = document.createElement('iframe');
+      reproductor.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&cc_load_policy=1&hl=es&cc_lang_pref=es';
+      reproductor.title = 'Video: ' + act.titulo;
+      reproductor.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      reproductor.allowFullscreen = true;
+      reproductor.setAttribute('loading', 'lazy');
+      reproductor.className = 'video__reproductor';
+      marco.innerHTML = '';
+      marco.appendChild(reproductor);
+      reproductor.focus(); // el foco no se pierde al quitar el botón
+    });
+    return true;
+  }
+
   // Espacio visual bajo el encabezado (donde la página tiene el video): la imagen de la actividad
   // si tiene una. Para agregar un código QR más adelante, este es el lugar: devolver aquí
   // '<figure class="ficha__visual ficha__visual--qr">…</figure>' (los estilos ya lo contemplan).
@@ -2773,6 +2807,7 @@
     misiones: function () { return listar('misiones'); },
     animarBoton: animarBoton,
     generarFicha: generarFicha,
+    video: video,
     ojos: { medialunas: ojosMedialunas, inclinados: ojosInclinados, felices: ojosFelices, mirar: mirarOjos },
     parallax: parallax,
     revelarAlEntrar: revelarAlEntrar,

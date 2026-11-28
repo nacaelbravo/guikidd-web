@@ -38,6 +38,7 @@ window.GUIKIDD_DATOS = {
   // color: tono de la ilustración de la card (verde, morado o ambar)
   // inicio: aparece en la columna de actividades de Inicio
   // xp: puntos al marcarla como realizada (si falta, vale 50)
+  // video: ID de YouTube (opcional); sin él, la actividad no muestra el espacio del video
   // materiales: [{ nombre, alternativa }]; alternativa es la opción casera (opcional)
   // pasos: [{ titulo, texto }] para la checklist de la guía
   // beneficios: [{ icono, titulo, texto }]; icono: mano, idea, corazon, movimiento, palabras u hoja
@@ -48,6 +49,7 @@ window.GUIKIDD_DATOS = {
       descripcion: 'Exploración de texturas con un mapa de pistas para reforzar la atención sostenida y el trabajo en equipo.',
       edad: [7, 10], duracion: 30, lugar: 'casa', enfoque: 'creatividad', acceso: 'gratis',
       color: 'verde', xp: 60,
+      video: 'XV8-CXDR8mU',
       materiales: [
         { nombre: 'Retazos de tela', alternativa: 'Usa calcetines, toallas o servilletas en lugar de telas.' },
         { nombre: 'Cajas pequeñas', alternativa: 'Sirven potes de helado, vasos o fuentes de la cocina.' },

@@ -56,14 +56,9 @@
     <!-- Columna principal -->
     <div class="columna columna--ancha">
 
-      <div class="destacado">
-        <div class="destacado__imagen destacado__imagen--video">
-          <span class="forma-1" aria-hidden="true"></span>
-          <span class="forma-2" aria-hidden="true"></span>
-          <span class="forma-3" aria-hidden="true"></span>
-          <span class="destacado__marcador">[Video de demostración]</span>
-        </div>
-      </div>
+      <!-- Video de la actividad (campo video de datos.js): app.js (Guikidd.video) pone la miniatura
+           y, al hacer clic, el reproductor. Sin video, el bloque queda oculto. -->
+      <div class="destacado" id="actividad-video" hidden></div>
 
       <section class="tarjeta" aria-labelledby="pasos-titulo">
         <h2 id="pasos-titulo" class="tarjeta__titulo" tabindex="-1">Instrucciones paso a paso</h2>
@@ -254,6 +249,9 @@
         (Guikidd.estaGuardado(a.id) ? 'Guardada en favoritos' : 'Guardar en favoritos') + '</span> <span class="boton__punto" aria-hidden="true"></span></button>' +
       Guikidd.plantillas.botonDescarga(a, 'boton--primario', 'Descargar ficha PDF') +
       Guikidd.plantillas.botonApp(a);
+
+    var bloqueVideo = document.getElementById('actividad-video');
+    bloqueVideo.hidden = !Guikidd.video(bloqueVideo, a);
 
     document.getElementById('beneficios').innerHTML = (a.beneficios || []).map(function (b) {
       return '<li class="beneficio">' +

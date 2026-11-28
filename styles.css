@@ -649,7 +649,32 @@ ul.chips { list-style: none; margin: 0; padding: 0; }
 .boton--contorno[aria-pressed="true"] { background: var(--texto); color: var(--blanco); }
 .chip--blanco { background: var(--blanco); color: var(--texto); font-weight: 500; }
 .columnas--pegadas { padding-top: 0; }
-.destacado__imagen--video { height: auto; aspect-ratio: 16 / 9; }
+/* Video de la actividad (Guikidd.video): 16:9 a ancho completo; los bordes redondeados los da .destacado */
+.video { position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--tinta); }
+.video__portada {
+  position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; margin: 0;
+  background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.video__miniatura { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.video__play {
+  position: relative; width: 76px; height: 76px; border-radius: 999px;
+  background: var(--verde-oscuro); color: var(--blanco);
+  display: flex; align-items: center; justify-content: center; padding-left: 4px;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--blanco) 55%, transparent);
+  transition: transform .25s ease, background-color .25s ease;
+}
+.video__portada:focus-visible { outline: none; }
+.video__portada:focus-visible .video__play { outline: 3px solid var(--blanco); outline-offset: 4px; }
+@media (hover: hover) {
+  .video__portada:hover .video__play { background: var(--morado-oscuro); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .video__portada:hover .video__play { transform: scale(1.08); }
+}
+.video__reproductor { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+@media (max-width: 480px) {
+  .video__play { width: 60px; height: 60px; }
+}
 /* Imagen de artículo (campo imagen de datos.js): siempre 2:1, recortada con cover; los bordes
    redondeados los da la tarjeta (.articulo o .destacado, con overflow: hidden) */
 .articulo__imagen--foto, .destacado__imagen--foto { height: auto; aspect-ratio: 2 / 1; background: var(--arena); }
