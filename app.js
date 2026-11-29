@@ -196,8 +196,8 @@
   // El perfil vive en «guikidd-perfil»: { tutor, hijos: [{ nombre, edad }], metodo, actualizado },
   // con metodo 'correo' (formulario), 'google' o 'app'. El modo invitado vive aparte, en
   // «guikidd-sesion»: { invitado: true, metodo: 'invitado' }. obtenerSesion() devuelve uno u otro.
-  // La contraseña del ingreso nunca se guarda. Sin sesión, toda página (menos ingreso.html)
-  // redirige al ingreso.
+  // La contraseña del ingreso nunca se guarda. Sin sesión, toda página (menos ingreso.html y
+  // las legales: privacidad, terminos, etica y contacto) redirige al ingreso.
   var CLAVE_PERFIL = 'guikidd-perfil';
   var CLAVE_SESION = 'guikidd-sesion';
   var METODOS = ['correo', 'google', 'app'];
@@ -354,7 +354,9 @@
   }
 
   var enIngreso = /(^|\/)ingreso\.html$/.test(location.pathname);
-  var redirigiendo = !enIngreso && !obtenerSesion() && almacenamientoDisponible();
+  // Las páginas legales y de contacto se leen sin sesión (se enlazan desde el footer del ingreso)
+  var enPaginaPublica = /(^|\/)(privacidad|terminos|etica|contacto)(\.html)?$/.test(location.pathname);
+  var redirigiendo = !enIngreso && !enPaginaPublica && !obtenerSesion() && almacenamientoDisponible();
   if (redirigiendo) location.replace(PAGINA_INGRESO);
   // Con cuenta no hay nada que ingresar; como invitado sí puede entrar para crear su cuenta
   else if (enIngreso && perfil()) location.replace('index.html');

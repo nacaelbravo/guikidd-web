@@ -7,7 +7,7 @@ Detalle de actividad, Guardado, Mis descargas, Perfil, Control parental (ingreso
 Figma: https://www.figma.com/design/WKrimTdV35EG0G7pAH31Cn/guikidd-web
 
 ## Estado actual
-Las 12 páginas del prototipo (más la redirección `detalle-actividad.html`) están hechas, en HTML, CSS y JS puros (sin frameworks), y todas comparten `styles.css`:
+Las 12 páginas del prototipo, más las 4 legales y de contacto, (más la redirección `detalle-actividad.html`) están hechas, en HTML, CSS y JS puros (sin frameworks), y todas comparten `styles.css`:
 
 | Página | Archivo | Interacción |
 |---|---|---|
@@ -23,8 +23,9 @@ Las 12 páginas del prototipo (más la redirección `detalle-actividad.html`) es
 | Control parental | `control-parental.html` | PIN de 4 dígitos, intentos y bloqueo de 30 s |
 | Búsqueda | `buscar.html?q=…` | «N resultados para ‘…’», tarjetas separadas en Artículos y Actividades (carrusel en celular); sin resultados, búsquedas sugeridas y botón al recomendador |
 | Panel parental | `panel-parental.html` | Métricas y guardados recientes desde el estado, actividades realizadas con código y XP, misiones en la app, historial, exportar CSV |
+| Legales y contacto | `privacidad.html`, `terminos.html`, `etica.html`, `contacto.html` | Texto en una tarjeta `.legal`, con la píldora «Versión preliminar» arriba; se leen sin sesión |
 
-- El ingreso es simulado: el perfil se guarda en `localStorage` (`guikidd-perfil`) y no hay cuentas reales. La contraseña solo se valida (mínimo 6 caracteres) y nunca se guarda. Sin perfil ni modo invitado, todas las páginas redirigen a `ingreso.html`. «Cerrar sesión» borra todas las claves `guikidd-…` (también el modo invitado) y vuelve al ingreso.
+- El ingreso es simulado: el perfil se guarda en `localStorage` (`guikidd-perfil`) y no hay cuentas reales. La contraseña solo se valida (mínimo 6 caracteres) y nunca se guarda. Sin perfil ni modo invitado, todas las páginas redirigen a `ingreso.html`, menos las legales y de contacto. «Cerrar sesión» borra todas las claves `guikidd-…` (también el modo invitado) y vuelve al ingreso.
 - Google y la app también son simulados: no se conecta con Google ni con una app real (ver «Otras formas de entrar»).
 - El PIN de prueba es `1234`. El acceso al panel se guarda en `sessionStorage` (`guikidd-panel`) y dura mientras la pestaña siga abierta.
 - Guardados, descargas y actividades completadas se comparten entre páginas y pestañas mediante `localStorage` (ver «Datos y estado»). Al empezar no hay nada guardado.
@@ -34,7 +35,7 @@ Las 12 páginas del prototipo (más la redirección `detalle-actividad.html`) es
 - **Backend:** validar el PIN y proteger el panel en el servidor (hoy el PIN se puede ver en el código del navegador). También hay que conectar cuentas reales, PDF reales, guardado de perfil y eliminación de cuenta; el estado de `localStorage` vive solo en ese navegador.
 - **`detalle-actividad.html`** quedó solo como redirección a `actividad.html?id=act-tesoro` para enlaces antiguos. Se puede borrar cuando ya no haga falta.
 - **Códigos:** se generan y validan en el navegador, así que sirven de registro, no de prueba verificable. Para canjearlos haría falta validarlos en un servidor.
-- **Links a `#`:** «Cambiar PIN», «Ver historial», política de privacidad y footer.
+- **Links a `#`:** «Cambiar PIN» y «Ver historial».
 - **Búsqueda:** compara por texto (substring), sin sinónimos ni tolerancia a errores de tipeo.
 - **Google y la app de verdad:** reemplazar la ventana demo por OAuth de Google y el QR de ejemplo por un código emitido y confirmado por el servidor.
 - **Pantallas sin diseño en Figma:** ingreso con verificación en dos pasos y recuperación de PIN.
@@ -79,7 +80,12 @@ Las 12 páginas del prototipo (más la redirección `detalle-actividad.html`) es
   - **Al crear la cuenta:** `guardarPerfil` borra `guikidd-sesion` y se conservan los guardados y las descargas, que ya estaban en `guikidd-estado`.
 - **Filas de hijos o hijas:** el ingreso y Perfil usan `Guikidd.editorHijos(contenedor, { quitar, alCambiar })`, que arma las filas de nombre y edad y devuelve `agregar`, `quitar`, `ajustar`, `cargar`, `validar` y `cantidad`. Reutilízalo en vez de armar otro formulario de hijos.
 - **Errores de formulario:** cada control apunta con `aria-describedby` a su `.campo__error`. Marca el error con `Guikidd.util.marcarError(control, mensaje)` (pone `aria-invalid`); se borra solo al escribir o elegir de nuevo.
-- **Toda página nueva** carga `app.js`, y con eso queda protegida por el ingreso. La única excepción es `ingreso.html`. Si la página entera necesita cuenta, agrégala a `PAGINAS_CON_CUENTA` en `app.js`.
+- **Páginas legales y de contacto:** `privacidad.html`, `terminos.html`, `etica.html` y `contacto.html` salen de los Markdown de la carpeta `textos/` (fuera de git; en la terminal se llama `textos:`), sin cambiar el texto. Si cambia un Markdown, actualiza el HTML a mano.
+  - **Estructura:** barra y footer estándar, y el texto dentro de `<article class="legal">` (sección «Páginas legales y de contacto» de `styles.css`): tarjeta blanca de 720px como máximo, títulos en Nunito 800 y texto en DM Sans 17px con interlineado 1,7. La línea «Versión preliminar · Última actualización…» va arriba como `chip chip--neutro` dentro de `.legal__version`.
+  - **Enlaces:** el correo `guikidd.contacto@gmail.com` siempre va como `mailto:`. Las menciones a la «Política de privacidad» enlazan a `privacidad.html`. El footer de todas las páginas enlaza las cuatro, y en cada una su link lleva `aria-current="page"` (subrayado más grueso).
+  - **Sin sesión:** se leen sin perfil ni modo invitado, porque se enlazan desde el footer del ingreso. `app.js` las deja pasar con `enPaginaPublica`.
+  - **Fichas PDF:** la política de privacidad nombra a cdnjs como servicio externo. Si html2pdf.js pasa a los archivos del proyecto, borra esa línea.
+- **Toda página nueva** carga `app.js`, y con eso queda protegida por el ingreso. Las excepciones son `ingreso.html` y las páginas legales (`enPaginaPublica` en `app.js`). Si la página entera necesita cuenta, agrégala a `PAGINAS_CON_CUENTA` en `app.js`.
 - **Pasos de una actividad:** van en `datos.js` como `pasos: [{ titulo, texto }]`. El avance se guarda por actividad en `guikidd-estado.pasos` (índices marcados) con `Guikidd.pasosMarcados`, `alternarPaso` y `reiniciarPasos`.
 - **Panel «¿Cómo les fue?»:** parte oculto (`hidden`). «Marcar actividad como realizada» solo aparece con todos los pasos marcados. Al abrir el panel, la página baja hasta él y el foco va a su título; los pasos quedan bloqueados hasta usar «Volver a los pasos». Que el panel está abierto se guarda por actividad en `guikidd-estado.registroAbierto` (`Guikidd.registroAbierto`, `abrirRegistro`, `cerrarRegistro`), y se borra al desmarcar un paso o al registrar la actividad.
 - **Actividad realizada:** `Guikidd.registrarRealizada(id, registro)` crea el código, lo guarda en `guikidd-estado.codigos` como `{ codigo, actividad, xp, fecha, registro }`, marca la actividad como completada y reinicia su checklist. `registro` es `null` si se saltó «¿Cómo les fue?». Los XP salen de `xp` en `datos.js` y valen 50 si falta. El historial se lee con `Guikidd.codigos()`.
