@@ -39,12 +39,16 @@ window.GUIKIDD_DATOS = {
   // inicio: aparece en la columna de actividades de Inicio
   // xp: puntos al marcarla como realizada (si falta, vale 50)
   // video: ID de YouTube (opcional); sin él, la actividad no muestra el espacio del video
+  // imagen: (opcional) ruta a imagenes-actividades/<id>.webp, 1200×600 (2:1), máximo 300 KB, con su alt.
+  //   Se ve en las cards y en la ficha PDF; sin ella, la card muestra el marcador ilustrado.
   // materiales: [{ nombre, alternativa }]; alternativa es la opción casera (opcional)
   // pasos: [{ titulo, texto }] para la checklist de la guía
   // beneficios: [{ icono, titulo, texto }]; icono: mano, idea, corazon, movimiento, palabras u hoja
   actividades: [
     {
       id: 'act-tesoro',
+      imagen: 'imagenes-actividades/act-tesoro.webp',
+      alt: 'Los tres personajes de Guikidd se asoman detrás de un sillón morado, junto a un puf, una caja y una planta.',
       titulo: 'Búsqueda del tesoro en casa',
       descripcion: 'Exploración de texturas con un mapa de pistas para reforzar la atención sostenida y el trabajo en equipo.',
       edad: [7, 10], duracion: 30, lugar: 'casa', enfoque: 'creatividad', acceso: 'gratis',
@@ -71,6 +75,8 @@ window.GUIKIDD_DATOS = {
     },
     {
       id: 'act-circuito',
+      imagen: 'imagenes-actividades/act-circuito.webp',
+      alt: 'Los personajes recorren un circuito con cojines de colores, una línea en el suelo y una silla para pasar por debajo.',
       titulo: 'Circuito de obstáculos sensorial',
       descripcion: 'Actividad física para el living o el patio que ayuda a descargar energía, mejorar el equilibrio y concentrarse.',
       edad: [6, 9], duracion: 25, lugar: 'casa', enfoque: 'movimiento', acceso: 'gratis',
@@ -94,6 +100,8 @@ window.GUIKIDD_DATOS = {
     },
     {
       id: 'act-frasco',
+      imagen: 'imagenes-actividades/act-frasco.webp',
+      alt: 'Un frasco con agua morada y escarcha, junto a los tres personajes de Guikidd.',
       titulo: 'Frasco de la calma y las emociones',
       descripcion: 'Un frasco con agua y escarcha para observar en silencio y ponerle nombre a lo que se siente.',
       edad: [6, 12], duracion: 20, lugar: 'casa', enfoque: 'emociones', acceso: 'gratis',
@@ -118,6 +126,8 @@ window.GUIKIDD_DATOS = {
     },
     {
       id: 'act-sombras',
+      imagen: 'imagenes-actividades/act-sombras.webp',
+      alt: 'Una linterna proyecta la sombra de un gato sobre una sábana colgada, mientras los personajes miran.',
       titulo: 'Teatro de sombras chinescas',
       descripcion: 'Inventar personajes con cartulina y una linterna para contar historias en familia.',
       edad: [7, 12], duracion: 40, lugar: 'casa', enfoque: 'lenguaje', acceso: 'gratis',
@@ -142,6 +152,8 @@ window.GUIKIDD_DATOS = {
     },
     {
       id: 'act-jardineria',
+      imagen: 'imagenes-actividades/act-jardineria.webp',
+      alt: 'Una regadera riega un brote en un macetero bajo el sol, junto a los personajes con los ojos felices.',
       titulo: 'Jardinería consciente en maceteros',
       descripcion: 'Sembrar y cuidar una planta para practicar la paciencia y la atención a los detalles.',
       edad: [8, 12], duracion: 45, lugar: 'aire-libre', enfoque: 'naturaleza', acceso: 'gratis',
@@ -166,6 +178,8 @@ window.GUIKIDD_DATOS = {
     },
     {
       id: 'act-cuentacuentos',
+      imagen: 'imagenes-actividades/act-cuentacuentos.webp',
+      alt: 'Los personajes junto a tres tarjetas con una corona, una casa y una llave, y un dado.',
       titulo: 'Cuentacuentos con tarjetas',
       descripcion: 'Tarjetas con personajes y lugares para armar historias por turnos.',
       edad: [6, 11], duracion: 35, lugar: 'casa', enfoque: 'lenguaje', acceso: 'gratis',
@@ -188,6 +202,8 @@ window.GUIKIDD_DATOS = {
     },
     {
       id: 'act-caminata',
+      imagen: 'imagenes-actividades/act-caminata.webp',
+      alt: 'Los personajes caminan por un sendero entre árboles, bajo íconos de los cinco sentidos.',
       titulo: 'Caminata sensorial 5-4-3-2-1',
       descripcion: 'Técnica de atención plena al aire libre para bajar la sobreestimulación digital y reencontrar la calma.',
       edad: [7, 11], duracion: 15, lugar: 'aire-libre', enfoque: 'emociones', acceso: 'gratis',
@@ -210,6 +226,8 @@ window.GUIKIDD_DATOS = {
     },
     {
       id: 'act-historias',
+      imagen: 'imagenes-actividades/act-historias.webp',
+      alt: 'Una carta con un dinosaurio verde y los personajes conversando, con globos de una ampolleta, un corazón y una estrella.',
       titulo: 'Historias cooperativas con cartas',
       descripcion: 'Dinámica en familia para construir historias improvisadas que potencian la empatía y la resolución compartida.',
       edad: [6, 12], duracion: 30, lugar: 'casa', enfoque: 'lenguaje', acceso: 'gratis',
@@ -232,6 +250,8 @@ window.GUIKIDD_DATOS = {
     },
     {
       id: 'act-plasticina',
+      imagen: 'imagenes-actividades/act-plasticina.webp',
+      alt: 'Figuras de plasticina sonrientes, una bola, un espiral y una flor, junto a los personajes felices.',
       titulo: 'Taller de plasticina emocional',
       descripcion: 'Modelar figuras que representen cómo se sienten y conversar sobre ellas.',
       edad: [8, 12], duracion: 40, lugar: 'casa', enfoque: 'emociones', acceso: 'pago',
@@ -254,6 +274,8 @@ window.GUIKIDD_DATOS = {
     },
     {
       id: 'act-carrera',
+      imagen: 'imagenes-actividades/act-carrera.webp',
+      alt: 'Los personajes corren entre conos naranjos y una cuerda sobre el pasto, con un cronómetro en el cielo.',
       titulo: 'Carrera de obstáculos en el patio',
       descripcion: 'Un recorrido con desafíos simples para moverse, turnarse y celebrar los logros de cada uno.',
       edad: [7, 12], duracion: 45, lugar: 'aire-libre', enfoque: 'movimiento', acceso: 'gratis',
@@ -277,6 +299,8 @@ window.GUIKIDD_DATOS = {
     },
     {
       id: 'act-origami',
+      imagen: 'imagenes-actividades/act-origami.webp',
+      alt: 'Una caja de origami morada con papelitos, junto a figuras plegadas y los personajes.',
       titulo: 'Caja de respiración con origami',
       descripcion: 'Plegar papel con calma para practicar la autorregulación y la motricidad fina.',
       edad: [7, 12], duracion: 45, lugar: 'casa', enfoque: 'emociones', acceso: 'suscripcion',

@@ -22,6 +22,10 @@
   var COLECCIONES = ['guardados', 'descargas', 'completadas', 'misiones'];
   var memoria = null; // respaldo si el navegador bloquea localStorage
 
+  // Fase de lanzamiento: mientras sea true, todas las actividades se usan y descargan gratis.
+  // El acceso real (gratis, pago o suscripción) se conserva en datos.js; con false vuelve a mostrarse.
+  var FASE_LANZAMIENTO = true;
+
   // ---------- Contenido ----------
   var porId = {};
   DATOS.actividades.forEach(function (a) { a.tipo = 'actividad'; porId[a.id] = a; });
@@ -804,7 +808,7 @@
     var archivo = act.titulo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
     modal.querySelector('[data-modal="actividad"]').textContent = act.titulo;
     modal.querySelector('[data-modal="archivo"]').textContent = archivo + '.pdf';
-    modal.querySelector('[data-modal="detalle"]').textContent = DATOS.accesos[act.acceso] + ' · ' + edad(act) + ' · ' + act.duracion + ' min';
+    modal.querySelector('[data-modal="detalle"]').textContent = textoAcceso(act) + ' · ' + edad(act) + ' · ' + act.duracion + ' min';
     focoModalDescarga = origen || null;
     if (!modal.open) modal.showModal();
   }
@@ -1300,7 +1304,16 @@
           '<fieldset class="reaccion"><legend class="campo__etiqueta">¿Cuánto tiempo tienen?</legend>' +
             radios('minutos', MINUTOS_RECOMENDADOR.map(function (m) { return { valor: m, texto: m + ' min' }; }), guardados.minutos || 30) + '</fieldset>' +
         '</form>';
-      pie.innerHTML = '<button type="submit" form="recomendador-form" class="boton boton--primario hoja__ver">Recomendar <span class="boton__punto" aria-hidden="true"></span></button>';
+      pie.hidden = false;
+      pie.classList.add('hoja__pie--columna');
+      pie.innerHTML = '<button type="submit" form="recomendador-form" class="boton boton--primario hoja__ver">Recomendar <span class="boton__punto" aria-hidden="true"></span></button>' +
+        '<p class="separador-o" aria-hidden="true"><span>o</span></p>' +
+        '<button type="button" class="ia-boton" data-ia>' +
+          '<span class="ia-boton__icono" aria-hidden="true">' + ICONO_DESTELLO + '</span>' +
+          '<span class="ia-boton__texto"><span class="ia-boton__titulo">Crear una actividad a tu medida</span>' +
+          '<span class="ia-boton__bajada">Con inteligencia artificial, según los intereses de tu familia</span></span>' +
+          '<span class="chip chip--morado">Próximamente</span>' +
+        '</button>';
       cuerpo.querySelector('form').addEventListener('submit', function (ev) {
         ev.preventDefault();
         recomendar(ev.target, hijos);
@@ -1342,12 +1355,46 @@
               '<p class="sin-resultados__texto">Ninguna actividad calza con estas respuestas. Prueba con más tiempo o con otro lugar, o revisa todo el directorio.</p>' +
               '<a href="actividades.html" class="boton boton--contorno">Ir al directorio <span class="boton__punto" aria-hidden="true"></span></a>' +
             '</div>');
+      pie.classList.remove('hoja__pie--columna');
       pie.innerHTML = '<button type="button" class="boton boton--contorno hoja__ver" data-cambiar>Cambiar respuestas <span class="boton__punto" aria-hidden="true"></span></button>';
       cuerpo.scrollTop = 0;
       cuerpo.querySelector('.recomendador__titulo').focus();
     }
 
+    // «Crear una actividad a tu medida» (próximamente): se muestra en la misma ventana, sin
+    // borrar el formulario, así «Volver» lo deja tal como estaba y devuelve el foco al botón morado
+    function mostrarProximamente() {
+      var form = cuerpo.querySelector('.recomendador__form');
+      if (!form) return;
+      form.hidden = true;
+      pie.hidden = true;
+      var vista = document.createElement('div');
+      vista.className = 'proximamente';
+      vista.innerHTML =
+        '<div class="proximamente__personajes" aria-hidden="true">' +
+          '<span class="barra proximamente__barra proximamente__barra--morado">' + OJOS.medialunas() + '</span>' +
+          '<span class="barra proximamente__barra proximamente__barra--verde">' + OJOS.inclinados() + '</span>' +
+          '<span class="barra proximamente__barra proximamente__barra--ambar">' + OJOS.felices() + '</span>' +
+        '</div>' +
+        '<span class="chip chip--morado">Próximamente</span>' +
+        '<h3 class="recomendador__titulo" tabindex="-1">Actividades creadas a tu medida</h3>' +
+        '<p class="recomendador__intro">Estamos preparando una herramienta que, con ayuda de inteligencia artificial, propondrá actividades sin pantallas según la edad, los intereses y los materiales de tu familia.</p>' +
+        '<button type="button" class="boton boton--contorno" data-volver>' +
+          '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>' +
+          'Volver</button>';
+      cuerpo.appendChild(vista);
+      cuerpo.scrollTop = 0;
+      vista.querySelector('.recomendador__titulo').focus();
+      vista.querySelector('[data-volver]').addEventListener('click', function () {
+        vista.remove();
+        form.hidden = false;
+        pie.hidden = false;
+        pie.querySelector('[data-ia]').focus();
+      });
+    }
+
     pie.addEventListener('click', function (e) {
+      if (e.target.closest('[data-ia]')) { mostrarProximamente(); return; }
       if (!e.target.closest('[data-cambiar]')) return;
       pintarPreguntas();
       var marcado = cuerpo.querySelector('input:checked');
@@ -1770,7 +1817,7 @@
     image: { type: 'jpeg', quality: 0.95 },
     html2canvas: { scale: 2, useCORS: true }, // el fondo blanco se toma de --blanco al generar
     jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' },
-    pagebreak: { mode: ['css'], avoid: ['.ficha__encabezado', '.ficha__visual', '.ficha__paso', '.ficha__columnas', '.ficha__pie'] }
+    pagebreak: { mode: ['css'], avoid: ['.ficha__arriba', '.ficha__encabezado', '.ficha__visual', '.ficha__paso', '.ficha__columnas', '.ficha__pie'] }
   };
   var cargaHtml2pdf = null;
 
@@ -1839,7 +1886,9 @@
   }
 
   function plantillaFicha(act) {
-    return '<header class="ficha__encabezado">' +
+    // El encabezado y la imagen van lado a lado: así la imagen no agrega alto y la ficha cabe en una hoja
+    return '<div class="ficha__arriba">' +
+      '<header class="ficha__encabezado">'+
         '<div class="ficha__marca">' +
           '<span class="logo__barras" aria-hidden="true"><span></span><span></span><span></span></span>' +
           '<span class="ficha__logo">Guikidd<span class="logo__punto">.</span></span>' +
@@ -1854,6 +1903,7 @@
         '</ul>' +
       '</header>' +
       visualFicha(act) +
+      '</div>' +
       '<section class="ficha__seccion">' +
         '<h2 class="ficha__subtitulo">Paso a paso</h2>' +
         '<ol class="ficha__pasos">' + (act.pasos || []).map(function (p, i) {
@@ -2662,8 +2712,19 @@
   }
 
   var COLOR_ACCESO = { gratis: 'verde', suscripcion: 'morado', pago: 'ambar' };
+  // ¿Es de pago o suscripción pero se usa gratis por la fase de lanzamiento?
+  function gratisPorAhora(actividad) { return FASE_LANZAMIENTO && actividad.acceso !== 'gratis'; }
+
+  // Texto plano del acceso (modal de descarga)
+  function textoAcceso(actividad) { return gratisPorAhora(actividad) ? 'Gratis por ahora' : DATOS.accesos[actividad.acceso]; }
+
+  // Gratis: «Gratis». De pago en lanzamiento: «Gratis por ahora» y, tachado, su acceso real.
   function chipAcceso(actividad) {
-    return '<span class="chip chip--' + COLOR_ACCESO[actividad.acceso] + '">' + DATOS.accesos[actividad.acceso] + '</span>';
+    if (!gratisPorAhora(actividad)) {
+      return '<span class="chip chip--' + COLOR_ACCESO[actividad.acceso] + '">' + DATOS.accesos[actividad.acceso] + '</span>';
+    }
+    return '<span class="acceso-lanzamiento"><span class="chip chip--verde">Gratis por ahora</span>' +
+      '<s class="acceso-lanzamiento__antes"><span class="sr-only">Después: </span>' + DATOS.accesos[actividad.acceso] + '</s></span>';
   }
 
   var ICONOS = {
@@ -2734,7 +2795,7 @@
     var completada = esta('completadas', act.id);
     var cuerpo;
     if (modo === 'guardado') {
-      cuerpo = '<div class="chips"><span class="chip chip--morado">Actividad</span><span class="chip chip--neutro">' + edad(act) + '</span>' +
+      cuerpo = '<div class="chips"><span class="chip chip--morado">Actividad</span>' + chipAcceso(act) + '<span class="chip chip--neutro">' + edad(act) + '</span>' +
         (completada ? chipCompletada() : '<span class="chip chip--neutro">' + DATOS.lugares[act.lugar] + '</span>') + '</div>' +
         titulo(act, enlace(act), nivel) +
         '<p class="articulo__desc">' + escapar(act.descripcion) + '</p>' +
@@ -2828,7 +2889,9 @@
 
     alCambiar: alCambiar,
     pintarBotones: pintarBotones,
-    util: { escapar: escapar, fotoArticulo: fotoArticulo, categoriasDe: categoriasDe, chipsCategorias: chipsCategorias, bloqueAutor: bloqueAutor, marcarError: marcarError, nombresHijos: nombresHijos, edad: edad, cruzaEdad: cruzaEdad, fechaCorta: fechaCorta, chipAcceso: chipAcceso, iconos: ICONOS },
+    util: { escapar: escapar, fotoArticulo: fotoArticulo, categoriasDe: categoriasDe, chipsCategorias: chipsCategorias, bloqueAutor: bloqueAutor, marcarError: marcarError, nombresHijos: nombresHijos, edad: edad, cruzaEdad: cruzaEdad, fechaCorta: fechaCorta, chipAcceso: chipAcceso, textoAcceso: textoAcceso, iconos: ICONOS },
+    faseLanzamiento: FASE_LANZAMIENTO,
+    gratisPorAhora: gratisPorAhora,
     modalDescarga: modalDescarga,
     plantillas: { tarjetaArticulo: tarjetaArticulo, tarjetaActividad: tarjetaActividad, botonDescarga: botonDescarga, botonApp: botonApp }
   };

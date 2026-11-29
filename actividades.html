@@ -43,6 +43,17 @@
     <p class="hero__bajada">Ideas creativas y sin pantallas para compartir en familia. Filtra por edad, lugar, duración y enfoque para encontrar la actividad perfecta para tu casa.</p>
   </section>
 
+  <!-- Aviso de la fase de lanzamiento (solo si Guikidd.faseLanzamiento es true) -->
+  <div class="aviso-lanzamiento" id="aviso-lanzamiento" hidden>
+    <span class="aviso-lanzamiento__icono" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"></rect><path d="M12 8v13M19 12v7a2 2 0 01-2 2H7a2 2 0 01-2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 010-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 010 5"></path></svg>
+    </span>
+    <div>
+      <p class="aviso-lanzamiento__titulo">Estamos en fase de lanzamiento: todas las actividades son gratis.</p>
+      <p class="aviso-lanzamiento__texto">Más adelante algunas serán de pago para sostener el proyecto. Te avisaremos antes de cualquier cambio.</p>
+    </div>
+  </div>
+
   <!-- 2. Filtros -->
   <form class="filtros-panel" id="form-filtros" aria-label="Filtrar actividades">
     <div class="campo">
@@ -153,6 +164,8 @@
 <script src="app.js"></script>
 <script>
   var grilla = document.getElementById('actividades');
+  document.getElementById('aviso-lanzamiento').hidden = !Guikidd.faseLanzamiento;
+
   var form = document.getElementById('form-filtros');
   var resultados = document.getElementById('resultados');
   var sinResultados = document.getElementById('sin-resultados');

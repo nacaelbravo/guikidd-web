@@ -595,6 +595,38 @@ ul.chips { list-style: none; margin: 0; padding: 0; }
 .meta span { display: inline-flex; align-items: center; gap: 6px; }
 .boton--bloque { width: 100%; justify-content: center; }
 
+/* ---------- Fase de lanzamiento (FASE_LANZAMIENTO en app.js) ---------- */
+/* Aviso del Directorio, sobre los filtros */
+.aviso-lanzamiento {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 20px;
+  background: var(--blanco); border: 1.5px solid var(--verde); border-radius: var(--radio-card); padding: 18px 24px;
+}
+.aviso-lanzamiento__icono {
+  flex: none; display: grid; place-items: center; width: 48px; height: 48px;
+  border-radius: 999px; background: var(--verde-claro); color: var(--verde-oscuro);
+}
+.aviso-lanzamiento__titulo { margin: 0; font-weight: 600; }
+.aviso-lanzamiento__texto { margin: 4px 0 0; font-size: 15px; color: var(--texto-suave); }
+/* Etiqueta «Gratis por ahora» con el acceso real tachado al lado */
+.acceso-lanzamiento { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.acceso-lanzamiento__antes { font-size: 13px; font-weight: 500; color: var(--texto-suave); white-space: nowrap; }
+/* Sobre la imagen de la card: uno bajo otro, el tachado en una píldora blanca para que se lea */
+.articulo__imagen .acceso-lanzamiento {
+  position: absolute; left: 16px; top: 18px; max-width: calc(100% - 80px);
+  flex-direction: column; align-items: flex-start;
+}
+.articulo__imagen .acceso-lanzamiento .chip { position: static; }
+.articulo__imagen .acceso-lanzamiento__antes { background: var(--blanco); border-radius: var(--radio-chip); padding: 4px 12px; }
+/* Recuadro de una actividad de pago, antes del botón de descarga */
+.aviso-pago {
+  margin: 0; max-width: 560px; background: var(--blanco); border-radius: 24px; padding: 14px 20px;
+  font-size: 15px; color: var(--texto-suave);
+}
+@media (max-width: 859px) {
+  .aviso-lanzamiento { align-items: flex-start; padding: 16px 18px; gap: 14px; }
+  .aviso-lanzamiento__icono { width: 40px; height: 40px; }
+}
+
 /* ---------- Filtros con selectores ---------- */
 .filtros-panel {
   background: var(--blanco); border-radius: var(--radio-card); padding: 24px;
@@ -1112,8 +1144,11 @@ ul.chips { list-style: none; margin: 0; padding: 0; }
 .ficha__datos li { padding: 5px 14px; border-radius: 999px; background: var(--crema); font-size: 12.5px; }
 
 /* Espacio visual: imagen de la actividad (2:1) o, más adelante, un código QR */
-.ficha__visual { margin: 0; border-radius: 20px; overflow: hidden; }
-.ficha__imagen { width: 100%; aspect-ratio: 2 / 1; max-height: 230px; background-size: cover; background-position: center; }
+/* Encabezado e imagen lado a lado (la imagen, a la derecha, no agrega alto a la hoja) */
+.ficha__arriba { display: flex; align-items: center; gap: 20px; padding-bottom: 14px; border-bottom: 2px solid var(--divisor); }
+.ficha__arriba > .ficha__encabezado { flex: 1 1 auto; min-width: 0; padding-bottom: 0; border-bottom: 0; }
+.ficha__visual { margin: 0; border-radius: 20px; overflow: hidden; flex: none; width: 40%; }
+.ficha__imagen { width: 100%; aspect-ratio: 2 / 1; background-size: cover; background-position: center; }
 .ficha__visual--qr { align-self: flex-start; width: 132px; padding: 10px; border: 1px solid var(--divisor); border-radius: 16px; }
 
 .ficha__seccion { display: flex; flex-direction: column; gap: 8px; }
@@ -1422,6 +1457,56 @@ html.hoja-abierta, html.hoja-abierta body { overflow: hidden; }
 .recomendacion__titulo:hover { color: var(--verde-oscuro); }
 .recomendacion__motivo { margin: 0; font-size: 14px; color: var(--texto-suave); }
 .recomendador__vacio { margin-top: 18px; }
+
+/* «Crear una actividad a tu medida» (próximamente), bajo «Recomendar» */
+.hoja__pie--columna { flex-direction: column; align-items: stretch; }
+.separador-o {
+  display: flex; align-items: center; gap: 12px; margin: 0;
+  font-size: 14px; color: var(--texto-suave);
+}
+.separador-o::before, .separador-o::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--borde); }
+.ia-boton {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; cursor: pointer;
+  font-family: inherit; color: var(--texto);
+  background: color-mix(in srgb, var(--morado-claro) 45%, var(--blanco)); /* más claro que la píldora */
+  border: 1.5px dashed var(--morado); border-radius: 24px; padding: 14px 16px;
+}
+.ia-boton__icono {
+  flex: none; display: grid; place-items: center; width: 42px; height: 42px;
+  border-radius: 14px; background: var(--morado); color: var(--blanco);
+}
+.ia-boton__texto { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ia-boton__titulo { font-size: 15px; font-weight: 600; }
+.ia-boton__bajada { font-size: 13px; color: var(--texto-suave); }
+.ia-boton .chip { flex: none; }
+.ia-boton:focus-visible { outline: 2px solid var(--verde-oscuro); outline-offset: 3px; }
+@media (hover: hover) {
+  .ia-boton:hover { border-style: solid; }
+}
+@media (max-width: 420px) {
+  .ia-boton { flex-wrap: wrap; }
+  .ia-boton__texto { flex-basis: calc(100% - 56px); }
+  .ia-boton .chip { margin-left: 56px; }
+}
+
+/* Vista «Actividades creadas a tu medida»: los personajes saltan en secuencia */
+.proximamente { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 8px 0 4px; }
+.proximamente .recomendador__intro { max-width: 420px; }
+.proximamente [data-volver] { margin-top: 8px; }
+.proximamente__personajes { display: flex; align-items: flex-end; justify-content: center; gap: 10px; height: 110px; padding-bottom: 4px; }
+.proximamente .barra { --ancho-barra: 44px; animation: none; }
+.proximamente__barra--morado { height: 76px; background: var(--morado); }
+.proximamente__barra--verde { height: 100px; background: var(--verde); }
+.proximamente__barra--ambar { height: 62px; background: var(--ambar); }
+@media (prefers-reduced-motion: no-preference) {
+  .proximamente .barra { animation: saltito 1.8s cubic-bezier(.3, .7, .4, 1) infinite; }
+  .proximamente .proximamente__barra--verde { animation-delay: .18s; }
+  .proximamente .proximamente__barra--ambar { animation-delay: .36s; }
+  @keyframes saltito {
+    0%, 40%, 100% { transform: translateY(0); }
+    20% { transform: translateY(-10px); }
+  }
+}
 
 /* ---------- Búsqueda: sugerencias (combobox) y buscar.html ---------- */
 /* app.js (prepararBuscador) agrega la lista bajo todo form[role="search"] */

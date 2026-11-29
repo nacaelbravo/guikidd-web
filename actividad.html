@@ -47,6 +47,7 @@
       <h1 id="actividad-titulo" class="pagina-titulo"></h1>
       <p class="hero__bajada" id="actividad-descripcion"></p>
       <div class="chips" id="actividad-chips"></div>
+      <p class="aviso-pago" id="actividad-pago" hidden></p>
     </div>
     <div class="acciones acciones--apilables" id="actividad-acciones"></div>
   </section>
@@ -247,8 +248,16 @@
       '<button type="button" class="boton boton--contorno" data-guardar="' + a.id + '" aria-pressed="' + Guikidd.estaGuardado(a.id) +
         '" data-si="Guardada en favoritos" data-no="Guardar en favoritos"><span data-texto>' +
         (Guikidd.estaGuardado(a.id) ? 'Guardada en favoritos' : 'Guardar en favoritos') + '</span> <span class="boton__punto" aria-hidden="true"></span></button>' +
-      Guikidd.plantillas.botonDescarga(a, 'boton--primario', 'Descargar ficha PDF') +
+      Guikidd.plantillas.botonDescarga(a, 'boton--primario', Guikidd.gratisPorAhora(a) ? 'Descargar ficha gratis' : 'Descargar ficha PDF') +
       Guikidd.plantillas.botonApp(a);
+
+    // De pago o suscripción durante la fase de lanzamiento: aviso antes del botón de descarga
+    var avisoPago = document.getElementById('actividad-pago');
+    avisoPago.hidden = !Guikidd.gratisPorAhora(a);
+    if (!avisoPago.hidden) {
+      avisoPago.textContent = 'Esta actividad será de ' + Guikidd.datos.accesos[a.acceso].toLowerCase() +
+        ' cuando termine la fase de lanzamiento. Mientras tanto, puedes usarla y descargar su ficha sin costo.';
+    }
 
     var bloqueVideo = document.getElementById('actividad-video');
     bloqueVideo.hidden = !Guikidd.video(bloqueVideo, a);
